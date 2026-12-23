@@ -1,6 +1,6 @@
 # 首期任务与验收
 
-**M01 学习任务为 COURSE-006～009。** 001～005 已有课程交付和复核证据，保留为历史记录。COURSE 编号是课程内的固定标识，GitHub Issue 号由平台分配。最新状态见 [GitHub Issues](https://github.com/Murmureeee/nest-course/issues)。
+**M01 学习任务为 COURSE-006～009。** 001～005 已有课程交付和复核证据，保留为历史记录。COURSE 编号是课程内的固定标识，GitHub Issue 号由平台分配。最新状态见 [M01 后端开发基础](https://github.com/Murmureeee/nest-course/milestone/1)。
 
 [完整规格](../docs/specs/index.md) · [第一阶段路线](../docs/roadmap/01.md) · [练习要求](../exercises/phase-01/README.md) · [阶段评分表](../docs/assessments/phase-01.md) · [GitHub 任务与里程碑](./github.md)
 
@@ -8,17 +8,17 @@
 
 序号可用来讨论先后顺序。前置列只列直接依赖，编号省略 COURSE-。已交付的前置均已满足。每个标题链接到独立任务的交付行为、验收标准、依据或复测方法。
 
-| 序号 | 任务 | 直接前置 | 里程碑与责任人 | 交付时状态 | 可演示的结果 |
-| ---: | --- | --- | --- | --- | --- |
-| 1 | [COURSE-001 跑通课程仓库的本地自检](./COURSE-001.md) | 无 | M00 · agent | 已交付 | 按锁文件安装，失败可定位，课程检查与练习分开 |
-| 2 | [COURSE-002 从首页找到每一阶段的学习目标](./COURSE-002.md) | 001 | M00 · agent | 已交付 | 从首页浏览 16 个阶段及毕业项目，能搜索和打开提示 |
-| 3 | [COURSE-003 恢复上一次的学习位置](./COURSE-003.md) | 002 | M00 · agent | 已交付 | 刷新后恢复下一课，重读保留证据，笔记只留本机 |
-| 4 | [COURSE-004 重放一次完整的用户创建请求](./COURSE-004.md) | 001 | M00 · agent | 已交付 | 真实请求验证用户创建、冲突、读回与错误 |
-| 5 | [COURSE-005 交付第一阶段的 12 课与实战入口](./COURSE-005.md) | 002、004 | M01 · agent | 已交付 | 12 课可用，能从教材进入实验、练习与考核 |
-| 6 | [COURSE-006 独立读取工单并追踪缺失资源](./COURSE-006.md) | 005 | M01 · learner | 待练习 | 读取工单 1，用请求 ID 追踪工单 99 的 404 |
-| 7 | [COURSE-007 浏览并过滤工单列表](./COURSE-007.md) | 005 | M01 · learner | 待练习 | 先按状态过滤再分页，验证空页和非法查询 |
-| 8 | [COURSE-008 创建工单并处理冲突](./COURSE-008.md) | 006、007 | M01 · learner | 待前置 | 按 Location 读回，拒绝重复和无效输入并验证总数 |
-| 9 | [COURSE-009 完成第一阶段独立考核](./COURSE-009.md) | 003、008 | M01 · pair | 待前置 | 独立搜索、排错、设计答辩、评分和补练 |
+| 序号 | 任务 | 直接前置 | 里程碑与责任人 | 交付时状态 | 可演示的结果 | Issue |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | [COURSE-001 跑通课程仓库的本地自检](./COURSE-001.md) | 无 | M00 · agent | 已交付 | 按锁文件安装，失败可定位，课程检查与练习分开 | — |
+| 2 | [COURSE-002 从首页找到每一阶段的学习目标](./COURSE-002.md) | 001 | M00 · agent | 已交付 | 从首页浏览 16 个阶段及毕业项目，能搜索和打开提示 | — |
+| 3 | [COURSE-003 恢复上一次的学习位置](./COURSE-003.md) | 002 | M00 · agent | 已交付 | 刷新后恢复下一课，重读保留证据，笔记只留本机 | — |
+| 4 | [COURSE-004 重放一次完整的用户创建请求](./COURSE-004.md) | 001 | M00 · agent | 已交付 | 真实请求验证用户创建、冲突、读回与错误 | — |
+| 5 | [COURSE-005 交付第一阶段的 12 课与实战入口](./COURSE-005.md) | 002、004 | M01 · agent | 已交付 | 12 课可用，能从教材进入实验、练习与考核 | — |
+| 6 | [COURSE-006 独立读取工单并追踪缺失资源](./COURSE-006.md) | 005 | M01 · learner | 待练习 | 读取工单 1，用请求 ID 追踪工单 99 的 404 | [#2](https://github.com/Murmureeee/nest-course/issues/2) |
+| 7 | [COURSE-007 浏览并过滤工单列表](./COURSE-007.md) | 005 | M01 · learner | 待练习 | 先按状态过滤再分页，验证空页和非法查询 | [#3](https://github.com/Murmureeee/nest-course/issues/3) |
+| 8 | [COURSE-008 创建工单并处理冲突](./COURSE-008.md) | 006、007 | M01 · learner | 待前置 | 按 Location 读回，拒绝重复和无效输入并验证总数 | [#4](https://github.com/Murmureeee/nest-course/issues/4) |
+| 9 | [COURSE-009 完成第一阶段独立考核](./COURSE-009.md) | 003、008 | M01 · pair | 待前置 | 独立搜索、排错、设计答辩、评分和补练 | [#5](https://github.com/Murmureeee/nest-course/issues/5) |
 
 ## 依赖审查
 

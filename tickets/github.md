@@ -6,17 +6,17 @@
 
 [Murmureeee/nest-course](https://github.com/Murmureeee/nest-course) 是公开仓库。教材与任务定义以 main 为基线，个人练习在 study 完成。公开 [Issues](https://github.com/Murmureeee/nest-course/issues) 只记录任务进展和脱敏验收结论。不要提交个人成绩、私人笔记、凭据或未经脱敏的请求与日志。
 
-- [里程碑](https://github.com/Murmureeee/nest-course/milestones)按阶段启用。首期为 **M01 后端开发基础**，不设固定截止日期。M00 和 COURSE-001～005 的既有交付保留在任务文档中。
+- [里程碑](https://github.com/Murmureeee/nest-course/milestones)按阶段启用。首期为 [M01 后端开发基础](https://github.com/Murmureeee/nest-course/milestone/1)，不设固定截止日期。M00 和 COURSE-001～005 的既有交付保留在任务文档中。
 - [标签](https://github.com/Murmureeee/nest-course/labels)分别标记责任人、任务类型和技术领域。首批只使用下列六个标签。
 - Issue 标题保留课程编号。正文包含用户行为、验收清单、验证方法以及固定版本的规格与任务链接。新增任务前按编号检查已打开和已关闭的 Issue，避免重复创建。
 - 前置任务使用 GitHub 的[原生阻塞关系](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies)。003 与 005 已交付，不另建占位 Issue。下表只列需要在 GitHub 跟踪的依赖。
 
-| 任务 | 初始状态 | GitHub 前置任务 | 使用标签 |
+| 课程编号与 Issue | 初始状态 | GitHub 前置任务 | 使用标签 |
 | --- | --- | --- | --- |
-| [006 读取工单](./COURSE-006.md) | 可开始 | 无 | `owner:learner`、`type:practice`、`area:http` |
-| [007 过滤分页](./COURSE-007.md) | 可开始 | 无 | `owner:learner`、`type:practice`、`area:http` |
-| [008 创建与冲突](./COURSE-008.md) | 等待前置 | 006 和 007 | `owner:learner`、`type:practice`、`area:http` |
-| [009 阶段考核](./COURSE-009.md) | 等待前置 | 008 | `owner:pair`、`type:assessment`、`area:curriculum` |
+| [006 读取工单](https://github.com/Murmureeee/nest-course/issues/2) | 可开始 | 无 | `owner:learner`、`type:practice`、`area:http` |
+| [007 过滤分页](https://github.com/Murmureeee/nest-course/issues/3) | 可开始 | 无 | `owner:learner`、`type:practice`、`area:http` |
+| [008 创建与冲突](https://github.com/Murmureeee/nest-course/issues/4) | 等待前置 | [#2](https://github.com/Murmureeee/nest-course/issues/2) 和 [#3](https://github.com/Murmureeee/nest-course/issues/3) | `owner:learner`、`type:practice`、`area:http` |
+| [009 阶段考核](https://github.com/Murmureeee/nest-course/issues/5) | 等待前置 | [#4](https://github.com/Murmureeee/nest-course/issues/4) | `owner:pair`、`type:assessment`、`area:curriculum` |
 
 ## 标签与看板
 
