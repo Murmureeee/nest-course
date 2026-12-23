@@ -25,7 +25,7 @@ curl.exe -i http://127.0.0.1:3100/api/v1/users/99
 ## 学习入口
 
 - [第一课](docs/courses/01/01.md) · [一周安排](docs/guide/index.md) · [第一阶段全部章节](docs/roadmap/01.md)
-- [全程路线](docs/roadmap/index.md) · [课程规格](docs/specs/index.md) · [任务草案](tickets/README.md)
+- [全程路线](docs/roadmap/index.md) · [课程规格](docs/specs/index.md) · [首期任务](tickets/README.md) · [GitHub Issues](https://github.com/Murmureeee/nest-course/issues)
 - [工单独立练习](exercises/phase-01/README.md) · [阶段考核](docs/assessments/phase-01.md) · [术语和排错](docs/guide/handbook.md)
 - [个人记录说明](learning/README.md) · [导师协作约定](AGENTS.md)
 
