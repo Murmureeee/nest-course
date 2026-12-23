@@ -1,0 +1,17 @@
+node_modules/
+**/.vitepress/cache/
+**/.vitepress/dist/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+learning/*
+!learning/README.md
+.artifacts/
+.DS_Store
+.playwright-cli/
+.vscode/
+.idea/

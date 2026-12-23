@@ -1,0 +1,8 @@
+{
+  "name": "@course/http",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node start.ts"
+  }
+}

@@ -1,0 +1,9 @@
+# 个人学习档案
+
+`pnpm learn` 会在本目录创建 progress.json 和派生的 current.md，内容仅保存在本机。脚本只更新当前课程已开放的 12 课。首次为空，不推断已掌握。
+
+- `pnpm learn 01.01 read` 阅读。
+- `pnpm learn 01.01 practice 0 "还无法解释端口占用"` 练习和卡点。
+- `pnpm learn 01.01 pass 3 "独立复现 404 和拒绝连接，能解释区别"` 记录验收及依据。
+
+学习笔记放 notes/，复盘放 reviews/，反例放 mistakes/。在个人设备安全备份，勿记录密码与 Token。关掉本地开发服务器再手动恢复备份。首次开启新会话时读 current.md。

@@ -1,0 +1,18 @@
+---
+name: verify-course
+description: 验证 nest-course 的 VitePress 课程站、真实 HTTP 示例与独立进度恢复。用于修改教材、示例、主题或验收规则后。
+---
+
+# 课程验收
+
+从仓库根目录工作。先读 [功能清单](features/README.md)。查看 git status、node -v、pnpm -v 与 pnpm list -r --depth -1，确认浏览器路径，避免同时构建同一个 dist。首次安装用 pnpm install --frozen-lockfile。无需数据库。
+
+## 如何启动和确认就绪
+
+- 自动验证运行 pnpm check。必须所有子命令退出 0。生产站使用已构建的静态页面，本地开发站使用隔离的临时学习档案。浏览器能点击、导航、搜索且刷新进度仍在才算就绪。
+- 手工检查使用 pnpm dev，留意终端实际地址。先访问首页并切换请求场景。若标记已读失败，用 pnpm learn 检查当前记录，手工检查不要改学习者真实进度。
+- API 首选 pnpm lab。它只绑定临时回环端口并核验八个请求。手动运行 pnpm example 前先确认 3100 未被占用，健康检查返回 JSON 后才继续。
+
+## 证据与清理
+
+保留 pnpm check 退出码、pnpm lab 的状态与请求 ID、.artifacts/verified.json 和 desktop、mobile、lesson 三张 PNG。自动检查用 finally 关闭浏览器、端口及临时目录。手工验证仅在自己启动的终端按 Ctrl+C。失败时保留日志与截图，修复后重跑。独立练习的 501 不影响基线验收，按要求另跑 pnpm practice 并如实报告。

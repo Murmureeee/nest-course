@@ -1,0 +1,361 @@
+:root {
+  --vp-font-family-base: 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  --vp-font-family-mono: 'Cascadia Code', Consolas, monospace;
+  --vp-c-brand-1: #b83b2d;
+  --vp-c-brand-2: #a63323;
+  --vp-c-brand-3: #bc402e;
+  --vp-c-brand-soft: rgba(192, 65, 43, 0.09);
+  --vp-c-text-1: #162f39;
+  --vp-c-text-2: #465b63;
+  --vp-c-bg: #fdfcf8;
+  --vp-c-bg-alt: #f4f4ee;
+  --vp-c-divider: #dadfda;
+  --vp-c-bg-soft: #f2f2ed;
+}
+.dark {
+  --vp-c-brand-1: #ff9d82;
+  --vp-c-brand-2: #ffab95;
+  --vp-c-brand-3: #b93e31;
+  --vp-c-text-1: #ebf0ef;
+  --vp-c-text-2: #b0c1c3;
+  --vp-c-bg: #11262e;
+  --vp-c-bg-alt: #0d2027;
+  --vp-c-divider: #314a52;
+  --vp-c-bg-soft: #1b343f;
+  --vp-c-bg-elv: #17313a;
+}
+.course {
+  max-width: 1170px;
+  margin: auto;
+  padding: 0 34px 100px;
+}
+.opening {
+  display: grid;
+  grid-template-columns: 0.93fr 1.07fr;
+  align-items: center;
+  gap: 7%;
+  padding: clamp(44px, 7vw, 96px) 0 74px;
+}
+.chapter-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chapter-label:before {
+  content: '';
+  width: 25px;
+  height: 3px;
+  background: currentColor;
+}
+.intro h1 {
+  font-size: clamp(44px, 5.3vw, 73px);
+  font-weight: 780;
+  letter-spacing: -0.052em;
+  line-height: 1.18;
+  margin: 25px 0;
+}
+.intro h1 em {
+  font-style: normal;
+  color: var(--vp-c-brand-1);
+  letter-spacing: -0.06em;
+}
+.lead {
+  font-size: 17px;
+  color: var(--vp-c-text-2);
+  line-height: 1.92;
+  max-width: 410px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin: 32px 0 30px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lesson-link,
+.read-mark button {
+  background: #b73828;
+  color: white;
+  padding: 12px 26px;
+  border-radius: 7px;
+  transition: background 0.18s;
+}
+.lesson-link:hover,
+.read-mark button:hover {
+  background: #912918;
+}
+.syllabus,
+.trails header a {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--vp-c-divider);
+}
+.syllabus:hover,
+.trails header a:hover,
+.trail:hover {
+  color: var(--vp-c-brand-1);
+}
+.progress-area {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--vp-c-text-2);
+}
+.ticks {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 9px;
+  max-width: 235px;
+}
+.ticks i {
+  height: 5px;
+  flex: 1;
+  background: var(--vp-c-divider);
+  border-radius: 1px;
+}
+.ticks .read,
+.ticks .practice {
+  background: var(--vp-c-brand-1);
+}
+.ticks .pass {
+  background: #308068;
+}
+.bench {
+  background: #102f38;
+  border-radius: 16px;
+  color: #edf5ed;
+  padding: 26px 30px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  box-shadow: 0 9px 0 #17333e12;
+}
+.bench header,
+.trails header,
+.read-mark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bench header {
+  font-size: 12px;
+  color: #b6cecb;
+}
+.small-track {
+  font-weight: 600;
+  font-size: 15px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.small-track i {
+  width: 9px;
+  height: 9px;
+  background: #8ce8bf;
+  border-radius: 50%;
+}
+.bench-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 22px 0 20px;
+}
+.bench-choices button {
+  font-size: 13px;
+  padding: 5px 11px;
+  border-radius: 5px;
+  background: #25454c;
+  color: #d1dfde;
+}
+.bench-choices button:hover {
+  background: #40616a;
+}
+.bench-choices button[aria-pressed='true'] {
+  color: #15343d;
+  background: #f8ecd6;
+  font-weight: 600;
+}
+.req-path {
+  font: 15px/26px var(--vp-font-family-mono);
+  overflow-wrap: anywhere;
+}
+.req-path b,
+.bench-out strong {
+  color: #8fe5bf;
+}
+.bench-out strong.fail {
+  color: #ffae80;
+}
+.bench svg {
+  width: 100%;
+  margin: 3px auto 11px;
+  max-height: 55px;
+}
+.bench-out {
+  background: #0a242c;
+  color: #def1ee;
+  border-radius: 9px;
+  padding: 16px 20px;
+  min-height: 194px;
+  font: 14px/22px var(--vp-font-family-mono);
+}
+.bench .bench-out pre {
+  margin: 7px 0 0;
+  max-height: 170px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  color: inherit;
+  background: none;
+  padding: 0;
+}
+.trails header {
+  padding-bottom: 21px;
+  border-bottom: 2px solid var(--vp-c-text-1);
+}
+.trails header a {
+  font-size: 14px;
+}
+.trails h2 {
+  font-size: 26px;
+  font-weight: 700;
+}
+.trail {
+  display: grid;
+  grid-template-columns: 110px 1fr 1.35fr 80px;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.trail strong {
+  font-size: 18px;
+}
+.trail span {
+  color: var(--vp-c-text-2);
+  font-size: 15px;
+}
+.trail span:first-child,
+.trail small {
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+}
+.trail small {
+  text-align: right;
+}
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.94;
+}
+.vp-doc .bench {
+  margin: 24px auto;
+}
+.vp-doc details summary {
+  cursor: pointer;
+}
+.diagram {
+  margin: 20px auto;
+  overflow: auto;
+  text-align: center;
+}
+.diagram img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  border-radius: 8px;
+}
+.read-mark {
+  margin-top: 34px;
+  padding: 22px 0;
+  border-top: 1px solid var(--vp-c-divider);
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.read-mark p {
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+}
+.read-mark button {
+  padding: 8px 15px;
+}
+@media (max-width: 850px) {
+  .opening {
+    grid-template-columns: 1fr;
+    gap: 38px;
+    padding-bottom: 54px;
+  }
+  .course {
+    max-width: 680px;
+    padding-inline: 22px;
+  }
+  .intro h1 {
+    font-size: clamp(44px, 9.5vw, 64px);
+  }
+  .trail {
+    grid-template-columns: 68px 1fr auto;
+    gap: 6px 10px;
+  }
+  .trail strong {
+    font-size: 16px;
+  }
+  .trail span:nth-child(3) {
+    grid-row: 2;
+    grid-column: 2/-1;
+    font-size: 14px;
+  }
+  .trail span:first-child {
+    font-size: 13px;
+  }
+}
+@media (max-width: 520px) {
+  .bench {
+    padding: 19px 15px;
+    border-radius: 12px;
+  }
+  .bench-choices {
+    gap: 5px;
+  }
+  .bench-choices button {
+    font-size: 12px;
+    flex: auto;
+    padding: 6px 4px;
+  }
+  .bench-out {
+    font-size: 13px;
+    padding: 14px;
+  }
+  .req-path {
+    font-size: 13px;
+  }
+  .intro .lead {
+    font-size: 16px;
+  }
+  .actions {
+    gap: 20px;
+  }
+  .lesson-link {
+    padding: 11px 19px;
+  }
+  .trail {
+    grid-template-columns: 58px 1fr auto;
+  }
+  .trail span:first-child {
+    font-size: 12px;
+  }
+  .trail small {
+    font-size: 12px;
+  }
+  .trails h2 {
+    font-size: 23px;
+  }
+  .diagram img {
+    min-width: 380px;
+  }
+}

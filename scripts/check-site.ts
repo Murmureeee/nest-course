@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { extname, join, resolve, sep } from 'node:path'
+
+import { withServer } from '../examples/http/listen.ts'
+import { openBrowser } from './browser.ts'
+
+const root = resolve('docs/.vitepress/dist')
+const proof = resolve('.artifacts')
+mkdirSync(proof, { recursive: true })
+const types: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+}
+const server = createServer((req, res) => {
+  const path = new URL(req.url ?? '/', 'http://localhost').pathname
+  const file = resolve(root, '.' + (path.endsWith('/') ? path + 'index.html' : path))
+  if (!file.startsWith(root + sep) || !existsSync(file) || !(extname(file) in types)) {
+    res.writeHead(404).end()
+    return
+  }
+  res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
+  res.end(readFileSync(file))
+})
+assert.ok(existsSync(join(root, 'index.html')), '先执行 pnpm build')
+await withServer(server, async (origin) => {
+  const browser = await openBrowser()
+  try {
+    const page = await browser.newPage({ viewport: { width: 1360, height: 940 } })
+    page.setDefaultTimeout(7500)
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('response', (res) => {
+      if (res.status() >= 400) errors.push(String(res.status()) + ' ' + res.url())
+    })
+    await page.goto(origin, { waitUntil: 'networkidle' })
+    await page.locator('.intro h1').waitFor()
+    await page.screenshot({ path: join(proof, 'desktop.png') })
+    for (const [label, status] of [
+      ['查无此人', '404'],
+      ['非法页码', '400'],
+      ['翻到第二页', '200'],
+      ['读取用户', '200'],
+    ] as const) {
+      await page.getByRole('button', { name: label, exact: true }).click()
+      assert.ok((await page.locator('.bench-out').innerText()).includes(status))
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await page.screenshot({
+      path: join(proof, 'mobile.png'),
+      fullPage: true,
+      animations: 'disabled',
+    })
+    await page.locator('.lesson-link').click()
+    await page.locator('.vp-doc h1').waitFor()
+    assert.match(await page.locator('.vp-doc h1').innerText(), /01\.01/)
+    await page.locator('.diagram img').first().waitFor()
+    assert.ok(
+      await page
+        .locator('.diagram img')
+        .first()
+        .evaluate((el) => el instanceof HTMLImageElement && el.naturalWidth > 0),
+    )
+    await page.locator('.vp-doc details summary').first().click()
+    assert.ok(await page.locator('.vp-doc details[open]').count())
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await page.setViewportSize({ width: 1360, height: 900 })
+    await page.goto(origin + '/roadmap/', { waitUntil: 'networkidle' })
+    assert.equal(await page.locator('.vp-doc tbody tr').count(), 17)
+    await page.locator('.diagram img').first().waitFor()
+    await page.locator('.DocSearch-Button').first().click()
+    await page.locator('#localsearch-input').fill('工单收件箱')
+    await page.locator('a.result').first().waitFor()
+    await page.keyboard.press('Escape')
+    await page.goto(origin + '/courses/01/05.html', { waitUntil: 'networkidle' })
+    assert.match(await page.locator('.vp-doc').innerText(), /createServer/)
+    await page.screenshot({ path: join(proof, 'lesson.png') })
+    assert.deepEqual(errors, [])
+    writeFileSync(
+      join(proof, 'verified.json'),
+      JSON.stringify(
+        {
+          timestamp: new Date(),
+          screens: ['desktop', 'mobile', 'lesson'],
+          tested: [
+            '200/400/404',
+            'mobile navigation',
+            'Mermaid',
+            'hint',
+            '17 milestones',
+            'search',
+            'code inclusion',
+          ],
+          errors,
+        },
+        null,
+        2,
+      ),
+    )
+    console.log('站点验证通过。桌面与移动截图、验证摘要保存在 .artifacts/')
+  } finally {
+    await browser.close()
+  }
+})

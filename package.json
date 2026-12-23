@@ -1,0 +1,56 @@
+{
+  "name": "nest-course",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @course/docs dev",
+    "docs:dev": "pnpm dev",
+    "docs:build": "pnpm --filter @course/docs build",
+    "docs:preview": "pnpm --filter @course/docs preview",
+    "build": "pnpm docs:build",
+    "hello": "node examples/http/hello.ts",
+    "example": "node examples/http/start.ts",
+    "lab": "node labs/http/probe.ts",
+    "learn": "node scripts/learn.ts",
+    "practice": "vitest run --config vitest.practice.ts",
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc --noEmit && pnpm --filter @course/docs typecheck",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "test:integration": "vitest run --config vitest.config.ts tests/http.test.ts",
+    "test:e2e": "node scripts/check-site.ts && node docs/.vitepress/check-progress.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm test:e2e",
+    "hooks": "simple-git-hooks",
+    "prepare": "simple-git-hooks"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@types/node": "24.19.3",
+    "lint-staged": "17.7.1",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "playwright-core": "1.65.1",
+    "simple-git-hooks": "2.14.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm exec lint-staged",
+    "commit-msg": "pnpm exec commitlint --edit \"$1\""
+  },
+  "lint-staged": {
+    "*.{ts,mjs}": [
+      "oxfmt --check",
+      "oxlint --type-aware"
+    ],
+    "*.{json,vue,css,yaml}": "oxfmt --check"
+  },
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "packageManager": "pnpm@11.21.0"
+}
