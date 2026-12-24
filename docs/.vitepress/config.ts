@@ -6,11 +6,13 @@ import { catalog } from './catalog.ts'
 
 const lessons = catalog('courses/01')
 const stages = catalog('roadmap')
+const base = process.env['COURSE_BASE'] ?? '/'
 export default defineConfig({
+  base,
   lang: 'zh-CN',
   title: 'NestJS 工程课',
   description: '从第一条 HTTP 请求到 WorkHub 与 NestJS 企业级脚手架',
-  head: [['link', { rel: 'icon', href: '/nest-lab.svg' }]],
+  head: [['link', { rel: 'icon', href: base + 'nest-lab.svg' }]],
   lastUpdated: false,
   themeConfig: {
     logo: '/nest-lab.svg',

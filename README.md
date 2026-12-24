@@ -1,12 +1,14 @@
 # NestJS 工程课
 
+**[打开在线课程](https://murmureeee.github.io/nest-course/)** · [直接进入第一课](https://murmureeee.github.io/nest-course/courses/01/01.html) · [学习路线](https://murmureeee.github.io/nest-course/roadmap/) · [自学指南](https://murmureeee.github.io/nest-course/guide/)
+
 从前端经验出发，用真实 HTTP 请求理解后端，再逐步建设 WorkHub 和仅生成 NestJS 后端的项目脚手架。中文教材与可运行实验放在同一个 pnpm Workspace。
 
 **本期已开放**　阶段 01 共 12 课、用户目录实验、工单练习与阶段考核。全程 16 个阶段共 163 章，另有独立毕业项目。02～16 目前提供规划，后续由课程管理员按阶段发布。
 
-## 快速开始 · 用自己的私有仓库学习
+## 快速开始 · 在线读课，在自己的仓库练习
 
-大家共用这套教材，每个人在自己的 `nest-course-study` 里写练习、记进度。维护者在这里发布新课，你可以按自己的节奏更新。无需 AI、Skills 或 GitHub Projects。
+只读教材、看图和搜索时，直接打开 **[murmureeee.github.io/nest-course](https://murmureeee.github.io/nest-course/)**，无需安装工具或登录。做实验时，在编辑器里打开自己的 `nest-course-study`，照着网页运行命令、写代码。每个人的练习和进度互相独立，无需 AI、Skills 或 GitHub Projects。
 
 ### 1. 创建学习仓库（只做一次）
 
@@ -26,26 +28,32 @@ gh auth login --hostname github.com --git-protocol https --web --scopes workflow
 pnpm student:init --cloud
 ```
 
-### 2. 进入自己的仓库，开始第一课
+### 2. 打开在线第一课，在自己的仓库动手
+
+初始化完成后，切换到同级的个人仓库并安装依赖。
 
 ```powershell
 cd ../nest-course-study
 pnpm install --frozen-lockfile
-pnpm dev --open
 ```
 
-浏览器打开后，点击 **开始第一课**，从 [01.01 从前端走到服务端](docs/courses/01/01.md) 学起。如果浏览器没有自动打开，点击终端里的 `Local` 地址。
+**以后每天只需打开[在线课程](https://murmureeee.github.io/nest-course/)和自己的 `nest-course-study`。** 公共 `nest-course` 目录可以关掉，日常学习无需启动本地文档站。
 
-**以后只打开 `nest-course-study`，运行 `pnpm dev --open` 即可继续。** 每课底部可标记已读，进度默认保存在本机 `learning/`。练习代码提交后，用 `git push origin main` 推送到自己的私有仓库。需要换电脑时再看[跨设备同步](docs/guide/study.md)。
+1. 打开 [01.01 从前端走到服务端](https://murmureeee.github.io/nest-course/courses/01/01.html)，在个人仓库根目录按教材运行 `pnpm example`，用另一个终端发请求。
+2. 网页不会自动记录进度。读完第一课后，在个人仓库运行 `pnpm learn 01.01 read`。下次用 `pnpm student:status` 查看建议继续的章节。
+3. 练习代码提交后，用 `git push origin main` 推送到自己的私有仓库。进度和笔记默认保存在本机 `learning/`，需要换电脑时再看[跨设备同步](docs/guide/study.md)。
+
+想离线阅读或在课末点击「标记已读」时，运行 `pnpm dev --open` 启动本地文档站。按 `Ctrl+C` 关闭。
 
 ### 3. 有新课时更新
 
-按 `Ctrl+C` 停止课程站。在 `nest-course-study` 的 `main` 分支运行 `git status --short`。如果列出了文件，先提交自己的改动。确认工作区干净后再更新。
+新课合入公共 `main` 后，GitHub Actions 会运行课程检查和 HTTP 实验，通过后自动发布到 GitHub Pages。**教材更新只需刷新网页。**
+
+**有新的示例、练习、测试或依赖时**，在 `nest-course-study` 的 `main` 分支运行 `git status --short`。如果列出了文件，先提交自己的改动。确认工作区干净后再更新。
 
 ```powershell
 pnpm student:update
 pnpm install --frozen-lockfile
-pnpm dev --open
 ```
 
 `pnpm student:update` 会从公共仓库获取新课并合入本地分支。更新成功后，可用 `git push origin main` 把新版推到自己的私有仓库。遇到练习文件冲突时，按[更新说明](docs/guide/study.md#获取官方新课)核对差异，保留自己的代码。
@@ -59,7 +67,7 @@ pnpm dev --open
 
 ## 先做一次请求
 
-保持课程站运行。用第二个终端运行 `pnpm example`，第三个终端执行下面的两次请求。
+在个人仓库根目录打开两个终端。第一个运行 `pnpm example`，第二个执行下面的两次请求。
 
 ```powershell
 curl.exe -i http://127.0.0.1:3100/api/v1/users/1
@@ -87,7 +95,7 @@ curl.exe -i http://127.0.0.1:3100/api/v1/users/99
 | `pnpm check` | 类型、Oxlint、格式、测试、文档构建、真实浏览器和临时进度测试 |
 | `pnpm docs:preview` | 构建后预览静态文档，写进度请使用开发站 |
 
-浏览器检查使用本机 Chrome 或 Edge，可用 CHROME_PATH 指定可执行文件。截图与验证摘要在 .artifacts/。站点和教学 API 都只在本机监听。无需 Docker 即可完成第一阶段。
+浏览器检查使用本机 Chrome 或 Edge，可用 CHROME_PATH 指定可执行文件。截图与验证摘要在 .artifacts/。教学 API 和开发服务器只在本机监听。无需 Docker 即可完成第一阶段。
 
 ## 分工
 

@@ -20,7 +20,7 @@
 需要 Git 2.38+、GitHub CLI、个人 GitHub 账号和私有仓库读写权限。使用自己的账号，勿共用登录。此步骤会在该账号下创建或复用一个独立的私有仓库 `nest-course-study`。仓库说明用于识别课程来源，请保留。先从公共课程目录运行以下命令。
 
 ```powershell
-gh auth login --hostname github.com
+gh auth login --hostname github.com --git-protocol https --web --scopes workflow
 gh auth status --hostname github.com
 pnpm student:init --cloud
 cd ../nest-course-study
@@ -29,7 +29,7 @@ pnpm install --frozen-lockfile
 pnpm student:status
 ```
 
-已登录可跳过登录。如果 Git 还不能访问本人私有库，检查 Git 凭据或按需执行 `gh auth setup-git`。个人目录的 origin 指向自己的私有仓库，upstream 指向公共课程并禁用推送。新建时只复制公开 main 的历史。发现同名陌生仓库、非私有仓库或已有无关目录会停止，请先核对目标，不要删除原件。
+已登录并有 `workflow` 权限可跳过登录。该权限用于推送课程自带的 GitHub Actions 工作流。如果 Git 还不能访问本人私有库，检查 Git 凭据或按需执行 `gh auth setup-git`。个人目录的 origin 指向自己的私有仓库，upstream 指向公共课程并禁用推送。新建时只复制公开 main 的历史。发现同名陌生仓库、非私有仓库或已有无关目录会停止，请先核对目标，不要删除原件。
 
 **原本已有进度**　先在原目录运行 `pnpm student:backup`，再到新目录用该完整路径执行 restore。只在新目录没有个人修改时复制自己的练习、笔记和脚本。确认两处内容一致后，以个人目录为日常学习入口。公共仓库只用于取课。初始化不会自动上传旧目录，也不会把历史参考分支带入个人库。
 
