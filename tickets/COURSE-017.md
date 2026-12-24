@@ -15,9 +15,11 @@
 
 ## 前置任务
 
-[COURSE-016 验证注入令牌与替换边界](./COURSE-016.md)
+[COURSE-023 独立验证任务投递](./COURSE-023.md)
 
 ## 验收方法
+
+选择词　P401 P402 P403
 
 在根目录运行 `pnpm practice:nest -t "P40[1-3]"`。按[阶段 04 的契约](../docs/guide/workhub.md)逐项复测，完成后再回归已有行为。
 

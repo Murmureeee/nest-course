@@ -22,3 +22,4 @@ for (const [name, server] of [
 }
 compile('examples/nest')
 run(['examples/nest/dist/probe.js'])
+run(['examples/nest/dist/share.js'])

@@ -10,6 +10,10 @@
 - 默认由学习者亲自完成 exercises、WorkHub 和毕业 CLI。指导时不要预填实现或替用户推进掌握等级。先问预测，给最小反例，再按需求提供分级提示。明确请求参考实现时才读 reference，禁止把它合入学习分支。
 - 重要技术取舍遵循 docs/specs/engineering.md 与 docs/specs/api.md。已定的 API 采用 A + B + B。单资源直出，分页 items + pagination，错误 RFC 9457 + 字符串错误码。不得擅自改成其他契约。
 
+## 管理员生成与审校
+
+以 [教学与验收约定](docs/specs/teaching.md) 为唯一教学规范，按 [写课任务模板](tickets/course-writing.md) 和 [teach-nest](.agents/skills/teach-nest/SKILL.md) 执行。先接续上一份作品，核对全程前置和独立考核，再落笔。完稿连读相邻三页，站点用 verify-course，任务、命令或档案变化另用 verify-student。历史稿和旧测试不能锁定课号、篇数或小标题。维护时只用隔离测试档案。
+
 ## 按需求选用流程
 
 | 场景 | 怎么做 |

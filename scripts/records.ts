@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { ids } from './chapters.ts'
+import { ids, lesson, lessons, storageKeys } from './chapters.ts'
 export const directory = fileURLToPath(new URL('../learning/', import.meta.url))
 export { ids } from './chapters.ts'
 export const ranks = { read: 1, practice: 2, pass: 3 } as const
@@ -44,7 +44,7 @@ export function decodeJournal(raw: unknown): Journal {
     throw new Error('progress.json 需要是对象')
   const data: Journal = {}
   for (const [key, value] of Object.entries(raw)) {
-    if (!ids.includes(key) || !isEntry(value))
+    if (!storageKeys.includes(key) || !isEntry(value))
       throw new Error('请先修复学习记录 ' + key + '，原文件已保留')
     data[key] = value
   }
@@ -62,11 +62,12 @@ export function record(
     throw new Error('等级必须为 0 到 5 的整数')
   if (state === 'pass' && (level === 0 || !evidence.trim()))
     throw new Error('验收需要等级和证据，如 pnpm learn 01.01 pass 3 "能解释 HTTP 404"')
-  const current = journal[id]
+  const key = lesson(id).storage
+  const current = journal[key]
   if (current && ranks[current.state] > ranks[state]) return journal
   return {
     ...journal,
-    [id]: {
+    [key]: {
       state,
       level: state === 'pass' ? level : 0,
       evidence: evidence.trim() || current?.evidence || '',
@@ -75,10 +76,10 @@ export function record(
   }
 }
 export function summary(journal: Journal) {
-  const states = ids.map((id) => ({
+  const states = lessons.map(({ id, storage }) => ({
     id,
-    state: journal[id]?.state ?? 'unread',
-    level: journal[id]?.level ?? 0,
+    state: journal[storage]?.state ?? 'unread',
+    level: journal[storage]?.level ?? 0,
   }))
   return {
     states,
@@ -113,12 +114,16 @@ export function render(journal: Journal) {
       (s) =>
         '| ' +
         s.id +
+        ' ' +
+        lesson(s.id).title +
         ' | ' +
         s.state +
         ' | ' +
         s.level +
         ' | ' +
-        (journal[s.id]?.evidence ?? '').replaceAll('|', '／').replace(/[\r\n]/g, ' ') +
+        (journal[lesson(s.id).storage]?.evidence ?? '')
+          .replaceAll('|', '／')
+          .replace(/[\r\n]/g, ' ') +
         ' |',
     ),
     '',

@@ -9,10 +9,14 @@ for (const [name, expected] of [
   ['page', 'Mei'],
   ['codes', '409'],
   ['values', 'true undefined'],
-  ['tree', '完成 早餐'],
 ] as const) {
   assert.ok(run(['examples/types/' + name + '.ts']).includes(expected))
 }
+const shared = run(['examples/types/tree.ts'])
+assert.equal(shared.match(/返回 时钟/g)?.length, 2)
+assert.doesNotMatch(shared, /等待中的节点/)
+const cycle = run(['examples/types/tree.ts', 'cycle'])
+assert.match(cycle, /回到等待中的节点 报表 → 邮件 → 时钟 → 报表/)
 const lines = run(['examples/types/factory.ts']).trim().split('\n')
 assert.equal(lines.length, 2)
 assert.equal(lines[0]?.trim(), lines[1]?.trim())

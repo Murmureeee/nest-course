@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { afterEach, expect, it } from 'vitest'
 
-import { ids } from '../scripts/chapters.ts'
+import { ids, lesson, phases, route, lessons } from '../scripts/chapters.ts'
 import { record, save } from '../scripts/records.ts'
 import { findIssue, issueBody } from '../scripts/study/issues.ts'
 import { templates } from '../scripts/study/local.ts'
@@ -17,7 +17,7 @@ const temp: string[] = []
 function device() {
   const cwd = mkdtempSync(join(tmpdir(), 'nest learner '))
   temp.push(cwd)
-  for (const path of ['scripts', 'tickets', 'package.json'])
+  for (const path of ['scripts', 'tickets', 'docs/roadmap', 'package.json'])
     cpSync(path, join(cwd, path), { recursive: true })
   const run = (script: string, ...args: string[]) =>
     spawnSync(process.execPath, ['scripts/' + script + '.ts', ...args], {
@@ -114,6 +114,7 @@ it.runIf(gitAvailable)(
     second.learn('01.02', 'read')
     second.learn('02.11', 'practice', '0', 'private-node')
     second.learn('04.10', 'practice', '0', 'private-http')
+    second.learn('v3:03.01', 'read')
     second.learn('03.09', 'pass', '3', 'private-container')
     syncProgress(second.dir)
     expect(second.journal()).toContain('01.01')
@@ -124,6 +125,7 @@ it.runIf(gitAvailable)(
     expect(a.journal()).not.toContain('private-node')
     expect(a.journal()).toContain('04.10')
     expect(a.journal()).toContain('03.09')
+    expect(a.journal()).toContain('03.start')
     expect(a.journal()).not.toMatch(/private-http|private-container/)
     expect(a.journal()).toContain('private-token')
     a.learn('01.01', 'pass', '4', '设备一')
@@ -199,32 +201,18 @@ it.runIf(gitAvailable)(
 
 it('M02 模板关联自己的里程碑、前置与评分依据，保留 M01', () => {
   const tasks = templates()
-  expect(tasks.map((t) => t.id)).toEqual([
-    'COURSE-006',
-    'COURSE-007',
-    'COURSE-008',
-    'COURSE-009',
-    'COURSE-011',
-    'COURSE-012',
-    'COURSE-013',
-    'COURSE-014',
-    'COURSE-015',
-    'COURSE-016',
-    'COURSE-017',
-    'COURSE-018',
-    'COURSE-019',
-    'COURSE-020',
-    'COURSE-021',
-    'COURSE-022',
-  ])
-  const latest = tasks.slice(8)
-  expect(latest.map((t) => t.phase)).toEqual(['03', '03', '04', '04', '04', '04', '03', '03'])
-  for (const [i, task] of latest.entries()) {
-    expect(task.dependencies).toEqual(i ? [latest[i - 1]!.id] : [])
+  expect(tasks.map((t) => t.id)).toEqual(
+    lessons.flatMap((row) => row.tasks.map((n) => 'COURSE-' + n)),
+  )
+  for (const task of tasks) {
+    expect(task.at.startsWith(task.phase + '.')).toBe(true)
     expect(issueBody(task, 'https://example.org/repo/blob/main')).toContain(
       'phase-' + task.phase + '.md',
     )
   }
+  expect(tasks.find((t) => t.id === 'COURSE-023')?.dependencies).toEqual(['COURSE-016'])
+  expect(tasks.find((t) => t.id === 'COURSE-017')?.dependencies).toEqual(['COURSE-023'])
+  expect(tasks.find((t) => t.id === 'COURSE-022')?.dependencies).toEqual(['COURSE-021'])
   const node = tasks.filter((t) => t.phase === '02')
   expect(node.map((t) => t.dependencies)).toEqual([
     [],
@@ -245,26 +233,25 @@ it('M02 模板关联自己的里程碑、前置与评分依据，保留 M01', ()
   expect(initialFields(node[2]!, []).Status).toBe('可开始')
 })
 
-it('CLI 保留旧档和私人证据，恢复后继续跨阶段，05 仍拒绝', () => {
+it('CLI 保留旧档和私人证据，恢复后继续跨阶段，下一篇规划仍拒绝', () => {
   const a = device()
   let log = record({}, '01.01', 'pass', 3, 'history-proof')
-  for (const [last, first] of [
-    ['02.11', '03.01'],
-    ['03.08', '04.01'],
-    ['04.10', '03.09'],
-  ] as const) {
+  for (const phase of phases.slice(1, -1)) {
+    const last = phase.lessons.at(-1)!.id,
+      first = ids[ids.indexOf(last) + 1]!
     for (const id of ids.slice(0, ids.indexOf(last)))
-      if (!Object.hasOwn(log, id)) log = record(log, id, 'read')
+      if (!Object.hasOwn(log, lesson(id).storage)) log = record(log, id, 'read')
     save(log, a.dir)
-    a.learn(last, 'read')
+    a.learn(lesson(last).command, 'read')
     expect(a.run('learn').stdout).toContain('建议继续 ' + first)
     const file = a.student('backup')
-    a.learn(first, 'practice')
+    a.learn(lesson(first).command, 'practice')
     a.student('restore', file)
     expect(a.student('status')).toContain(first)
     expect(a.journal()).toContain('history-proof')
   }
-  a.learn('03.09', 'read')
+  for (const row of phases.at(-1)!.lessons) a.learn(row.command, 'read')
   expect(a.student('status')).toContain('01.02')
-  expect(a.run('learn', '05.01', 'read').status).not.toBe(0)
+  const planning = route.find((row) => !row.path)
+  if (planning) expect(a.run('learn', planning.id, 'read').status).not.toBe(0)
 }, 30000)

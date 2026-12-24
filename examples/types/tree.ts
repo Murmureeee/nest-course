@@ -1,21 +1,26 @@
-// 菜谱用嵌套数组表达，只演示回到调用点，不负责解析令牌。
-type Dish = { name: string; parts: Dish[] }
-function print(dish: Dish, parents: string[]) {
-  const path = [...parents, dish.name]
-  console.log('进入', path.join('/'))
-  for (const part of dish.parts) print(part, path)
-  console.log('完成', dish.name)
+// 只走读报表依赖。没有登记、缓存或创建实例。
+interface Step {
+  name: string
+  needs: Step[]
 }
-print(
-  {
-    name: '早餐',
-    parts: [
-      { name: '面包', parts: [] },
-      { name: '茶', parts: [] },
-    ],
-  },
-  [],
-)
-const scores = new Map<string, number>()
-scores.set('茶', 0)
-console.log(scores.has('茶'), scores.get('茶'), ['茶', '水'].includes('茶'))
+const clock: Step = { name: '时钟', needs: [] }
+const report: Step = {
+  name: '报表',
+  needs: [
+    { name: '邮件', needs: [clock] },
+    { name: '归档', needs: [clock] },
+  ],
+}
+if (process.argv[2] === 'cycle') clock.needs.push(report)
+function trace(step: Step, waiting: Step[]) {
+  const path = [...waiting, step]
+  const names = path.map((item) => item.name).join(' → ')
+  if (waiting.includes(step)) {
+    console.log('回到等待中的节点', names)
+    return
+  }
+  console.log('进入', names)
+  for (const child of step.needs) trace(child, path)
+  console.log('返回', step.name)
+}
+trace(report, [])

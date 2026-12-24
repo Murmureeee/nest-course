@@ -1,14 +1,14 @@
 # NestJS 工程课
 
-**[打开在线课程](https://murmureeee.github.io/nest-course/)** · [直接进入第一课](https://murmureeee.github.io/nest-course/courses/01/01.html) · [学习路线](https://murmureeee.github.io/nest-course/roadmap/) · [自学指南](https://murmureeee.github.io/nest-course/guide/)
+**[开始学习](https://murmureeee.github.io/nest-course/)** · [直接进入第一课](https://murmureeee.github.io/nest-course/courses/01/01.html) · [学习路线](https://murmureeee.github.io/nest-course/roadmap/) · [环境准备](https://murmureeee.github.io/nest-course/guide/)
 
-**第一次学编程也能开始。** 先打开 [01.01](docs/courses/01/01.md)，在课程网页上试「用户 99」和「停止服务」。两次都看不到姓名，为什么只有一次收到 404？能解释这一点，第一次学习就可以停下。接下来再学[怎样打开终端](docs/guide/index.md)和[读懂几行 JavaScript](docs/guide/basics.md)。
+第一次学习，先看[课程导读](docs/index.md)了解适合人群、所需基础、实战成果和学法。在[环境准备](docs/guide/index.md)选择本机练习或[个人学习仓库](docs/guide/index.md#repository)，再进入 [01.01 HTTP 响应](docs/courses/01/01.md)。手边只有浏览器也可以先试网页部分。
 
 课程从 HTTP 请求讲到 Node.js，再逐步建设 WorkHub 和仅生成 NestJS 后端的项目脚手架。中文教材与可运行实验放在同一个 pnpm Workspace。
 
-**本版教材**　阶段 01 后端开发基础 12 课，阶段 02 Node.js 核心原理 11 课，阶段 03 TypeScript 进阶与元编程 9 课，阶段 04 NestJS 基础开发 10 课，共 42 课。各有示例、独立练习和阶段考核。全程 16 个阶段共 163 章，另有独立毕业项目。05～16 目前提供规划，后续由课程管理员按阶段发布。
+**本版教材**　[HTTP 和工单](docs/roadmap/01.md) → [Node.js 和日报](docs/roadmap/02.md) → [类型和注入](docs/roadmap/03.md) → [NestJS 用户模块](docs/roadmap/04.md) → [Mini IoC](docs/courses/05/01.md)。05 部分开放，[源码导航起为大纲](docs/roadmap/05.md)，其余阶段和毕业项目见[完整路线](docs/roadmap/index.md)。
 
-首次顺序为 [03.01～03.08](docs/roadmap/03.md) → [04.01～04.10](docs/roadmap/04.md) → [03.09 Mini IoC](docs/courses/03/09.md) → [05 大纲](docs/roadmap/05.md)。[本机实验与版本](docs/guide/experiments.md) · [类型与容器练习](docs/guide/types.md) · [从空目录建用户模块](docs/guide/workhub.md) · [第四阶段量表](docs/assessments/phase-04.md) · [第三阶段量表](docs/assessments/phase-03.md)
+[本机实验与版本](docs/guide/experiments.md) · [类型与容器练习](docs/guide/types.md) · [从空目录建用户模块](docs/guide/workhub.md) · [进度与旧命令](docs/guide/practice.md#记录进度)
 
 ## 只在本机学习
 
@@ -28,7 +28,7 @@
 
 ```powershell
 git clone --single-branch --branch main https://github.com/Murmureeee/nest-course.git
-cd nest-course
+Set-Location nest-course
 gh auth login --hostname github.com --git-protocol https --web --scopes workflow
 ```
 
@@ -43,13 +43,13 @@ pnpm student:init --cloud
 初始化完成后，切换到同级的个人仓库并安装依赖。
 
 ```powershell
-cd ../nest-course-study
+Set-Location ../nest-course-study
 pnpm install --frozen-lockfile
 ```
 
 **以后每天只需打开[在线课程](https://murmureeee.github.io/nest-course/)和自己的 `nest-course-study`。** 公共 `nest-course` 目录可以关掉，日常学习无需启动本地文档站。
 
-1. 打开 [01.01 从前端走到服务端](https://murmureeee.github.io/nest-course/courses/01/01.html)，在个人仓库根目录按教材运行 `pnpm example`，用另一个终端发请求。
+1. 打开 [01.01 HTTP 响应](https://murmureeee.github.io/nest-course/courses/01/01.html)，在个人仓库根目录按教材运行 `pnpm example`，用另一个终端发请求。
 2. 网页不会自动记录进度。读完第一课后，在个人仓库运行 `pnpm learn 01.01 read`。下次用 `pnpm student:status` 查看建议继续的章节。
 3. 练习代码提交后，用 `git push origin main` 推送到自己的私有仓库。进度和笔记默认保存在本机 `learning/`，需要换电脑时再看[跨设备同步](docs/guide/study.md)。
 
@@ -81,17 +81,17 @@ curl.exe -i http://127.0.0.1:3100/api/v1/users/99
 
 ## 学习入口
 
-- [第一课](docs/courses/01/01.md) · [新手安排](docs/guide/index.md) · [写不出第一行时补哪一步](docs/guide/index.md#bridge) · [按场景复习与准备面试](docs/guide/review.md) · [第一阶段全部章节](docs/roadmap/01.md)
+- [第一课](docs/courses/01/01.md) · [环境准备](docs/guide/index.md) · [写不出第一行时补哪一步](docs/guide/practice.md#bridge) · [按场景复习与准备面试](docs/guide/review.md) · [第一阶段全部章节](docs/roadmap/01.md)
 - [第二阶段全部章节](docs/roadmap/02.md) · [实验与练习](docs/guide/node.md) · [日报归档](exercises/phase-02/README.md) · [第二阶段考核](docs/assessments/phase-02.md)
 - [全程路线](docs/roadmap/index.md) · [课程规格](docs/specs/index.md) · [任务模板](tickets/README.md) · [课程勘误与建议](https://github.com/Murmureeee/nest-course/issues)
 - [工单独立练习](exercises/phase-01/README.md) · [阶段考核](docs/assessments/phase-01.md) · [术语和排错](docs/guide/handbook.md)
-- [个人记录说明](learning/README.md) · [可选同步与看板](docs/guide/study.md) · [管理员与可选导师协作约定](AGENTS.md)
+- [个人记录说明](learning/README.md) · [学习仓库与同步](docs/guide/study.md) · [管理员与可选导师协作约定](AGENTS.md)
 
 | 命令 | 验收对象 |
 | --- | --- |
 | `pnpm student:doctor` | 检查本机环境、学习档案和任务模板 |
 | `pnpm learn` | 查看当前进度与下一课，不上传个人笔记 |
-| `pnpm student:status` / `pnpm student:tasks` | 本机学习摘要、四期任务与直接前置 |
+| `pnpm student:status` / `pnpm student:tasks` | 本机学习摘要、已经开放的任务与直接前置 |
 | `pnpm practice 01-detail` | 独立练习的第一道题，初始 501 是有意留下的练习起点 |
 | `pnpm practice` | 第一阶段三组独立练习，完成后应全部通过 |
 | `pnpm assess` | 01.12 标题搜索专项。其余项目按量表自行评分 |
@@ -99,10 +99,10 @@ curl.exe -i http://127.0.0.1:3100/api/v1/users/99
 | `pnpm practice:node` | 第二阶段批处理、下载与中断，共八项，初始「待实现」和 501 符合预期 |
 | `pnpm assess:node` | 第二阶段下载名额扩展，三项。个人自评与课程自检各自独立 |
 | `pnpm lab:ts`、`pnpm lab:nest` | 元数据与真实注入，书目请求与 OpenAPI 对照 |
-| `pnpm sandbox 03.01` | 拷贝当前课的可修改示范，不覆盖旧目录 |
-| `pnpm practice:ts -t "P3[1-8]"` | 03.08 小结，八题。04 后再去掉筛选，加入容器五项 |
+| `pnpm sandbox v3:03.07` | 拷贝当前课的可修改示范，不覆盖旧目录 |
+| `pnpm practice:types`、`pnpm assess:types` | 任务模型、依赖与投递变式 |
 | `pnpm practice:nest`、`pnpm assess:nest` | 独立用户应用十项与两项扩展，未创建时提示待实现 |
-| `pnpm assess:ts` | 回到 03.09 后独立完成两项容器变式 |
+| `pnpm practice:ioc`、`pnpm assess:ioc` | 05.01 容器与生命周期专项 |
 | `pnpm test` | 教学示例、学习记录、教材目录一致性 |
 | `pnpm check` | 类型、Oxlint、格式、测试、文档构建、真实浏览器和临时进度测试 |
 | `pnpm docs:preview` | 构建后预览静态文档，写进度请使用开发站 |

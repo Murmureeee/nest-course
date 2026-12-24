@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { mark } from './access.js'
 
+// #region form
 export const Form = z.object({ title: z.string().trim().min(1).max(60) })
 export type Submitted = z.input<typeof Form>
 export type Clean = z.output<typeof Form>
@@ -28,6 +29,7 @@ export const validation = new StandardSchemaValidationPipe({
     )
   },
 })
+// #endregion form
 // #region number
 export class BookNumber {
   transform(value: string) {

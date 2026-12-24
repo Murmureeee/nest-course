@@ -26,6 +26,11 @@ function replay(page: string, name: string, ...args: string[]) {
   return result.stdout.trim().split(/\r?\n/)
 }
 
+it('开课准备先运行第一个文件，补读用新文件保留原来的实验', () => {
+  expect(replay('guide/index', 'hello.mjs')).toEqual(['我在这里'])
+  expect(replay('guide/basics', 'greet.mjs')).toEqual(['你好，Lin'])
+})
+
 it('从命令读取原样文字，缺少参数时走另一条分支', () => {
   expect(replay('courses/01/01', 'who.mjs', '007')).toEqual(['你好，007'])
   expect(replay('courses/01/01', 'who.mjs')).toEqual(['请提供名字'])
@@ -107,5 +112,19 @@ it('只缩窄静态返回类型不能隐藏内部字段', () => {
 })
 
 it('用记录函数替换终端日志，业务值不变', () => {
-  expect(replay('courses/03/08', 'say.ts')).toEqual(['读到 1', 'Lin', 'Lin', '1'])
+  expect(replay('courses/03/factory', 'say.ts')).toEqual(['读到 1', 'Lin', 'Lin', '1'])
+})
+
+it('同一编号在新应用不可见', () => {
+  expect(replay('courses/01/10', 'separate.ts')).toEqual(['200', '404'])
+})
+
+it('记录函数可以在第一次查询返回前又发起一次查询', () => {
+  expect(replay('courses/03/factory', 'nested.ts')).toEqual(['查 1', '返回 1'])
+  expect(replay('courses/03/factory', 'nested.ts', 'again')).toEqual([
+    '查 1',
+    '查 2',
+    '返回 2',
+    '返回 1',
+  ])
 })

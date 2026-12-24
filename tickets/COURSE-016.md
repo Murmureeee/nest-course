@@ -19,6 +19,8 @@
 
 ## 验收方法
 
-在根目录运行 `pnpm practice:ts -t "P3[5-8]"`。按[阶段 03 的契约](../docs/guide/types.md)逐项复测，完成后再回归已有行为。
+选择词　P35 P38 P36 P37
+
+在根目录运行 `pnpm practice:types -t "P3[5-8]"`。按[阶段 03 的契约](../docs/guide/types.md)逐项复测，完成后再回归已有行为。
 
 [返回任务总览与规格索引](./README.md)

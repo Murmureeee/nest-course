@@ -34,7 +34,7 @@ export class Shelf {
   }
 }
 @Module({ providers: [Shelf], exports: [Shelf] })
-class Storage {}
+export class Storage {}
 // #endregion shelf
 
 @Controller('api/v1/books')

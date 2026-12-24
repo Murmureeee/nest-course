@@ -6,7 +6,7 @@
 
 JavaScript 是我们用来写程序的语言。Node.js 让电脑可以直接运行它。先在纸上读下面三行，没装工具也能跟上。
 
-```js
+```js [learning/greet.mjs]
 const user = { id: '1', name: 'Lin' }
 const message = '你好，' + user.name
 console.log(message)
@@ -16,7 +16,7 @@ console.log(message)
 2. 点号按名字取字段。把 `user.name` 换成它的值，整行就成了 `const message = '你好，' + 'Lin'`。两段文字用 `+` 拼起来，得到 `'你好，Lin'`。
 3. `console.log` 是一个能显示内容的**函数**。跟上一对括号就是调用它，括号里放要交给它的值，叫**参数**。这一行会在终端显示 `你好，Lin`。
 
-只把 `user.name` 改成 `user.id`，会显示什么？要在电脑上验证，按[环境准备](./index.md#准备个人练习目录)打开目录，在编辑器里新建 `learning/hello.mjs`，保存上面三行，在终端运行 `node learning/hello.mjs`。每次修改后先保存再重跑。
+只把 `user.name` 改成 `user.id`，会显示什么？要在电脑上验证，按[环境准备](./index.md#准备个人练习目录)打开目录，在编辑器里新建 `learning/greet.mjs`，保存上面三行，在终端运行 `node learning/greet.mjs`。每次修改后先保存再重跑。
 
 ::: details 对照推理 · 只改取值的字段
 显示 `你好，1`。记录里两个字段一直都在，只是取出来的值变了。如果拼成 `user.names`，这个对象没有这个字段，取到 `undefined`，表示没有这个值。先查拼写，再查原始记录里有没有它。

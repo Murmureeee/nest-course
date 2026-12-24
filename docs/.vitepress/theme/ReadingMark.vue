@@ -2,10 +2,12 @@
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 
-import { ids } from '../../../scripts/chapters.ts'
 import { useProgress } from './useProgress.ts'
-const { page } = useData()
-const id = computed(() => ids.find((key) => page.value.title.startsWith(key + ' ')))
+const { frontmatter } = useData()
+const lesson = computed(
+  () => frontmatter.value['lesson'] as { id: string; command: string } | undefined,
+)
+const id = computed(() => lesson.value?.id)
 const { progress, sync, error, local } = useProgress()
 const entry = computed(() => progress.value?.states.find((row) => row.id === id.value))
 </script>
@@ -16,7 +18,7 @@ const entry = computed(() => progress.value?.states.find((row) => row.id === id.
       <p>{{ local ? '验收和掌握等级需另行记录。' : '读完后，在自己的学习仓库运行这条命令。' }}</p>
     </div>
     <span v-if="error">请用 pnpm learn 检查本地记录</span>
-    <span v-else-if="!local">pnpm learn {{ id }} read</span>
+    <span v-else-if="!local">pnpm learn {{ lesson?.command }} read</span>
     <button v-else-if="entry?.state === 'unread'" type="button" @click="sync(id)">标记已读</button>
     <span v-else-if="entry">{{
       entry.state === 'pass'
