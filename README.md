@@ -4,19 +4,62 @@
 
 **本期已开放**　阶段 01 共 12 课、用户目录实验、工单练习与阶段考核。全程 16 个阶段共 163 章，另有独立毕业项目。02～16 目前提供规划，后续由课程管理员按阶段发布。
 
-**第一次来，直接在本机学。** [下载 main 压缩包](https://github.com/Murmureeee/nest-course/archive/refs/heads/main.zip)并解压到自己的目录，或单独克隆 main。无需 AI、Skills、GitHub 账号或看板。每人一份目录，按[自学指南](docs/guide/index.md)读课、实验、看分级提示和自评。安装依赖后可以离线学习。已有练习请先备份，更新时保留原目录。
+## 快速开始 · 用自己的私有仓库学习
+
+大家共用这套教材，每个人在自己的 `nest-course-study` 里写练习、记进度。维护者在这里发布新课，你可以按自己的节奏更新。无需 AI、Skills 或 GitHub Projects。
+
+### 1. 创建学习仓库（只做一次）
+
+准备自己的 GitHub 账号、[Git](https://git-scm.com/downloads) 2.38+、[GitHub CLI](https://cli.github.com/)（`gh`）、[Node.js](https://nodejs.org/) 24.12+ 和 pnpm 11.21.0。缺少 pnpm 时运行 `npm install -g pnpm@11.21.0`。
+
+在存放项目的目录打开终端，下载课程并用**自己的 GitHub 账号**登录。提示是否允许 Git 使用该账号时选 Yes。`workflow` 权限用于把课程自带的 GitHub Actions 工作流推送到你的私有仓库。
+
+```powershell
+git clone --single-branch --branch main https://github.com/Murmureeee/nest-course.git
+cd nest-course
+gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+```
+
+登录成功后，运行下面的命令。它会在你的 GitHub 账号下创建私有仓库，并在本机 `nest-course` 旁边创建 `nest-course-study`。无需 Fork 或手动建仓。
+
+```powershell
+pnpm student:init --cloud
+```
+
+### 2. 进入自己的仓库，开始第一课
+
+```powershell
+cd ../nest-course-study
+pnpm install --frozen-lockfile
+pnpm dev --open
+```
+
+浏览器打开后，点击 **开始第一课**，从 [01.01 从前端走到服务端](docs/courses/01/01.md) 学起。如果浏览器没有自动打开，点击终端里的 `Local` 地址。
+
+**以后只打开 `nest-course-study`，运行 `pnpm dev --open` 即可继续。** 每课底部可标记已读，进度默认保存在本机 `learning/`。练习代码提交后，用 `git push origin main` 推送到自己的私有仓库。需要换电脑时再看[跨设备同步](docs/guide/study.md)。
+
+### 3. 有新课时更新
+
+按 `Ctrl+C` 停止课程站。在 `nest-course-study` 的 `main` 分支运行 `git status --short`。如果列出了文件，先提交自己的改动。确认工作区干净后再更新。
+
+```powershell
+pnpm student:update
+pnpm install --frozen-lockfile
+pnpm dev --open
+```
+
+`pnpm student:update` 会从公共仓库获取新课并合入本地分支。更新成功后，可用 `git push origin main` 把新版推到自己的私有仓库。遇到练习文件冲突时，按[更新说明](docs/guide/study.md#获取官方新课)核对差异，保留自己的代码。
+
+<details>
+<summary>只想在本机学习，无需 GitHub 账号</summary>
+
+[下载课程压缩包](https://github.com/Murmureeee/nest-course/archive/refs/heads/main.zip)并解压，在解压后的课程根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm dev --open`。安装依赖后可以离线学习。换新版时解压到新目录，保留旧目录中的练习和进度。
+
+</details>
 
 ## 先做一次请求
 
-准备 Node.js 24.12+ 或 26 LTS、pnpm 11.21.0。从仓库根目录运行以下命令。安装会在本地 Git 仓库设置暂存文件与提交信息检查。
-
-```powershell
-pnpm install --frozen-lockfile
-pnpm student:doctor
-pnpm dev
-```
-
-打开 [本机课程站](http://127.0.0.1:5173/)，如端口已占用以终端地址为准。用第二个终端运行 `pnpm example`，第三个终端执行下面的两次请求。
+保持课程站运行。用第二个终端运行 `pnpm example`，第三个终端执行下面的两次请求。
 
 ```powershell
 curl.exe -i http://127.0.0.1:3100/api/v1/users/1
@@ -34,6 +77,7 @@ curl.exe -i http://127.0.0.1:3100/api/v1/users/99
 
 | 命令 | 验收对象 |
 | --- | --- |
+| `pnpm student:doctor` | 检查本机环境、学习档案和任务模板 |
 | `pnpm learn` | 查看当前进度与下一课，不上传个人笔记 |
 | `pnpm student:status` / `pnpm student:tasks` | 本机学习摘要、首期任务与直接前置 |
 | `pnpm practice 01-detail` | 独立练习的第一道题，初始 501 是有意留下的练习起点 |
