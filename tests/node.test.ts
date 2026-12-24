@@ -30,7 +30,7 @@ it('同一文件 I/O 回调中先进入 check 再运行新定时器', () => {
   })
 })
 
-it('原生 ESM 求值与普通回调的 nextTick 位置不同', () => {
+it('ESM 顶层 await 恢复后与普通回调的 nextTick 位置不同', () => {
   expect(run('queues')).toEqual({
     esm: ['sync', 'promise', 'micro', 'tick'],
     callback: ['sync', 'tick', 'promise', 'micro'],

@@ -7,7 +7,7 @@
 每题 5 分。说清机制 3 分，用最小实验支持判断 2 分。用自己的话回答。
 
 1. 在同一进程等待下载时为什么还能处理健康检查？若改成同步拼接大字符串，哪一段会阻塞？
-2. 在 ESM 顶层和普通 immediate 回调中各登记 tick、已兑现 Promise 的 then、queueMicrotask。写出顺序。又为什么不能在顶层断言零延迟计时器胜过 immediate？
+2. 在 ESM 顶层执行 `await Promise.resolve()` 恢复后，以及在普通 setImmediate 回调中，各依次登记 nextTick、已兑现 Promise 的 then、queueMicrotask。写出两组顺序。又为什么不能在顶层断言零延迟计时器胜过 immediate？
 3. 「界」拆在第一个字节后。解释逐块解码与直接转发的差异。若 write 返回 false，当前块如何处理？
 4. 一次测量 heapUsed 几乎不变，RSS 在增长。给出两种解释，设计一次验证，区分引用滞留与进程无法退出。
 
@@ -73,7 +73,7 @@ console.log(bytes, process.getActiveResourcesInfo())
 
 ::: details A · 用可观察现象校对机制
 1. 内核和 libuv 处理网络等待。JS 回调返回后可以处理下一个事件。同步循环占着执行线程，可用心跳空档与请求轨迹对照。
-2. 按题目登记顺序，原生 ESM 顶层为 then、micro、tick，普通回调为 tick、then、micro。微任务检查点里的工作不会被 nextTick 打断。计时器满足阈值才能执行，入口上下文会改变相对次序。用 02.02 和 02.03 复测两处。
+2. 按题目登记顺序，顶层 await 恢复后为 then、micro、tick，普通回调为 tick、then、micro。前者已经在处理微任务，nextTick 不能中途打断。删掉 await 后，不能单凭 ESM 判断先后。计时器满足阈值才能执行，入口上下文会改变相对次序。用 02.02 和 02.03 复测两处。
 3. e7 与 95 8c 分开转字符串会产生替换字符。保留解码状态或直接传字节。正常写入返回 false 时块已接收，等待 drain 再交下一块，用 02.07 的计数核对。
 4. Buffer 外部存储、分配器保留、其他线程都可能影响 RSS。固定负载比较 external、arrayBuffers 与对象保留路径，用 02.11 观察快照数量。独立检查仍被引用的计时器与套接字，比较清理前后能否自然退出。
 :::
