@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { phases } from '../chapters.ts'
 import { decodeJournal, directory, readJournal, save, type Journal } from '../records.ts'
 
 export function backup(dir = directory, journal: Journal = readJournal(dir)) {
@@ -22,7 +23,8 @@ export function restore(path: string) {
 }
 
 export function templates() {
-  return ['006', '007', '008', '009'].map((number) => {
+  const numbers = ['006', '007', '008', '009', '011', '012', '013', '014']
+  return numbers.map((number) => {
     const id = 'COURSE-' + number
     const source = readFileSync(
       new URL('../../tickets/' + id + '.md', import.meta.url),
@@ -37,9 +39,15 @@ export function templates() {
       behavior.matchAll(/`((?:owner|area|type):[a-z-]+)`/g),
       (match) => match[1]!,
     )
-    const dependencies = Array.from(blocked.matchAll(/\[(COURSE-00[6-9])/g), (match) => match[1]!)
+    const dependencies = Array.from(blocked.matchAll(/\[(COURSE-(\d{3}))/g))
+      .filter((match) => numbers.includes(match[2]!))
+      .map((match) => match[1]!)
+    const stage = phases.find((p) => behavior.includes('**里程碑**　M' + p.id))
+    if (!stage) throw new Error('请检查里程碑 ' + id)
     return {
       id,
+      phase: stage.id,
+      milestone: 'M' + stage.id + ' ' + stage.title,
       title,
       labels,
       dependencies,

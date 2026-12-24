@@ -2,6 +2,7 @@
 import { withBase } from 'vitepress'
 import { computed } from 'vue'
 
+import { ids } from '../../../scripts/chapters.ts'
 import RequestBench from './RequestBench.vue'
 import { useProgress } from './useProgress.ts'
 const { progress, local, error } = useProgress()
@@ -9,13 +10,14 @@ const current = computed(() => (progress.value ? progress.value.next : '01.01'))
 const lessonUrl = computed(() =>
   withBase(
     current.value
-      ? '/courses/01/' + current.value.slice(-2) + '.html'
-      : '/assessments/phase-01.html',
+      ? '/courses/' + current.value.replace('.', '/') + '.html'
+      : '/assessments/phase-02.html',
   ),
 )
 const parts = [
   ['01', '从浏览器走到服务端', 'HTTP、进程、路由与独立练习', '/roadmap/01'],
-  ['02 — 05', '理解 NestJS 的运行机制', 'Node.js、元编程与 Mini NestJS', '/roadmap/02'],
+  ['02', 'Node.js 核心原理', '事件循环、背压与可中断下载', '/roadmap/02'],
+  ['03 — 05', '理解 NestJS 的运行机制', 'TypeScript、元编程与 Mini NestJS', '/roadmap/03'],
   ['06 — 10', '构建 WorkHub', '数据库、身份、权限与工单协作', '/roadmap/06'],
   ['11 — 15', '把服务带到生产环境', '并发、监控、部署与架构演进', '/roadmap/11'],
   ['16 + 毕业', '沉淀自己的后端脚手架', '命令行工具与 NestJS 工程生成', '/roadmap/16'],
@@ -25,11 +27,10 @@ const parts = [
   <main class="course">
     <section class="opening">
       <div class="intro">
-        <p class="chapter-label">第一阶段　/　后端开发基础</p>
+        <p class="chapter-label">阶段 01 — 02　/　HTTP 与 Node.js</p>
         <h1>从一条请求<br />走进 <em>NestJS</em></h1>
         <p class="lead">
-          亲手写一个 HTTP
-          服务，跟踪它如何处理输入、保存数据和返回错误。在本机完成实验、练习和自评，无需 AI 或账号。
+          查不到用户，和连不上服务器，页面上有什么区别？第一课在网页里试一试。无需安装工具，也不用先会写代码。
         </p>
         <div class="actions">
           <a class="lesson-link" :href="lessonUrl">{{
@@ -38,13 +39,14 @@ const parts = [
         </div>
         <div class="progress-area" v-if="local && progress">
           <div class="ticks"><i v-for="s in progress.states" :key="s.id" :class="s.state"></i></div>
-          已读 {{ progress.read }} / 12　已验收 {{ progress.passed }} / 12
+          已读 {{ progress.read }} / {{ progress.states.length }}　已验收 {{ progress.passed }} /
+          {{ progress.states.length }}
         </div>
         <p v-else class="progress-area">
           {{
             error
               ? '使用 pnpm learn 查看本地学习进度'
-              : '第一阶段共 12 课，课末提供本机进度记录命令'
+              : '已开放 ' + ids.length + ' 课，课末提供本机进度记录命令'
           }}
         </p>
       </div>
@@ -57,7 +59,7 @@ const parts = [
       </header>
       <a v-for="part in parts" :key="part[0]" :href="withBase(part[3] + '.html')" class="trail"
         ><span>{{ part[0] }}</span><strong>{{ part[1] }}</strong><span>{{ part[2] }}</span
-        ><small>{{ part[0] === '01' ? '进入教材' : '查看大纲' }}</small></a
+        ><small>{{ part[0] === '01' || part[0] === '02' ? '进入教材' : '查看大纲' }}</small></a
       >
     </section>
   </main>

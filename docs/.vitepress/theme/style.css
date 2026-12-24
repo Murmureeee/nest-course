@@ -256,6 +256,10 @@
 .vp-doc .bench {
   margin: 24px auto;
 }
+/* 按键逐个显示，初次读代码时能看清 !== 和 =>。 */
+.vp-doc code {
+  font-variant-ligatures: none;
+}
 .vp-doc details summary {
   cursor: pointer;
 }
@@ -315,6 +319,11 @@
   }
 }
 @media (max-width: 520px) {
+  .vp-doc th,
+  .vp-doc td {
+    min-width: 6em;
+    padding-inline: 10px;
+  }
   .bench {
     padding: 19px 15px;
     border-radius: 12px;

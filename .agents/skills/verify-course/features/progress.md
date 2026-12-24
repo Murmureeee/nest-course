@@ -10,7 +10,7 @@
 
 ## Driving it with Playwright
 
-执行 node docs/.vitepress/check-progress.ts。通过真实页面勾选后，首页在刷新后仍可继续 01.02。脚本验证独立的临时档案。
+执行 node docs/.vitepress/check-progress.ts。通过真实页面勾选后，首页在刷新后仍可继续 01.02。脚本用独立的临时档案再重放阶段 01 已完成后进入 02.01，标记并刷新继续 02.02，检查标题、链接、已读计数、证据和摘要。
 
 ## Gotchas
 

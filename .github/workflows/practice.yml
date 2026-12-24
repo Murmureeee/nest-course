@@ -2,8 +2,13 @@ name: personal practice
 on:
   workflow_dispatch:
     inputs:
+      phase:
+        description: 选择阶段
+        type: choice
+        default: '01'
+        options: ['01', '02']
       assessment:
-        description: 另验标题搜索
+        description: 另验本阶段的扩展
         type: boolean
         default: false
 permissions:
@@ -19,6 +24,11 @@ jobs:
           node-version: 26
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      - run: pnpm practice
-      - if: inputs.assessment
+      - if: inputs.phase == '01'
+        run: pnpm practice
+      - if: inputs.phase == '01' && inputs.assessment
         run: pnpm assess
+      - if: inputs.phase == '02'
+        run: pnpm practice:node
+      - if: inputs.phase == '02' && inputs.assessment
+        run: pnpm assess:node

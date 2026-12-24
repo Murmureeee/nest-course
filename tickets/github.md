@@ -1,12 +1,12 @@
 # GitHub 任务与里程碑
 
-[返回首期任务](./README.md) · [完整课程规格](../docs/specs/index.md) · [学习路线](../docs/roadmap/index.md)
+[返回课程任务](./README.md) · [完整课程规格](../docs/specs/index.md) · [学习路线](../docs/roadmap/index.md)
 
 ## 公共课程与个人任务
 
 [公共仓库](https://github.com/Murmureeee/nest-course) 的 main 分发教材与任务模板。[公开 Issues](https://github.com/Murmureeee/nest-course/issues) 用于勘误、改进建议和维护。只有管理员发布官方课程，个人进度留在各自副本。早期公开的 [M01](https://github.com/Murmureeee/nest-course/milestone/1) 和 [#2](https://github.com/Murmureeee/nest-course/issues/2)、[#3](https://github.com/Murmureeee/nest-course/issues/3)、[#4](https://github.com/Murmureeee/nest-course/issues/4)、[#5](https://github.com/Murmureeee/nest-course/issues/5) 保留为历史。因迁移而关闭与学习成绩无关。
 
-本机用 `pnpm student:tasks` 查看模板。需要在个人私有仓库跟踪时，按[可选设置](../docs/guide/study.md)执行 `pnpm student:tasks --github`。按 COURSE 编号匹配开放及关闭任务。M00 和 001～005 保留原交付记录，后续阶段逐期开放。
+本机用 `pnpm student:tasks` 查看模板。需要在个人私有仓库跟踪时，按[可选设置](../docs/guide/study.md)执行 `pnpm student:tasks --github`。按 COURSE 编号匹配开放及关闭任务。M00 和 001～005 保留原交付记录，M02 的 010 是课程建设任务。
 
 | 任务模板 | 初始状态 | 直接阻塞 | 个人标签 |
 | --- | --- | --- | --- |
@@ -14,20 +14,24 @@
 | [007 过滤分页](./COURSE-007.md) | 可开始 | 无 | owner:learner、type:practice、area:http |
 | [008 创建与冲突](./COURSE-008.md) | 等待前置 | 006、007 | owner:learner、type:practice、area:http |
 | [009 阶段考核](./COURSE-009.md) | 等待前置 | 008 | owner:pair、type:assessment、area:curriculum |
+| [011 日报批处理](./COURSE-011.md) | 可开始 | 无 | owner:learner、type:practice、area:node |
+| [012 日报下载](./COURSE-012.md) | 可开始 | 无 | owner:learner、type:practice、area:node |
+| [013 背压和取消](./COURSE-013.md) | 等待前置 | 012 | owner:learner、type:practice、area:node |
+| [014 第二阶段考核](./COURSE-014.md) | 等待前置 | 011、013 | owner:pair、type:assessment、area:curriculum |
 
-owner:pair 沿用已有标签，表示可在自评后邀请同伴或导师复核。任务均可独立完成。个人 Issue 号由平台分配，三条[原生阻塞关系](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies)指向同一私有库内的前置任务。请勿将个人成绩、笔记、凭据或未经脱敏的请求与日志贴到 GitHub。
+owner:pair 沿用已有标签，表示可在自评后邀请同伴或导师复核。任务均可独立完成。个人 Issue 号由平台分配，两期共六条[原生阻塞关系](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies)指向同一私有库内的前置任务。请勿将个人成绩、笔记、凭据或未经脱敏的请求与日志贴到 GitHub。
 
 ## 可选看板
 
 `pnpm student:tasks --project` 会准备私有任务和个人看板。看板独立于学习档案，状态由本人按事实更新。前置解除后将「等待前置」改成「可开始」，实际动手才改成「进行中」。自测后进入「待验收」，按清单自评和复测通过再移到「已完成」。
 
 - 学习看板按状态分列。本周计划看今天至未来第六天的开放任务。课程路线图按里程碑分组。待验收任务收集需要自评或复核的工作。
-- Priority、Difficulty、Estimated Hours 用于计划。Actual Hours、Start Date、Target Date 由学习者填写。首期四项合计 4.5 小时，仅含实战和考核。
+- Priority、Difficulty、Estimated Hours 用于计划。Actual Hours、Start Date、Target Date 由学习者填写。M01 四项合计 4.5 小时，M02 四项合计 8 小时，仅含实战和考核。
 - 首次配置需要对应的 [Projects 权限](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects?tool=curl)。可见性独立于课程库，使用[私有看板](https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-your-project/managing-visibility-of-your-projects)。无权限时继续本机学习或仅用私有 Issues。
 
 ## 里程碑与后续范围
 
-下表对应原有 73 条课程故事。新增的 L01～L06 见[独立自学与发布](./independent-study.md)。每行列出首个可展示的成果与相关故事，阶段目标和完整章节见链接。阶段 02～16 与毕业项目仍为规划，进入相应阶段前再拆成一次可独立验收的任务。下表不批量生成 Issue。
+下表对应原有 73 条课程故事。新增的 L01～L06 见[独立自学与发布](./independent-study.md)。每行列出首个可展示的成果与相关故事，阶段目标和完整章节见链接。阶段 03～16 与毕业项目仍为规划，进入相应阶段前再拆成一次可独立验收的任务。下表不批量生成 Issue。
 
 | 里程碑 | 可观察的交付或对照实验 | 对应故事 |
 | --- | --- | --- |

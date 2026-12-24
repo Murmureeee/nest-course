@@ -2,11 +2,9 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { ids } from './chapters.ts'
 export const directory = fileURLToPath(new URL('../learning/', import.meta.url))
-export const ids = Array.from(
-  { length: 12 },
-  (_, index) => '01.' + String(index + 1).padStart(2, '0'),
-)
+export { ids } from './chapters.ts'
 export const ranks = { read: 1, practice: 2, pass: 3 } as const
 export type State = keyof typeof ranks
 export interface RecordEntry {
@@ -95,13 +93,17 @@ export function summary(journal: Journal) {
 export function render(journal: Journal) {
   const report = summary(journal)
   return [
-    '# 第一阶段学习记录',
+    '# 课程学习记录',
     '',
     '已读或已练 ' +
       report.read +
-      '/12，已验收 ' +
+      '/' +
+      ids.length +
+      '，已验收 ' +
       report.passed +
-      '/12。建议继续 ' +
+      '/' +
+      ids.length +
+      '。建议继续 ' +
       (report.next ?? '阶段复盘') +
       '。',
     '',

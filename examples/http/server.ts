@@ -5,6 +5,7 @@ import { addUser, initialUsers, problem, readUsers, type User } from './users.ts
 
 const maxBody = 16 * 1024
 
+// #region create
 async function create(req: IncomingMessage, users: User[], id: string) {
   if (req.headers['content-type']?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
     req.resume()
@@ -27,7 +28,9 @@ async function create(req: IncomingMessage, users: User[], id: string) {
   }
   return addUser(users, value, id)
 }
+// #endregion create
 
+// #region send
 function send(res: ServerResponse, result: { status: number; body: unknown; location?: string }) {
   if (result.location) res.setHeader('location', result.location)
   res.statusCode = result.status
@@ -37,7 +40,9 @@ function send(res: ServerResponse, result: { status: number; body: unknown; loca
   )
   res.end(JSON.stringify(result.body))
 }
+// #endregion send
 
+// #region dispatch
 async function dispatch(req: IncomingMessage, res: ServerResponse, users: User[], id: string) {
   const url = new URL(req.url ?? '/', 'http://localhost')
   if (req.method === 'GET') return send(res, readUsers(users, url, id))
@@ -53,7 +58,9 @@ async function dispatch(req: IncomingMessage, res: ServerResponse, users: User[]
   res.setHeader('allow', collection ? 'GET, POST' : 'GET')
   return send(res, problem(405, 'METHOD_NOT_ALLOWED', '该路径不支持此方法', id))
 }
+// #endregion dispatch
 
+// #region factory
 export function createUserServer() {
   const users = initialUsers()
   return createServer({ requestTimeout: 10000 }, (req, res) => {
@@ -67,3 +74,4 @@ export function createUserServer() {
     })
   })
 }
+// #endregion factory

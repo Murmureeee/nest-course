@@ -1,10 +1,10 @@
 import { renderMermaidSVG } from 'beautiful-mermaid'
 import { defineConfig } from 'vitepress'
 
+import { phases } from '../../scripts/chapters.ts'
 import { readJournal, record, save, summary } from '../../scripts/records.ts'
 import { catalog } from './catalog.ts'
 
-const lessons = catalog('courses/01')
 const stages = catalog('roadmap')
 const base = process.env['COURSE_BASE'] ?? '/'
 export default defineConfig({
@@ -18,22 +18,36 @@ export default defineConfig({
     logo: '/nest-lab.svg',
     nav: [
       { text: '学习路线', link: '/roadmap/' },
-      { text: '第一阶段', link: '/courses/01/01', activeMatch: '/courses/' },
+      { text: '第一阶段', link: '/courses/01/01', activeMatch: '/courses/01/' },
+      { text: '第二阶段', link: '/courses/02/01', activeMatch: '/courses/02/' },
       { text: '项目规格', link: '/specs/' },
       { text: '学习指南', link: '/guide/' },
+      { text: '复习与面试', link: '/guide/review' },
     ],
     sidebar: [
       {
         text: '入门',
         items: [
           { text: '开始学习', link: '/guide/' },
+          { text: '第一次读 JavaScript', link: '/guide/basics' },
+          { text: '服务端怎样保存一条记录', link: '/guide/http' },
+          { text: '第一次写异步调度', link: '/guide/jobs' },
+          { text: '一个字节什么时候能到', link: '/guide/stream' },
+          { text: '复习与面试', link: '/guide/review' },
+          { text: 'Node.js 实验与练习', link: '/guide/node' },
           { text: '备份与可选同步', link: '/guide/study' },
           { text: '知识地图', link: '/roadmap/' },
           { text: '术语与排错', link: '/guide/handbook' },
         ],
       },
-      { text: '01　后端开发基础', items: lessons, collapsed: false },
-      { text: '独立验收', items: [{ text: '评分与补练', link: '/assessments/phase-01' }] },
+      ...phases.map((phase) => ({
+        text: phase.id + '　' + phase.title,
+        items: [
+          ...catalog('courses/' + phase.id),
+          { text: '阶段 ' + phase.id + ' · 评分与补练', link: '/assessments/phase-' + phase.id },
+        ],
+        collapsed: true,
+      })),
       {
         text: '全程大纲',
         collapsed: true,
@@ -44,6 +58,7 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: '课程规格', link: '/specs/' },
+          { text: 'Node.js 阶段规格', link: '/specs/phase-02' },
           { text: 'WorkHub', link: '/specs/workhub' },
           { text: 'NestJS 脚手架', link: '/specs/starter' },
           { text: '工程规范', link: '/specs/engineering' },
@@ -86,6 +101,7 @@ export default defineConfig({
             bg: '#f4f4ef',
             fg: '#183740',
             accent: '#c44736',
+            muted: '#31515c',
             padding: 18,
             layerSpacing: 28,
             font: 'sans-serif',

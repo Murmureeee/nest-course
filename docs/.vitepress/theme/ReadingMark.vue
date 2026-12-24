@@ -2,9 +2,10 @@
 import { useData } from 'vitepress'
 import { computed } from 'vue'
 
+import { ids } from '../../../scripts/chapters.ts'
 import { useProgress } from './useProgress.ts'
 const { page } = useData()
-const id = computed(() => page.value.title.match(/^01\.\d\d/)?.[0])
+const id = computed(() => ids.find((key) => page.value.title.startsWith(key + ' ')))
 const { progress, sync, error, local } = useProgress()
 const entry = computed(() => progress.value?.states.find((row) => row.id === id.value))
 </script>

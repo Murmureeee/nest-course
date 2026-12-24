@@ -1,8 +1,10 @@
-# 首期任务与验收
+# 课程任务与验收
 
-**M01 学习任务为 COURSE-006～009。** 001～005 已有课程交付和复核证据，保留为历史记录。COURSE 编号是课程内的固定标识，GitHub Issue 号由平台分配。本地运行 `pnpm student:tasks` 即可查看，无需登录。个人自评记录在各自目录，公共仓库保留原始发布历史。
+**M01 学习任务为 COURSE-006～009，M02 为 COURSE-011～014。** 001～005 已有课程交付和复核证据，保留为历史记录。COURSE 编号是课程内的固定标识，GitHub Issue 号由平台分配。本地运行 `pnpm student:tasks` 即可查看，无需登录。个人自评记录在各自目录，公共仓库保留原始发布历史。
 
 [完整规格](../docs/specs/index.md) · [第一阶段路线](../docs/roadmap/01.md) · [练习要求](../exercises/phase-01/README.md) · [阶段评分表](../docs/assessments/phase-01.md) · [GitHub 任务与里程碑](./github.md)
+
+[M02 任务拆分](./phase-02.md) · [阶段规格](../docs/specs/phase-02.md) · [第二阶段路线](../docs/roadmap/02.md) · [日报练习](../exercises/phase-02/README.md) · [考核](../docs/assessments/phase-02.md)
 
 ## 任务拆分
 
@@ -19,6 +21,11 @@
 | 7 | [COURSE-007 浏览并过滤工单列表](./COURSE-007.md) | 005 | M01 · learner | 待练习 | 先按状态过滤再分页，验证空页和非法查询 | [#3](https://github.com/Murmureeee/nest-course/issues/3) |
 | 8 | [COURSE-008 创建工单并处理冲突](./COURSE-008.md) | 006、007 | M01 · learner | 待前置 | 按 Location 读回，拒绝重复和无效输入并验证总数 | [#4](https://github.com/Murmureeee/nest-course/issues/4) |
 | 9 | [COURSE-009 完成第一阶段独立考核](./COURSE-009.md) | 003、008 | M01 · learner | 待前置 | 独立搜索、排错、设计答辩、评分和补练 | [#5](https://github.com/Murmureeee/nest-course/issues/5) |
+| 10 | [COURSE-010 交付 Node.js 十一课和独立实验](./COURSE-010.md) | NODE-01～05 | M02 · agent | 待审校 | 从旧档进入十一课并重放慢下载 | — |
+| 11 | [COURSE-011 限制日报批处理的在途任务](./COURSE-011.md) | 010 | M02 · learner | 待练习 | 任务补位、顺序与失败收尾 | — |
+| 12 | [COURSE-012 按公开标识下载日报](./COURSE-012.md) | 010 | M02 · learner | 待练习 | 首块保真、方法、路径和打开失败 | — |
+| 13 | [COURSE-013 让慢读和断连释放归档资源](./COURSE-013.md) | 012 | M02 · learner | 待前置 | 慢读、断开、截断与恢复 | — |
+| 14 | [COURSE-014 完成第二阶段独立考核](./COURSE-014.md) | 011、013 | M02 · learner | 待前置 | 名额控制、测量与退出答辩 | — |
 
 ## 依赖审查
 
@@ -26,12 +33,13 @@
 2. **006 与 007 可以独立开始。** 两组测试各自启动新服务，详情不查询列表，分页不调用详情。建议按 01.11 先练详情再练分页，顺序可以互换。前置均为已交付的 005。
 3. **008 同时依赖 006、007。** 成功后通过详情读回，失败后通过列表总数验证未写入。只完成其中一个接口无法完整验收。
 4. **009 依赖 003、008。** 003 已提供记录能力，008 包含三组回归。标题搜索属于独立考核的 5 分，另跑 `pnpm assess` 自评，不把它加进 008 或拆成重复任务。
+5. **M02 维护和练习分开。** 010 是管理员验收入口。011 的调度器和 012 的下载工厂可分别验收。013 需要已有下载传输。014 同时需要调度器和可取消的服务。考核的并发扩展单独运行，不预填任何答案。
 
 ## 规格与证据
 
 | 故事来源 | 首期覆盖 | 后续对应 |
 | --- | --- | --- |
-| [课程 C](../docs/specs/index.md) | C01～C10 对应 001～009 | C11～C18 按阶段交付 |
+| [课程 C](../docs/specs/index.md) | C01～C10 对应 001～009 | C11 对应 010～014，C12～C18 按阶段交付 |
 | [教学 T](../docs/specs/teaching.md) | T01～T09 分布在教材、进度、练习和考核 | 后续每阶段沿用同一分工 |
 | [工程 E](../docs/specs/engineering.md) | E01、E02 的课程工具链部分 | 框架注入、数据、追踪和部署在实际工程中验证 |
 | [HTTP A](../docs/specs/api.md) | A01～A06 的用户目录与工单场景 | 授权、重试、OpenAPI、日志与游标等随应用交付 |

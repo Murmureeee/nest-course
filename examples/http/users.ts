@@ -11,6 +11,7 @@ export function initialUsers(): User[] {
   ]
 }
 
+// #region problem
 export function problem(status: number, code: string, title: string, requestId: string) {
   return {
     status,
@@ -23,6 +24,8 @@ export function problem(status: number, code: string, title: string, requestId: 
     },
   }
 }
+// #endregion problem
+// #region positive
 function positive(query: URLSearchParams, key: string, fallback: number) {
   const values = query.getAll(key)
   if (values.length === 0) return fallback
@@ -31,6 +34,7 @@ function positive(query: URLSearchParams, key: string, fallback: number) {
   const value = Number(text)
   return Number.isSafeInteger(value) ? value : null
 }
+// #endregion positive
 
 export function readUsers(users: User[], url: URL, requestId: string) {
   if (url.pathname === '/api/v1/health') return { status: 200, body: { status: 'ok' } }
@@ -61,6 +65,7 @@ export function readUsers(users: User[], url: URL, requestId: string) {
     : problem(404, 'USER_NOT_FOUND', '用户不存在', requestId)
 }
 
+// #region addUser
 export function addUser(users: User[], input: unknown, requestId: string) {
   const name =
     typeof input === 'object' && input !== null && 'name' in input && typeof input.name === 'string'
@@ -89,3 +94,4 @@ export function addUser(users: User[], input: unknown, requestId: string) {
   users.push(user)
   return { status: 201, location: '/api/v1/users/' + user.id, body: user }
 }
+// #endregion addUser

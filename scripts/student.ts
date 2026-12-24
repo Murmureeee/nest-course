@@ -71,6 +71,9 @@ function main() {
       return templates()
         .map(
           (task) =>
+            'M' +
+            task.phase +
+            ' · ' +
             task.title +
             ' · ' +
             (task.dependencies.join(' + ') || '无待完成前置') +

@@ -34,6 +34,17 @@ function broken(req: IncomingMessage, res: ServerResponse) {
 
 每个触发条件 3 分，每个修复 3 分，验证证据 3 分。请在独立实验里运行。
 
+::: details 只搭本机运行环境，不含修复
+新建 `learning/broken.ts`，保存上面的函数，在文件开头添加第一行，最末追加第二行。
+
+```ts
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+createServer(broken).listen(3190, '127.0.0.1')
+```
+
+A 执行 `node learning/broken.ts`，B 用 `curl.exe -i http://127.0.0.1:3190/api/v1/health` 起步。同时留意 A 的输出。若出错退出，保留错误后重新启动再试另一个输入。结束时 Ctrl+C。
+:::
+
 ## D　方案设计 · 20 分 / 20 分钟
 
 团队计划用两个实例运行工单服务。画出请求、路由、校验、业务、存储的方向。描述在一个实例创建、另一个实例查询的现象。说明以后引入数据库时哪些接口应保持稳定，以及并发创建相同标题如何保证唯一。每点 5 分。
@@ -72,5 +83,7 @@ function broken(req: IncomingMessage, res: ServerResponse) {
 ## 判定与补练
 
 90 分以上挑战双实例实验，80～89 分带着薄弱点推进，70～79 分专项练习，低于 70 分回到失败场景重做。数据泄漏、越权或破坏一致性须修复并重测。类型问题回 01.04，状态语义回 01.06，边界输入回 01.07～08，测试隔离回 01.10。个人得分和证据记在 learning/reviews/，不要把私密内容提交到仓库。
+
+若搜索不会写，先回[三个人的名单](../guide/basics.md#list)重新做「名字中含 i」。若写入后找不到，重做[服务实例实验](../guide/http.md#instance)。重试和幂等记不清，回到[购票例子](../courses/01/09.md#parallel)。补过一处后只重放原失分场景，再回归全组。
 
 [返回阶段目录](../roadmap/01.md) · [查看下一阶段](../roadmap/02.md)

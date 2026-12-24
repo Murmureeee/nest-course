@@ -2,11 +2,19 @@
 
 **[打开在线课程](https://murmureeee.github.io/nest-course/)** · [直接进入第一课](https://murmureeee.github.io/nest-course/courses/01/01.html) · [学习路线](https://murmureeee.github.io/nest-course/roadmap/) · [自学指南](https://murmureeee.github.io/nest-course/guide/)
 
-从前端经验出发，用真实 HTTP 请求理解后端，再逐步建设 WorkHub 和仅生成 NestJS 后端的项目脚手架。中文教材与可运行实验放在同一个 pnpm Workspace。
+**第一次学编程也能开始。** 先打开 [01.01](docs/courses/01/01.md)，在课程网页上试「用户 99」和「停止服务」。两次都看不到姓名，为什么只有一次收到 404？能解释这一点，第一次学习就可以停下。接下来再学[怎样打开终端](docs/guide/index.md)和[读懂几行 JavaScript](docs/guide/basics.md)。
 
-**本期已开放**　阶段 01 共 12 课、用户目录实验、工单练习与阶段考核。全程 16 个阶段共 163 章，另有独立毕业项目。02～16 目前提供规划，后续由课程管理员按阶段发布。
+课程从 HTTP 请求讲到 Node.js，再逐步建设 WorkHub 和仅生成 NestJS 后端的项目脚手架。中文教材与可运行实验放在同一个 pnpm Workspace。
 
-## 快速开始 · 在线读课，在自己的仓库练习
+**本版教材**　阶段 01 后端开发基础 12 课，阶段 02 Node.js 核心原理 11 课。各有示例、独立练习和阶段考核。全程 16 个阶段共 163 章，另有独立毕业项目。03～16 目前提供规划，后续由课程管理员按阶段发布。
+
+## 只在本机学习
+
+[下载课程压缩包](https://github.com/Murmureeee/nest-course/archive/refs/heads/main.zip)后解压，使用 Node.js 24.12+ 或 26 LTS 与 pnpm 11.21.0。从仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm dev --open`。安装后可离线读课和练习，无需 AI、Git 或 GitHub。新版本解压到另一个目录，保留自己的练习与学习档案。
+
+已学完 HTTP 的同学可从 [02.01](docs/courses/02/01.md) 继续，运行 `pnpm lab:node` 对照用户导出的内存与延迟。新实验需要更新本机副本。
+
+## 可选 · 在线读课，在自己的私有仓库练习
 
 只读教材、看图和搜索时，直接打开 **[murmureeee.github.io/nest-course](https://murmureeee.github.io/nest-course/)**，无需安装工具或登录。做实验时，在编辑器里打开自己的 `nest-course-study`，照着网页运行命令、写代码。每个人的练习和进度互相独立，无需 AI、Skills 或 GitHub Projects。
 
@@ -47,7 +55,7 @@ pnpm install --frozen-lockfile
 
 ### 3. 有新课时更新
 
-新课合入公共 `main` 后，GitHub Actions 会运行课程检查和 HTTP 实验，通过后自动发布到 GitHub Pages。**教材更新只需刷新网页。**
+新课合入公共 `main` 后，GitHub Actions 会运行课程检查、HTTP 与 Node.js 实验，通过后自动发布到 GitHub Pages。**教材更新只需刷新网页。**
 
 **有新的示例、练习、测试或依赖时**，在 `nest-course-study` 的 `main` 分支运行 `git status --short`。如果列出了文件，先提交自己的改动。确认工作区干净后再更新。
 
@@ -57,13 +65,6 @@ pnpm install --frozen-lockfile
 ```
 
 `pnpm student:update` 会从公共仓库获取新课并合入本地分支。更新成功后，可用 `git push origin main` 把新版推到自己的私有仓库。遇到练习文件冲突时，按[更新说明](docs/guide/study.md#获取官方新课)核对差异，保留自己的代码。
-
-<details>
-<summary>只想在本机学习，无需 GitHub 账号</summary>
-
-[下载课程压缩包](https://github.com/Murmureeee/nest-course/archive/refs/heads/main.zip)并解压，在解压后的课程根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm dev --open`。安装依赖后可以离线学习。换新版时解压到新目录，保留旧目录中的练习和进度。
-
-</details>
 
 ## 先做一次请求
 
@@ -78,7 +79,8 @@ curl.exe -i http://127.0.0.1:3100/api/v1/users/99
 
 ## 学习入口
 
-- [第一课](docs/courses/01/01.md) · [一周安排](docs/guide/index.md) · [第一阶段全部章节](docs/roadmap/01.md)
+- [第一课](docs/courses/01/01.md) · [新手安排](docs/guide/index.md) · [写不出第一行时补哪一步](docs/guide/index.md#bridge) · [按场景复习与准备面试](docs/guide/review.md) · [第一阶段全部章节](docs/roadmap/01.md)
+- [第二阶段全部章节](docs/roadmap/02.md) · [实验与练习](docs/guide/node.md) · [日报归档](exercises/phase-02/README.md) · [第二阶段考核](docs/assessments/phase-02.md)
 - [全程路线](docs/roadmap/index.md) · [课程规格](docs/specs/index.md) · [任务模板](tickets/README.md) · [课程勘误与建议](https://github.com/Murmureeee/nest-course/issues)
 - [工单独立练习](exercises/phase-01/README.md) · [阶段考核](docs/assessments/phase-01.md) · [术语和排错](docs/guide/handbook.md)
 - [个人记录说明](learning/README.md) · [可选同步与看板](docs/guide/study.md) · [管理员与可选导师协作约定](AGENTS.md)
@@ -87,15 +89,18 @@ curl.exe -i http://127.0.0.1:3100/api/v1/users/99
 | --- | --- |
 | `pnpm student:doctor` | 检查本机环境、学习档案和任务模板 |
 | `pnpm learn` | 查看当前进度与下一课，不上传个人笔记 |
-| `pnpm student:status` / `pnpm student:tasks` | 本机学习摘要、首期任务与直接前置 |
+| `pnpm student:status` / `pnpm student:tasks` | 本机学习摘要、两期任务与直接前置 |
 | `pnpm practice 01-detail` | 独立练习的第一道题，初始 501 是有意留下的练习起点 |
-| `pnpm practice` | 三组独立练习，完成后应全部通过 |
+| `pnpm practice` | 第一阶段三组独立练习，完成后应全部通过 |
 | `pnpm assess` | 01.12 标题搜索专项。其余项目按量表自行评分 |
+| `pnpm lab:node 16 8` | 同一份 16 MiB 合成数据，目标每秒 8 MiB，比较整读、流式、取消。末尾可加 archive 测自己的服务 |
+| `pnpm practice:node` | 第二阶段批处理、下载与中断，共八项，初始「待实现」和 501 符合预期 |
+| `pnpm assess:node` | 第二阶段下载名额扩展，三项。两期自评与课程自检各自独立 |
 | `pnpm test` | 教学示例、学习记录、教材目录一致性 |
 | `pnpm check` | 类型、Oxlint、格式、测试、文档构建、真实浏览器和临时进度测试 |
 | `pnpm docs:preview` | 构建后预览静态文档，写进度请使用开发站 |
 
-浏览器检查使用本机 Chrome 或 Edge，可用 CHROME_PATH 指定可执行文件。截图与验证摘要在 .artifacts/。教学 API 和开发服务器只在本机监听。无需 Docker 即可完成第一阶段。
+浏览器检查使用本机 Chrome 或 Edge，可用 CHROME_PATH 指定可执行文件。截图与验证摘要在 .artifacts/。教学 API 和开发服务器只在本机监听。无需 Docker 即可完成前两个阶段。
 
 ## 分工
 
