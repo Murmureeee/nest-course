@@ -81,6 +81,15 @@ await withServer(server, async (origin) => {
     await page.goto(origin + '/courses/01/05.html', { waitUntil: 'networkidle' })
     assert.match(await page.locator('.vp-doc').innerText(), /createServer/)
     await page.screenshot({ path: join(proof, 'lesson.png') })
+    await page.goto(origin + '/guide/', { waitUntil: 'networkidle' })
+    const article = page.locator('.vp-doc')
+    assert.match(await article.innerText(), /无需 AI/)
+    await article.getByRole('link', { name: '可选同步与看板' }).click()
+    await article.getByText('pnpm student:sync', { exact: false }).first().waitFor()
+    await page.goto(origin + '/assessments/phase-01.html', { waitUntil: 'networkidle' })
+    assert.match(await article.innerText(), /pnpm assess/)
+    await article.locator('details summary').first().click()
+    assert.match(await article.locator('details[open]').innerText(), /res.ok/)
     assert.deepEqual(errors, [])
     writeFileSync(
       join(proof, 'verified.json'),
@@ -96,6 +105,8 @@ await withServer(server, async (origin) => {
             '17 milestones',
             'search',
             'code inclusion',
+            'local learning and optional sync',
+            'self-assessment rubric',
           ],
           errors,
         },

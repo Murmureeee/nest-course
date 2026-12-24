@@ -12,6 +12,15 @@
     "example": "node examples/http/start.ts",
     "lab": "node labs/http/probe.ts",
     "learn": "node scripts/learn.ts",
+    "student:init": "node scripts/student.ts init",
+    "student:doctor": "node scripts/student.ts doctor",
+    "student:status": "node scripts/student.ts status",
+    "student:backup": "node scripts/student.ts backup",
+    "student:restore": "node scripts/student.ts restore",
+    "student:tasks": "node scripts/student.ts tasks",
+    "student:sync": "node scripts/student.ts sync",
+    "student:update": "node scripts/student.ts update",
+    "assess": "vitest run --config vitest.assess.ts",
     "practice": "vitest run --config vitest.practice.ts",
     "test": "vitest run --config vitest.config.ts",
     "typecheck": "tsc --noEmit && pnpm --filter @course/docs typecheck",
@@ -23,7 +32,7 @@
     "test:e2e": "node scripts/check-site.ts && node docs/.vitepress/check-progress.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm test:e2e",
     "hooks": "simple-git-hooks",
-    "prepare": "simple-git-hooks"
+    "prepare": "node scripts/prepare.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

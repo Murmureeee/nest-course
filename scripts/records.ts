@@ -7,7 +7,7 @@ export const ids = Array.from(
   { length: 12 },
   (_, index) => '01.' + String(index + 1).padStart(2, '0'),
 )
-const ranks = { read: 1, practice: 2, pass: 3 } as const
+export const ranks = { read: 1, practice: 2, pass: 3 } as const
 export type State = keyof typeof ranks
 export interface RecordEntry {
   state: State
@@ -39,7 +39,9 @@ function isEntry(v: unknown): v is RecordEntry {
 export function readJournal(dir = directory): Journal {
   const file = join(dir, 'progress.json')
   if (!existsSync(file)) return {}
-  const raw: unknown = JSON.parse(readFileSync(file, 'utf8'))
+  return decodeJournal(JSON.parse(readFileSync(file, 'utf8')))
+}
+export function decodeJournal(raw: unknown): Journal {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw))
     throw new Error('progress.json 需要是对象')
   const data: Journal = {}

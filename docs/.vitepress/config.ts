@@ -25,6 +25,7 @@ export default defineConfig({
         text: '入门',
         items: [
           { text: '开始学习', link: '/guide/' },
+          { text: '备份与可选同步', link: '/guide/study' },
           { text: '知识地图', link: '/roadmap/' },
           { text: '术语与排错', link: '/guide/handbook' },
         ],
@@ -46,6 +47,7 @@ export default defineConfig({
           { text: '工程规范', link: '/specs/engineering' },
           { text: 'HTTP 契约', link: '/specs/api' },
           { text: '教学约定', link: '/specs/teaching' },
+          { text: '独立自学与发布', link: '/specs/study' },
         ],
       },
     ],

@@ -1,0 +1,24 @@
+name: personal practice
+on:
+  workflow_dispatch:
+    inputs:
+      assessment:
+        description: 另验标题搜索
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  practice:
+    if: github.event.repository.private && github.ref_name != 'student-progress'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm practice
+      - if: inputs.assessment
+        run: pnpm assess
