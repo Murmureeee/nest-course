@@ -11,23 +11,25 @@ const lessonUrl = computed(() =>
   withBase(
     current.value
       ? '/courses/' + current.value.replace('.', '/') + '.html'
-      : '/assessments/phase-02.html',
+      : '/assessments/phase-03.html',
   ),
 )
 const parts = [
   ['01', '从浏览器走到服务端', 'HTTP、进程、路由与独立练习', '/roadmap/01'],
   ['02', 'Node.js 核心原理', '事件循环、背压与可中断下载', '/roadmap/02'],
-  ['03 — 05', '理解 NestJS 的运行机制', 'TypeScript、元编程与 Mini NestJS', '/roadmap/03'],
+  ['03', 'TypeScript 进阶与元编程', '先读 01～08，做完 04 再回 03.09', '/roadmap/03'],
+  ['04', 'NestJS 基础开发', '从健康检查到内存用户模块', '/roadmap/04'],
+  ['05', '源码与 Mini NestJS', '完成 03.09 后对照框架实现', '/roadmap/05'],
   ['06 — 10', '构建 WorkHub', '数据库、身份、权限与工单协作', '/roadmap/06'],
   ['11 — 15', '把服务带到生产环境', '并发、监控、部署与架构演进', '/roadmap/11'],
   ['16 + 毕业', '沉淀自己的后端脚手架', '命令行工具与 NestJS 工程生成', '/roadmap/16'],
-]
+] as const
 </script>
 <template>
   <main class="course">
     <section class="opening">
       <div class="intro">
-        <p class="chapter-label">阶段 01 — 02　/　HTTP 与 Node.js</p>
+        <p class="chapter-label">阶段 01 — 04　/　HTTP、Node.js、TypeScript 与 NestJS</p>
         <h1>从一条请求<br />走进 <em>NestJS</em></h1>
         <p class="lead">
           查不到用户，和连不上服务器，页面上有什么区别？第一课在网页里试一试。无需安装工具，也不用先会写代码。
@@ -59,7 +61,9 @@ const parts = [
       </header>
       <a v-for="part in parts" :key="part[0]" :href="withBase(part[3] + '.html')" class="trail"
         ><span>{{ part[0] }}</span><strong>{{ part[1] }}</strong><span>{{ part[2] }}</span
-        ><small>{{ part[0] === '01' || part[0] === '02' ? '进入教材' : '查看大纲' }}</small></a
+        ><small>{{
+          ['01', '02', '03', '04'].includes(part[0]) ? '进入教材' : '查看大纲'
+        }}</small></a
       >
     </section>
   </main>

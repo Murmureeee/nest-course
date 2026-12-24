@@ -96,3 +96,16 @@ it('在首个完整字符之后切分能还原，中途切分会损坏', () => {
     '3 41e795 false',
   ])
 })
+
+it('第四阶段逐字重放 RxJS 完成与失败，两次都执行收尾', () => {
+  expect(replay('courses/04/08', 'signals.mjs')).toEqual(['value 7', 'done', 'end', 'error', 'end'])
+})
+it('只缩窄静态返回类型不能隐藏内部字段', () => {
+  expect(replay('courses/04/10', 'public.ts')).toEqual([
+    '{"id":1,"title":"Node","owner":"internal-only"}',
+  ])
+})
+
+it('用记录函数替换终端日志，业务值不变', () => {
+  expect(replay('courses/03/08', 'say.ts')).toEqual(['读到 1', 'Lin', 'Lin', '1'])
+})

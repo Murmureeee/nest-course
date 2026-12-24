@@ -106,9 +106,9 @@
 }
 .ticks {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   margin-bottom: 9px;
-  max-width: 235px;
+  max-width: 310px;
 }
 .ticks i {
   height: 5px;

@@ -1,11 +1,13 @@
 import { renderMermaidSVG } from 'beautiful-mermaid'
 import { defineConfig } from 'vitepress'
 
-import { phases } from '../../scripts/chapters.ts'
+import { ids, phases } from '../../scripts/chapters.ts'
 import { readJournal, record, save, summary } from '../../scripts/records.ts'
 import { catalog } from './catalog.ts'
 
 const stages = catalog('roadmap')
+const lessons = phases.flatMap((p) => catalog('courses/' + p.id))
+const ordered = ids.map((id) => lessons.find((c) => c.text.startsWith(id + ' '))!)
 const base = process.env['COURSE_BASE'] ?? '/'
 export default defineConfig({
   base,
@@ -14,12 +16,22 @@ export default defineConfig({
   description: '从第一条 HTTP 请求到 WorkHub 与 NestJS 企业级脚手架',
   head: [['link', { rel: 'icon', href: base + 'nest-lab.svg' }]],
   lastUpdated: false,
+  transformPageData(page) {
+    if (page.relativePath === 'courses/03/09.md')
+      page.frontmatter['next'] = { text: '05 源码对照大纲', link: '/roadmap/05' }
+  },
   themeConfig: {
     logo: '/nest-lab.svg',
     nav: [
       { text: '学习路线', link: '/roadmap/' },
-      { text: '第一阶段', link: '/courses/01/01', activeMatch: '/courses/01/' },
-      { text: '第二阶段', link: '/courses/02/01', activeMatch: '/courses/02/' },
+      {
+        text: '四阶段教材',
+        activeMatch: '/courses/',
+        items: [
+          ...phases.map((p) => ({ text: p.id + ' ' + p.title, link: '/courses/' + p.id + '/01' })),
+          { text: '04 后回到 03.09', link: '/courses/03/09' },
+        ],
+      },
       { text: '项目规格', link: '/specs/' },
       { text: '学习指南', link: '/guide/' },
       { text: '复习与面试', link: '/guide/review' },
@@ -35,6 +47,9 @@ export default defineConfig({
           { text: '一个字节什么时候能到', link: '/guide/stream' },
           { text: '复习与面试', link: '/guide/review' },
           { text: 'Node.js 实验与练习', link: '/guide/node' },
+          { text: 'TypeScript 练习与容器', link: '/guide/types' },
+          { text: '两组实验与版本', link: '/guide/experiments' },
+          { text: '亲手初始化 WorkHub', link: '/guide/workhub' },
           { text: '备份与可选同步', link: '/guide/study' },
           { text: '知识地图', link: '/roadmap/' },
           { text: '术语与排错', link: '/guide/handbook' },
@@ -42,12 +57,20 @@ export default defineConfig({
       },
       ...phases.map((phase) => ({
         text: phase.id + '　' + phase.title,
-        items: [
-          ...catalog('courses/' + phase.id),
-          { text: '阶段 ' + phase.id + ' · 评分与补练', link: '/assessments/phase-' + phase.id },
-        ],
+        items: ordered.filter(
+          (c) => c.text.startsWith(phase.id + '.') && !c.text.startsWith('03.09 '),
+        ),
         collapsed: true,
       })),
+      { text: '04 后回到容器', items: ordered.filter((c) => c.text.startsWith('03.09 ')) },
+      {
+        text: '阶段自评',
+        collapsed: true,
+        items: ['01', '02', '04', '03'].map((id) => ({
+          text: '阶段 ' + id + ' · 评分与补练',
+          link: '/assessments/phase-' + id,
+        })),
+      },
       {
         text: '全程大纲',
         collapsed: true,
@@ -59,6 +82,8 @@ export default defineConfig({
         items: [
           { text: '课程规格', link: '/specs/' },
           { text: 'Node.js 阶段规格', link: '/specs/phase-02' },
+          { text: 'TypeScript 阶段规格', link: '/specs/phase-03' },
+          { text: 'NestJS 阶段规格', link: '/specs/phase-04' },
           { text: 'WorkHub', link: '/specs/workhub' },
           { text: 'NestJS 脚手架', link: '/specs/starter' },
           { text: '工程规范', link: '/specs/engineering' },

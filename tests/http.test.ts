@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { withServer } from '../examples/http/listen.ts'
 import { createUserServer } from '../examples/http/server.ts'
+import { forFetch } from '../examples/nest/loopback.ts'
 
 const user = { name: 'Ada', email: 'ada@example.org' }
 const post = (origin: string, body: string, type = 'application/json') =>
@@ -76,4 +77,29 @@ describe('用户目录的公共 HTTP 行为', () => {
       expect(res.headers.get('allow')).toContain('POST')
     })
   })
+})
+
+it('临时监听先释放 Fetch 禁用端口，拿到可访问地址后才执行业务', async () => {
+  const released: number[] = []
+  const ports = [10080, 6667, 3100]
+  const selected = await forFetch(async () => {
+    const port = ports.shift()!
+    return {
+      port,
+      close: async () => {
+        released.push(port)
+      },
+    }
+  })
+  expect(selected.port).toBe(3100)
+  expect(released).toEqual([10080, 6667])
+  let calls = 0
+  const failure = new Error('业务错误')
+  await expect(
+    withServer(createUserServer(), async () => {
+      calls++
+      throw failure
+    }),
+  ).rejects.toBe(failure)
+  expect(calls).toBe(1)
 })

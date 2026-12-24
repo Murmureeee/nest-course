@@ -18,8 +18,16 @@
 | [012 日报下载](./COURSE-012.md) | 可开始 | 无 | owner:learner、type:practice、area:node |
 | [013 背压和取消](./COURSE-013.md) | 等待前置 | 012 | owner:learner、type:practice、area:node |
 | [014 第二阶段考核](./COURSE-014.md) | 等待前置 | 011、013 | owner:pair、type:assessment、area:curriculum |
+| [015 把未知输入收窄成任务](./COURSE-015.md) | 可开始 | 无 | owner:learner、type:practice、area:curriculum |
+| [016 验证注入令牌与替换边界](./COURSE-016.md) | 等待前置 | 015 | owner:learner、type:practice、area:curriculum |
+| [017 从空目录编译并启动用户工程](./COURSE-017.md) | 等待前置 | 016 | owner:learner、type:practice、area:http |
+| [018 完成用户读写与授权边界](./COURSE-018.md) | 等待前置 | 017 | owner:learner、type:practice、area:http |
+| [019 核对失败计时与公开文档](./COURSE-019.md) | 等待前置 | 018 | owner:learner、type:practice、area:http |
+| [020 完成第四阶段独立考核](./COURSE-020.md) | 等待前置 | 019 | owner:pair、type:assessment、area:curriculum |
+| [021 实现和诊断 Mini IoC](./COURSE-021.md) | 等待前置 | 020 | owner:learner、type:practice、area:curriculum |
+| [022 完成第三阶段独立考核](./COURSE-022.md) | 等待前置 | 021 | owner:pair、type:assessment、area:curriculum |
 
-owner:pair 沿用已有标签，表示可在自评后邀请同伴或导师复核。任务均可独立完成。个人 Issue 号由平台分配，两期共六条[原生阻塞关系](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies)指向同一私有库内的前置任务。请勿将个人成绩、笔记、凭据或未经脱敏的请求与日志贴到 GitHub。
+owner:pair 沿用已有标签，表示可在自评后邀请同伴或导师复核。任务均可独立完成。个人 Issue 号由平台分配，四期共十三条[原生阻塞关系](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies)指向同一私有库内的前置任务。请勿将个人成绩、笔记、凭据或未经脱敏的请求与日志贴到 GitHub。
 
 ## 可选看板
 
@@ -31,7 +39,7 @@ owner:pair 沿用已有标签，表示可在自评后邀请同伴或导师复核
 
 ## 里程碑与后续范围
 
-下表对应原有 73 条课程故事。新增的 L01～L06 见[独立自学与发布](./independent-study.md)。每行列出首个可展示的成果与相关故事，阶段目标和完整章节见链接。阶段 03～16 与毕业项目仍为规划，进入相应阶段前再拆成一次可独立验收的任务。下表不批量生成 Issue。
+下表对应原有 73 条课程故事。新增的 L01～L06 见[独立自学与发布](./independent-study.md)。每行列出首个可展示的成果与相关故事，阶段目标和完整章节见链接。阶段 05～16 与毕业项目仍为规划，进入相应阶段前再拆成一次可独立验收的任务。下表不批量生成 Issue。
 
 | 里程碑 | 可观察的交付或对照实验 | 对应故事 |
 | --- | --- | --- |

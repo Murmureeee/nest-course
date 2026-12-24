@@ -23,7 +23,24 @@ export function restore(path: string) {
 }
 
 export function templates() {
-  const numbers = ['006', '007', '008', '009', '011', '012', '013', '014']
+  const numbers = [
+    '006',
+    '007',
+    '008',
+    '009',
+    '011',
+    '012',
+    '013',
+    '014',
+    '015',
+    '016',
+    '017',
+    '018',
+    '019',
+    '020',
+    '021',
+    '022',
+  ]
   return numbers.map((number) => {
     const id = 'COURSE-' + number
     const source = readFileSync(

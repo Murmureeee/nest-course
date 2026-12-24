@@ -5,6 +5,7 @@ import { extname, join, resolve, sep } from 'node:path'
 
 import { withServer } from '../examples/http/listen.ts'
 import { openBrowser } from './browser.ts'
+import { ids } from './chapters.ts'
 
 const root = resolve('docs/.vitepress/dist')
 const base = process.env['COURSE_BASE'] ?? '/'
@@ -114,6 +115,15 @@ await withServer(server, async (origin) => {
       const example = article.locator('details summary', { hasText: '对照推理' }).first()
       const task = article.getByRole('heading', { name: /独立练习/, level: 2 })
       const hint = article.locator('details summary', { hasText: '提示一' }).first()
+      const index = ids.indexOf(id)
+      assert.ok(index >= 0, id)
+      const expected = ids[index + 1]
+      const nextPath = expected ? 'courses/' + expected.replace('.', '/') : 'roadmap/05'
+      assert.equal(
+        await page.locator('.VPDocFooter a.next').getAttribute('href'),
+        base + nextPath + '.html',
+        id,
+      )
       assert.ok(await example.count(), id + ' 缺少可供核对的推理')
       const code = article.locator('pre code').first()
       if (await code.count()) {
@@ -268,6 +278,64 @@ await withServer(server, async (origin) => {
     assert.match(await article.innerText(), /pnpm assess:node/)
     await article.locator('details summary').nth(2).click()
     assert.match(await article.locator('details[open]').innerText(), /8 字节/)
+    for (const id of ids.slice(23)) {
+      const path = 'courses/' + id.replace('.', '/') + '.html'
+      await page.goto(site + path)
+      await checkLesson(id)
+      assert.ok(
+        (await page.locator('.read-mark').innerText()).includes('pnpm learn ' + id + ' read'),
+      )
+      const next = ids[ids.indexOf(id) + 1]
+      const link = base + (next ? 'courses/' + next.replace('.', '/') : 'roadmap/05') + '.html'
+      assert.equal(
+        await article
+          .locator('a')
+          .last()
+          .evaluate((a) => (a as HTMLAnchorElement).href),
+        origin + link,
+        id,
+      )
+      if (id === '04.05') await page.screenshot({ path: join(proof, 'nest-mobile.png') })
+    }
+    for (const [last, first] of [
+      ['01/12', '02/01'],
+      ['02/11', '03/01'],
+      ['03/08', '04/01'],
+      ['04/10', '03/09'],
+    ] as const) {
+      await page.goto(site + 'courses/' + last + '.html')
+      await page.locator('.VPDocFooter a.next').click()
+      await page.waitForURL(site + 'courses/' + first + '.html')
+      await page.reload()
+      assert.ok((await article.locator('h1').innerText()).includes(first.replace('/', '.')))
+    }
+    for (const [title, term, path, width] of [
+      ['TypeScript 进阶与元编程', 'Reflect 元数据', '03/07', 1360],
+      ['NestJS 基础开发', 'Standard Schema', '04/05', 390],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(site, { waitUntil: 'networkidle' })
+      await page.locator('a.trail', { hasText: title }).click()
+      await article
+        .getByRole('link', { name: new RegExp(path.replace('/', '.') + ' ') })
+        .first()
+        .click()
+      await page.waitForURL(site + 'courses/' + path + '.html')
+      await page.locator('.DocSearch-Button').first().click()
+      await page.locator('#localsearch-input').fill(term)
+      const hit = page.locator('a.result[href*="courses/' + path + '"]').first()
+      await hit.waitFor()
+      assert.ok((await hit.getAttribute('href'))?.startsWith(base))
+      await hit.click()
+      await article.getByRole('heading', { level: 1, name: new RegExp(term) }).waitFor()
+      if (width === 1360) await page.screenshot({ path: join(proof, 'metadata.png') })
+    }
+    for (const phase of ['03', '04']) {
+      await page.goto(site + 'assessments/phase-' + phase + '.html')
+      assert.equal(await article.locator('details').count(), 5)
+      await article.locator('details summary').last().click()
+      assert.match(await article.locator('details[open]').innerText(), /pnpm typecheck/)
+    }
     assert.deepEqual(errors, [])
     writeFileSync(
       join(proof, 'verified.json'),
@@ -276,10 +344,18 @@ await withServer(server, async (origin) => {
           timestamp: new Date(),
           base,
           phase02Diagrams: charts,
-          screens: ['desktop', 'mobile', 'first-request', 'lesson', 'node'],
+          screens: [
+            'desktop',
+            'mobile',
+            'first-request',
+            'lesson',
+            'node',
+            'nest-mobile',
+            'metadata',
+          ],
           tested: [
             'first request, offline and restart, JavaScript primer round trip',
-            '23 mobile lessons with separate explanations and exercise hints',
+            '42 mobile lessons with separate explanations and exercise hints',
             'mobile round trips between lessons and request, scheduling and streaming examples',
             'review by scenario, hidden reasoning and return to source lesson',
             'site links, icon and static progress',
@@ -288,6 +364,7 @@ await withServer(server, async (origin) => {
             'Mermaid',
             'hint',
             '17 milestones',
+            '03 and 04 search, footer order through 03.09 and 05 outline, reloads, rubrics',
             'search',
             'code inclusion',
             'local learning and optional sync',
