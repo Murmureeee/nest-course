@@ -1,5 +1,7 @@
 # 开始学习
 
+**默认在本机自学，无需 AI、Skills、GitHub 账号或看板。** 从[课程压缩包](https://github.com/Murmureeee/nest-course/archive/refs/heads/main.zip)解压到个人目录即可。两位同学各用一份，同一台电脑上也不要共享学习目录。已有代码请保留原件。
+
 ## 安装与启动
 
 推荐 Node.js 24.12+ 的 LTS 补丁版本或当前 Node 26 LTS，pnpm 11.21.0。阶段 01 只需要本机、两个终端和编辑器。没有数据库、Docker 或云账号前置条件。以下命令均从仓库根目录执行。
@@ -8,10 +10,18 @@
 node -v
 pnpm -v
 pnpm install --frozen-lockfile
+pnpm student:doctor
 pnpm dev
 ```
 
 若缺少 pnpm，可以使用 `npm install --global pnpm@11.21.0`。在浏览器打开终端输出的本地地址，默认 http://127.0.0.1:5173/ 。按 Ctrl+C 关闭。阅读 [01.01 从前端走到服务端](../courses/01/01.md) 开始第一个实验。
+
+## 每课怎么判断自己学会了
+
+1. 看本课目标，先写出对一次请求的预测。用教材里的命令重放，对照状态、响应头、正文或错误。遇到障碍先查[故障手册](./handbook.md)。
+2. 合上示例，在自己的目录重做独立练习。卡住再打开课内折叠提示。改一个输入，说明哪条规则会改变结果。
+3. 按课末清单逐项复现。能独立完成且解释后，再记录等级与证据。只看过或仍需补练时记录 read 或 practice。
+4. 到 [01.11](../courses/01/11.md) 按 `pnpm student:tasks` 领取三项工单练习。到 [01.12](../courses/01/12.md) 先独立作答，再看[分项自评要点](../assessments/phase-01.md)。未达标只补失败场景，重测后再判断。
 
 ## 第一周怎么安排
 
@@ -36,6 +46,7 @@ pnpm dev
 | `node exercises/phase-01/start.ts` | 手动体验工单练习，端口 3101 |
 | `pnpm practice 01-detail` | 只验收第一部分，起点预期失败 |
 | `pnpm practice` | 运行全部独立练习 |
+| `pnpm assess` | 验证阶段考核中的标题搜索，独立于三组基础练习 |
 | `pnpm check` | 类型、lint、格式、测试、文档构建和浏览器检查，需 Chrome 或 Edge |
 
 ## 记录进度
@@ -49,8 +60,12 @@ pnpm learn 01.01 practice 0 "能读取用户，待复现连接失败"
 pnpm learn 01.01 pass 3 "独立运行客户端，明确区分 404 与拒绝连接"
 ```
 
-`learning/progress.json` 是事实来源，`learning/current.md` 为派生视图。先推荐未读章节，读完再回到尚未通过的章节。静态预览不写入本机数据。开始新对话可以说「读取学习记录，继续学习」。遇到问题先看[术语与故障手册](./handbook.md)。
+`learning/progress.json` 是事实来源，`learning/current.md` 为派生视图。先推荐未读章节，读完再回到尚未通过的章节。静态预览不写入本机数据。下次打开开发站或执行 `pnpm student:status` 就能继续。
+
+掌握度从 1 到 5 依次为能描述、能查文档实现、能独立实现、能解释机制、能结合约束做设计。0 表示尚未评定。通过需要等级和自己的实际证据，测试与看板均不会代记。
 
 ## 代码怎么管理
 
-在 study 分支写练习，先用 `git status` 确认当前分支。main 保留教学基线。完整参考解放在 reference 分支，完成后用 `git diff HEAD reference -- exercises/phase-01/starter` 比较。未提交的实现可用 `git diff reference -- exercises/phase-01/starter` 对照，方向相反。避免切换分支覆盖当前工作。
+直接在自己的课程副本中写练习，定期备份整个目录。公共 study 分支只留作历史。可在独立验收后自行对照[隔离参考](https://github.com/Murmureeee/nest-course/tree/ref/phase-01/exercises/phase-01/starter)，禁止合并参考分支。遇到问题也可主动请同伴或 AI 导师给一个提示，分享前先脱敏。
+
+只在本机学习，到这里就够了。需要备份进度、换电脑或自己管理任务时，再读[可选同步与看板](./study.md)。

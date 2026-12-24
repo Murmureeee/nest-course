@@ -6,4 +6,6 @@
 - `pnpm learn 01.01 practice 0 "还无法解释端口占用"` 练习和卡点。
 - `pnpm learn 01.01 pass 3 "独立复现 404 和拒绝连接，能解释区别"` 记录验收及依据。
 
-学习笔记放 notes/，复盘放 reviews/，反例放 mistakes/。在个人设备安全备份，勿记录密码与 Token。关掉本地开发服务器再手动恢复备份。首次开启新会话时读 current.md。
+学习笔记放 notes/，复盘放 reviews/，反例放 mistakes/。勿记录密码与 Token。`pnpm student:status` 只看摘要。`pnpm student:backup` 备份进度及证据，关闭开发站后用 `pnpm student:restore "备份路径"` 恢复。笔记、代码和复盘另行保管。
+
+每位学习者独用自己的目录。只有显式开启[个人私有仓库与同步](../docs/guide/study.md)才会同步章节号、状态、等级与时间。原始文件和证据留在本机。个人仓库与公共仓库均忽略本目录除 README 外的内容。
