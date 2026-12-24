@@ -4,7 +4,7 @@
 
 ## 为什么要分两份配置
 
-`pnpm lab:ts` 会先运行普通 TS，再分别执行 `pnpm exec tsc -p examples/standard`、`pnpm exec tsc -p examples/meta` 对应的编译器命令，成功才让 Node 运行 dist 下的 JS。最后只检查负例诊断。根配置仍用于可擦除 TS。要定位单项可按 [03.06](../courses/03/06.md) 分开跑。
+`pnpm lab:ts` 会先运行普通 TS，再分别执行 `pnpm exec tsc -p examples/standard`、`pnpm exec tsc -p examples/meta` 对应的编译器命令，成功才让 Node 运行 dist 下的 JS。最后只检查负例诊断。根配置仍用于可擦除 TS。要定位单项可按 [03.13](../courses/03/decorators.md) 分开跑。
 
 | 固定输入 | 本地观察 | 可以得出的结论 |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ examples/nest/
   errors.ts           异常过滤器
   openapi.ts          契约文档
   loopback.ts         选择 Fetch 可访问的本机地址
+  share.ts            从控制器和存储模块读取同一本新书
   probe.ts            自行启动两组实例验证
   dist/               tsc 生成同名 JS
 labs/request.ts       终端 B 用的小客户端
@@ -39,7 +40,7 @@ labs/request.ts       终端 B 用的小客户端
 
 ## 同输入，两个传输入口
 
-根目录执行 `pnpm lab:nest`，不用预先启动服务。两组实例使用同一组输入，各自从头开始。inject 不 listen，tcp 用临时端口和 fetch。它们各有 16 次场景检查，另读文档，对已声明路径逐个核对状态、必要头和响应 schema。两版 Node 本机都可重放。随机 ID 和耗时每次变化，比较关联与先后。
+根目录执行 `pnpm lab:nest`，不用预先启动服务。两组实例使用同一组输入，各自从头开始。inject 不 listen，tcp 用临时端口和 fetch。它们各有 16 次场景检查，另读文档，对已声明路径逐个核对状态、必要头和响应 schema。最后 share.js 用同一应用里的两个模块复核共享。随机 ID 和耗时每次变化，比较关联与先后。
 
 | 输入 | 实测第一处分歧与选择 |
 | --- | --- |
@@ -53,7 +54,7 @@ labs/request.ts       终端 B 用的小客户端
 
 对照 [Nest 请求顺序](https://docs.nestjs.com/faq/request-lifecycle)、[自定义令牌](https://docs.nestjs.com/fundamentals/custom-providers)、[Fastify 测试](https://fastify.dev/docs/latest/Guides/Testing/)、[Zod 规则](https://zod.dev/basics)、[JSON Schema 转换](https://zod.dev/json-schema)、[RxJS finalize 源码](https://github.com/ReactiveX/rxjs/blob/7.8.2/src/internal/operators/finalize.ts)、[OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) 与 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)。离线时在 node_modules/@nestjs/common 下读 `pipes/standard-schema-validation.pipe.js` 与同名声明，找 metadata.schema、transform、exceptionFactory 和 custom 分支。参数选项见 `decorators/http/route-params.decorator.d.ts`。适配器错误映射见 `node_modules/@nestjs/platform-fastify/adapters/fastify-adapter.js` 的 mapException。
 
-课堂仅验证固定数据、单进程内存与本机假身份。未覆盖真实授权、网络代理或完整文档合规。每课时长和提示撤除的节奏仍需真人试学。
+课堂仅验证固定数据、单进程内存与本机假身份。未覆盖真实授权、网络代理或完整文档合规。提示撤除的节奏仍需真人试学。
 
 ## 明明监听成功却出现 bad port
 

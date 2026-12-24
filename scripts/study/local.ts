@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { phases } from '../chapters.ts'
+import { lessons, phases } from '../chapters.ts'
 import { decodeJournal, directory, readJournal, save, type Journal } from '../records.ts'
 
 export function backup(dir = directory, journal: Journal = readJournal(dir)) {
@@ -23,24 +23,8 @@ export function restore(path: string) {
 }
 
 export function templates() {
-  const numbers = [
-    '006',
-    '007',
-    '008',
-    '009',
-    '011',
-    '012',
-    '013',
-    '014',
-    '015',
-    '016',
-    '017',
-    '018',
-    '019',
-    '020',
-    '021',
-    '022',
-  ]
+  const numbers = lessons.flatMap((row) => row.tasks)
+  const done = new Set<string>()
   return numbers.map((number) => {
     const id = 'COURSE-' + number
     const source = readFileSync(
@@ -56,18 +40,28 @@ export function templates() {
       behavior.matchAll(/`((?:owner|area|type):[a-z-]+)`/g),
       (match) => match[1]!,
     )
-    const dependencies = Array.from(blocked.matchAll(/\[(COURSE-(\d{3}))/g))
-      .filter((match) => numbers.includes(match[2]!))
-      .map((match) => match[1]!)
+    const dependencies: string[] = []
+    for (const [, dependency] of blocked.matchAll(/\[(COURSE-\d{3})/g)) {
+      if (!dependency) continue
+      if (!numbers.includes(dependency.slice(7))) throw new Error('任务未绑定 ' + dependency)
+      if (!done.has(dependency) || dependencies.includes(dependency))
+        throw new Error('任务依赖重复或超前 ' + dependency)
+      dependencies.push(dependency)
+    }
+    done.add(id)
+    const selectors = method.match(/^选择词　(.+)$/m)?.[1]?.split(' ') ?? []
     const stage = phases.find((p) => behavior.includes('**里程碑**　M' + p.id))
-    if (!stage) throw new Error('请检查里程碑 ' + id)
+    const row = lessons.find((r) => r.tasks.includes(number))!
+    if (!stage || !row.id.startsWith(stage.id + '.')) throw new Error('请检查里程碑 ' + id)
     return {
       id,
       phase: stage.id,
+      at: row.id,
       milestone: 'M' + stage.id + ' ' + stage.title,
       title,
       labels,
       dependencies,
+      selectors,
       body:
         '## 交付行为' + behavior.split('## 交付行为')[1] + '## 验收方法' + method.split('[返回')[0],
     }

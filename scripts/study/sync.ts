@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
+import { storageKeys, lessons } from '../chapters.ts'
 import {
   decodeJournal,
-  ids,
   ranks,
   readJournal,
   save,
@@ -18,7 +18,7 @@ type Snapshot = Record<string, Shared>
 const branch = 'refs/heads/student-progress'
 function snapshot(journal: Journal): Snapshot {
   const output: Snapshot = {}
-  for (const id of ids) {
+  for (const id of storageKeys) {
     const entry = journal[id]
     if (!entry) continue
     const { state, level, date } = entry
@@ -53,7 +53,7 @@ function same(a: Shared, b: Shared | undefined) {
 function merge(local: Snapshot, remote: Snapshot, base: Snapshot, choice?: 'local' | 'remote') {
   const merged: Snapshot = {}
   const conflicts: string[] = []
-  for (const id of ids) {
+  for (const id of storageKeys) {
     const a = local[id],
       b = remote[id]
     if (!a && !b) continue
@@ -66,7 +66,10 @@ function merge(local: Snapshot, remote: Snapshot, base: Snapshot, choice?: 'loca
     else if (same(a, base[id])) merged[id] = b
     else if (same(b, base[id])) merged[id] = a
     else {
-      if (!choice) conflicts.push(id + ' 本机 ' + a.level + ' / 远端 ' + b.level)
+      if (!choice)
+        conflicts.push(
+          lessons.find((l) => l.storage === id)!.id + ' 本机 ' + a.level + ' / 远端 ' + b.level,
+        )
       merged[id] = choice === 'remote' ? b : a
     }
   }

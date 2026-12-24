@@ -19,6 +19,8 @@
 
 ## 验收方法
 
+选择词　P408 P409 P410
+
 在根目录运行 `pnpm practice:nest -t "P40[89]|P410"`。按[阶段 04 的契约](../docs/guide/workhub.md)逐项复测，完成后再回归已有行为。
 
 [返回任务总览与规格索引](./README.md)

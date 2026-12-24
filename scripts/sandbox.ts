@@ -1,17 +1,36 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const [, , id, suffix = ''] = process.argv
-if (!id || !/^(03\.0[1-9]|04\.(0[1-9]|10))$/.test(id) || !/^[a-z0-9-]*$/.test(suffix))
-  throw new Error('示例 pnpm sandbox 03.01 或 pnpm sandbox 04.06 retry')
+import { fromCommand } from './chapters.ts'
+
+const [, , input, suffix = ''] = process.argv
+const row = fromCommand(input ?? '')
+const id = input!.startsWith('v3:03.') ? 'ts-' + row.id : input!.replace(/^v[123]:/, '')
+const blank = [
+  '03/start',
+  '03/values',
+  '03/functions',
+  '03/objects',
+  '03/arrays',
+  '03/unions',
+].includes(row.path!)
+if (!['03', '04', '05'].includes(row.id.slice(0, 2)) || !/^[a-z0-9-]*$/.test(suffix))
+  throw new Error('示例 pnpm sandbox v3:03.01 或 pnpm sandbox 04.06 retry')
 const dir = join('learning', id + (suffix ? '-' + suffix : ''))
-const folder = id.startsWith('04') ? 'nest' : ['03.06', '03.07'].includes(id) ? 'meta' : 'types'
+const folder = row.id.startsWith('04')
+  ? 'nest'
+  : ['03.06', '03.07'].includes(row.storage)
+    ? 'meta'
+    : 'types'
 const from = join('examples', folder)
 if (existsSync(dir))
-  throw new Error('已保留原目录。另选新名字，例如 pnpm sandbox ' + id + ' retry2')
+  throw new Error('已保留原目录。另选新名字，例如 pnpm sandbox ' + row.command + ' retry2')
 mkdirSync(dir, { recursive: true })
-for (const name of readdirSync(from))
-  if (name.endsWith('.ts')) copyFileSync(join(from, name), join(dir, name))
+if (blank) writeFileSync(join(dir, 'report.ts'), '')
+else {
+  for (const name of readdirSync(from))
+    if (name.endsWith('.ts')) copyFileSync(join(from, name), join(dir, name))
+}
 writeFileSync(
   join(dir, 'tsconfig.json'),
   JSON.stringify(

@@ -60,9 +60,11 @@
 
 | 现象 | 先查什么 | 最小复测 |
 | --- | --- | --- |
-| TS18046 或 TS2322 | 未收窄的值还是漏分支，别直接强转 | [03.01](../courses/03/01.md) 与 [03.02](../courses/03/02.md) |
-| TS1206、TS1241、TS5052 | 是否选对装饰器协议与项目配置 | `pnpm lab:ts` 末尾故意触发，见 [03.06](../courses/03/06.md) |
-| 找不到 Function 或位置 [0] | 先看产物，再看提供者和导出 | [注入对照](../courses/03/07.md) |
+| TS2322 或 TS2345 | 先看赋值两边、函数的参数和返回值，核对引号和缺省值 | [第一次检查](../courses/03/start.md)与[函数调用](../courses/03/functions.md) |
+| TS2532 | 取第一项时有没有考虑空数组 | [可选链](../courses/03/arrays.md) |
+| TS18046 或 never 赋值报错 | 未收窄的值还是漏分支，别直接强转 | [03.07](../courses/03/01.md) 与 [03.08](../courses/03/02.md) |
+| TS1206、TS1241、TS5052 | 是否选对装饰器协议与项目配置 | `pnpm lab:ts` 末尾故意触发，见 [03.13](../courses/03/decorators.md) |
+| 找不到 Function 或位置 [0] | 先看产物，再看提供者和导出 | [注入对照](../courses/03/metadata.md) |
 | ERR_MODULE_NOT_FOUND、No driver | 入口路径和 .js 扩展名，是否传 FastifyAdapter | [04.01](../courses/04/01.md) |
 | 访问超时 | 监听、next、返回与手动 send 的分工 | [04.04](../courses/04/04.md) |
 | 422 丢了字段 | schema 与原生管道是否同时接入，exceptionFactory 是否保留路径 | [04.05](../courses/04/05.md) |

@@ -1,8 +1,12 @@
 # 服务端怎样保存一条记录
 
-你已经会发请求。现在换到收件的一端，跟着用户「小林」从一段文字走到名单里。第一次只做[收件](#body)，下一次看[保存](#save)。遇到两次请求互相影响，再看[一份名单能用多久](#instance)。这里用的都是教学用户，工单还留给你独立设计。
+这是第一阶段的**补读**。跟着「小林」从一条请求走到名单里，哪一步卡住就读哪一段。每段末尾都有回到原课的链接。
 
-## 01.08 · 从字节中取出姓名 {#body}
+- 收到了几块数据，怎样[拼出姓名](#body)？
+- 姓名合法，在哪一步[保存用户](#save)？
+- 下一次请求还能[读到同一份名单](#instance)吗？
+
+## 从字节中取出姓名 {#body}
 
 先练收件。假设网络送来一小段文字 `{"name":" 小林 ","admin":true}`，在「小」字中间分了两次送到。要打印干净的姓名，哪些事必须先做？
 
@@ -37,7 +41,7 @@ console.log(readName('{"name":" 小林 ","admin":true}'))
 
 **只换一个值。** 把最后的姓名改成数字 `7`，注意移除数字两边的引号。先指出会在哪一行停，再运行。如果遇到 `trim is not a function`，检查是否漏掉了字符串类型检查。再把最后一行恢复，换成切在第 12 字节，两处 `11` 要同时改。姓名应该仍然完整。
 
-### 换成真的请求，怎么知道收齐了
+### 请求何时收齐
 
 打开 `examples/http/server.ts`。刚才的 `parts` 已经准备好，真实的 `req` 得等发送者陆续交来字节。先只读 `const chunks` 到循环结束。这里 `maxBody` 是 16 × 1024 字节。
 
@@ -47,9 +51,9 @@ console.log(readName('{"name":" 小林 ","admin":true}'))
 - 头里的 `application/json; charset=utf-8` 只需要分号前的类型。`?.` 遇到缺值就停止这条取值链。类型不对时 `req.resume()` 让剩余数据继续流过并丢弃，服务直接选 415。网络读取本身也可能失败，外层还要接住这层 Promise 的拒绝。
 - 解析成功，`addUser` 才接到值。刚才为观察顺序直接打印了数字，真实请求还要把状态和正文写回去。下一节再接上这一步。
 
-回到 [01.08 换正文做实验](../courses/01/08.md#practice)。
+[返回「正文校验」换正文做实验](../courses/01/08.md#practice)。
 
-## 01.09 · 哪一行改变了名单 {#save}
+## 哪一行改变了名单 {#save}
 
 这次直接调用用户服务正在用的函数，暂时省去发请求。把下面的完整程序存为 `learning/register.ts`，在根目录运行 `node learning/register.ts`。`../` 从当前文件所在的 `learning` 退到上一层，才找得到 `examples`。三个短编号代表三次不同的提交。
 
@@ -80,7 +84,7 @@ console.log(initialUsers().length)
 - `{ ...result.body, errors }` 把已有正文的字段复制进一个新对象，再加上 `errors`。这次复制的是自己刚生成的问题详情。若照样把未经筛选的 `input` 展开进用户记录，就可能连 `admin` 也存下了。
 - `return { status: 201, location: …, body: user }` 只是交给下一层的三个值。`body` 里没有额外的 `data`。HTTP 的 `Location` 是一个响应头，下一步才会发出。
 
-### 把函数的结果真正发出去 {#send}
+### 发出响应 {#send}
 
 用创建成功那一行代入 `examples/http/server.ts` 中的 `send`。参数 `location?: string` 的问号表示允许没有这个字段。状态是 201，就先设置 Location，再设状态和 JSON 类型，最后只把 `result.body` 转成文字。若发出整个 `result`，客户端想读的姓名就被多包了一层。
 
@@ -90,9 +94,9 @@ console.log(initialUsers().length)
 
 <<< ../../examples/http/users.ts#problem
 
-回到 [01.09 同时提交两次](../courses/01/09.md#parallel)。
+[返回「创建资源」同时提交两次](../courses/01/09.md#parallel)。
 
-## 01.10 · 一份名单能用多久 {#instance}
+## 一份名单能用多久 {#instance}
 
 为什么 `register.ts` 连续三次都能看到同一个 `users`？因为只在开头创建一次。把这个决定放进服务，会有三个位置可选。先只看下面前五行，想象启动两份服务，每份收到三次请求。
 
@@ -108,7 +112,7 @@ console.log(initialUsers().length)
 
 **动手体会一次。** 只改 `register.ts` 的查找行，把 `users.find` 换成 `initialUsers().find`。上面仍有 `201 3`，下面却查不到小林。哪一种位置能造成这种故障？改回去复测。然后合上这张表，画出两份服务各自的名单。
 
-### 把前面几段连起来 {#dispatch}
+### 串起一次请求 {#dispatch}
 
 在 `server.ts` 里，`dispatch` 根据方法和路径选一件事做。先只读包含 `GET` 和 `POST` 的两行，再看错误路径。
 
@@ -122,4 +126,4 @@ console.log(initialUsers().length)
 在你选定的位置写 `let count = 0`，每次符合条件就让 `count += 1`，再发送 `JSON.stringify({ count })`。创建服务的函数要 `return` 这份服务，外面才能对结果调用 `listen`。始终得到 1 就找哪一行又把它设回了 0。只更换本地实验文件，不要改示例。
 :::
 
-回到 [01.10 用测试检查两个实例](../courses/01/10.md#isolation) 或 [01.11 第一项工单测试](../courses/01/11.md#detail)。
+[返回「测试隔离」检查两个实例](../courses/01/10.md#isolation) 或[回到工单实战做第一项测试](../courses/01/11.md#detail)。

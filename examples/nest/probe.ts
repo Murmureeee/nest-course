@@ -7,6 +7,7 @@ import type { Entry } from './access.js'
 import { createApp } from './app.js'
 import { Shelf } from './books.js'
 import { listenApp } from './loopback.js'
+import { traces } from './traces.js'
 
 const prefix = '/api/v1/books'
 const good = '{"title":"  Ink  ","owner":"private-input"}'
@@ -17,11 +18,11 @@ const cases: [string, number, string?, string?, string?, string?][] = [
   [prefix + '/1?case=upper', 200],
   [prefix + '/0', 400],
   [prefix + '/99', 404],
-  [prefix, 201, good, 'editor', 'middleware guard start controller value end'],
+  [prefix, 201, good, 'editor', traces[201]],
   [prefix + '/2', 200],
   [prefix, 409, good, 'editor'],
-  [prefix, 422, '{}', 'editor', 'middleware guard start invalid error end filter'],
-  [prefix, 403, '{}', 'reader', 'middleware guard filter'],
+  [prefix, 422, '{}', 'editor', traces[422]],
+  [prefix, 403, '{}', 'reader', traces[403]],
   [prefix, 401, '{}'],
   [prefix, 400, '{', 'editor', 'middleware filter'],
   [prefix, 415, '{}', 'editor', 'middleware guard filter', 'text/plain'],
