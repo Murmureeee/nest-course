@@ -1,165 +1,149 @@
 import { renderMermaidSVG } from 'beautiful-mermaid'
 import { defineConfig } from 'vitepress'
 
-import { lessons, phases, stages, route } from '../../scripts/chapters.ts'
-import { readJournal, record, save, summary } from '../../scripts/records.ts'
-import { legacyPages } from './bookmarks.ts'
+const base = process.env['COURSE_BASE'] ?? '/'
 
-const stageNames: Record<string, string> = {
-  '05': 'NestJS 核心源码',
-  '06': 'PostgreSQL 基础',
-  '15': 'DDD 与微服务',
-}
-const navItem = (row: (typeof lessons)[number]) => ({
-  text: row.id + ' ' + row.shortTitle,
-  link: row.link,
-})
-const start = { text: '开始学习', link: '/' }
-const setup = { text: '环境准备', link: '/guide/' }
-// 切换阶段时重建折叠状态，避免前几章仍然展开。
-const sidebar = (current?: string) => [
-  start,
-  setup,
-  ...phases.map((phase) => ({
-    text: phase.id + '　' + (stageNames[phase.id] ?? phase.title),
-    items: phase.lessons.map(navItem),
-    collapsed: phase.id !== current,
-  })),
+const nestStage01 = [
+  { text: '01.01 认识 NestJS 与创建工程', link: '/nest/01/01' },
+  { text: '01.02 Controller 与路由（上）：查询', link: '/nest/01/02' },
+  { text: '01.03 Controller 与路由（下）：增改删', link: '/nest/01/03' },
+  { text: '01.04 Service 与依赖注入（DI）', link: '/nest/01/04' },
+  { text: '01.05 Module 与跨模块协作', link: '/nest/01/05' },
+  { text: '01.06 DTO 与 Zod 请求校验', link: '/nest/01/06' },
+  { text: '01.07 内置异常与错误响应', link: '/nest/01/07' },
+  { text: '01.08 阶段复盘与综合练习', link: '/nest/01/08' },
+]
+
+const sidebar = [
+  { text: '开始学习', link: '/' },
+  { text: '环境准备', link: '/guide/' },
+  { text: '学习路线', link: '/roadmap/' },
   {
-    text: '学习指南',
-    collapsed: true,
+    text: '01　NestJS 核心上手',
+    collapsed: false,
+    items: nestStage01,
+  },
+  {
+    text: '后续主线大纲（规划）',
+    collapsed: false,
     items: [
-      { text: '练习与进度', link: '/guide/practice' },
-      { text: '复习与面试', link: '/guide/review' },
-      { text: '术语与排错', link: '/guide/handbook' },
-      { text: '学习仓库与同步', link: '/guide/study' },
+      { text: '02 深入 DI、请求管道与测试', link: '/roadmap/02' },
+      { text: '03 数据库与多租户建模', link: '/roadmap/03' },
+      { text: '04 认证、授权与多租户隔离', link: '/roadmap/04' },
+      { text: '05 工程化与生产能力', link: '/roadmap/05' },
+      { text: '06 毕业项目：自建脚手架 CLI', link: '/roadmap/06' },
     ],
   },
   {
-    text: '基础补读',
+    text: '前置基础与原理（按需查阅）',
     collapsed: true,
     items: [
-      { text: 'JavaScript 起步', link: '/guide/basics' },
-      { text: '请求与存储', link: '/guide/http' },
-      { text: '异步调度', link: '/guide/jobs' },
-      { text: '流与字节', link: '/guide/stream' },
+      {
+        text: 'HTTP 基础（12 课）',
+        collapsed: true,
+        items: [
+          { text: '01.01 HTTP 响应', link: '/courses/01/01' },
+          { text: '01.02 请求行与状态码', link: '/courses/01/02' },
+          { text: '01.03 端口与本地服务', link: '/courses/01/03' },
+          { text: '01.04 路径与查询参数', link: '/courses/01/04' },
+          { text: '01.05 请求方法与分派', link: '/courses/01/05' },
+          { text: '01.06 方法校验与 405', link: '/courses/01/06' },
+          { text: '01.07 列表、筛选与分页', link: '/courses/01/07' },
+          { text: '01.08 请求体与校验', link: '/courses/01/08' },
+          { text: '01.09 并发创建与冲突', link: '/courses/01/09' },
+          { text: '01.10 实例与状态隔离', link: '/courses/01/10' },
+          { text: '01.11 阶段实验：工单服务', link: '/courses/01/11' },
+          { text: '01.12 阶段复盘', link: '/courses/01/12' },
+        ],
+      },
+      {
+        text: 'Node.js 核心原理（11 课）',
+        collapsed: true,
+        items: [
+          { text: '02.01 内存与流式导出', link: '/courses/02/01' },
+          { text: '02.02 事件循环与微任务', link: '/courses/02/02' },
+          { text: '02.03 CPU 阻塞与异步 I/O', link: '/courses/02/03' },
+          { text: '02.04 异步异常捕获', link: '/courses/02/04' },
+          { text: '02.05 并发控制与任务预算', link: '/courses/02/05' },
+          { text: '02.06 Buffer 与编码', link: '/courses/02/06' },
+          { text: '02.07 Stream 与背压', link: '/courses/02/07' },
+          { text: '02.08 客户端断开与取消', link: '/courses/02/08' },
+          { text: '02.09 连接复用与耗时', link: '/courses/02/09' },
+          { text: '02.10 优雅停机', link: '/courses/02/10' },
+          { text: '02.11 阶段复盘', link: '/courses/02/11' },
+        ],
+      },
+      {
+        text: 'TypeScript 与装饰器（14 课）',
+        collapsed: true,
+        items: [
+          { text: '03.01 第一份 TS 配置', link: '/courses/03/start' },
+          { text: '03.02 值与基本类型', link: '/courses/03/values' },
+          { text: '03.03 函数签名', link: '/courses/03/functions' },
+          { text: '03.04 对象与接口', link: '/courses/03/objects' },
+          { text: '03.05 数组与集合', link: '/courses/03/arrays' },
+          { text: '03.06 联合类型与收窄', link: '/courses/03/unions' },
+          { text: '03.07 外部输入收窄', link: '/courses/03/01' },
+          { text: '03.08 泛型与分页封装', link: '/courses/03/02' },
+          { text: '03.09 判别联合与状态机', link: '/courses/03/03' },
+          { text: '03.10 常量表与键值类型', link: '/courses/03/04' },
+          { text: '03.11 依赖图与环检测', link: '/courses/03/05' },
+          { text: '03.12 工厂与依赖注入', link: '/courses/03/factory' },
+          { text: '03.13 装饰器机制', link: '/courses/03/decorators' },
+          { text: '03.14 Reflect 元数据', link: '/courses/03/metadata' },
+        ],
+      },
+      {
+        text: '底层原理专题',
+        collapsed: true,
+        items: [{ text: 'Mini IoC 容器实现', link: '/courses/05/01' }],
+      },
+      {
+        text: '补读与排错手册',
+        collapsed: true,
+        items: [
+          { text: 'JavaScript 起步', link: '/guide/basics' },
+          { text: 'HTTP 请求与存储', link: '/guide/http' },
+          { text: '异步调度补读', link: '/guide/jobs' },
+          { text: '流与字节补读', link: '/guide/stream' },
+          { text: 'Node.js 实验参考', link: '/guide/node' },
+          { text: 'TypeScript 练习参考', link: '/guide/types' },
+          { text: '术语与排错手册', link: '/guide/handbook' },
+        ],
+      },
     ],
   },
   {
-    text: '实验与实战',
+    text: '项目蓝图与约定',
     collapsed: true,
     items: [
-      { text: 'Node.js 实验', link: '/guide/node' },
-      { text: 'TypeScript 练习', link: '/guide/types' },
-      { text: '实验环境与版本', link: '/guide/experiments' },
-      { text: '初始化 WorkHub', link: '/guide/workhub' },
-    ],
-  },
-  {
-    text: '阶段自评',
-    collapsed: true,
-    items: phases.map(({ id, partial }) => ({
-      text: '阶段 ' + id + (partial ? ' 专项自评' : ' 评分与补练'),
-      link: '/assessments/phase-' + id,
-    })),
-  },
-  {
-    text: '全程大纲',
-    collapsed: true,
-    items: [
-      { text: '学习路线', link: '/roadmap/' },
-      ...stages.map((p) => ({
-        text: p.id + ' ' + (stageNames[p.id] ?? p.title),
-        link: '/roadmap/' + p.id,
-      })),
-      { text: '毕业项目', link: '/roadmap/graduation' },
-    ],
-  },
-  {
-    text: '项目与规范',
-    collapsed: true,
-    items: [
-      { text: '课程规格', link: '/specs/' },
-      { text: 'Node.js 阶段规格', link: '/specs/phase-02' },
-      { text: 'TypeScript 阶段规格', link: '/specs/phase-03' },
-      { text: 'NestJS 阶段规格', link: '/specs/phase-04' },
-      { text: 'WorkHub', link: '/specs/workhub' },
-      { text: 'NestJS 脚手架', link: '/specs/starter' },
-      { text: '工程规范', link: '/specs/engineering' },
-      { text: 'HTTP 契约', link: '/specs/api' },
-      { text: '教学约定', link: '/specs/teaching' },
-      { text: '独立自学与发布', link: '/specs/study' },
+      { text: 'WorkHub 多租户蓝图', link: '/specs/workhub' },
+      { text: '毕业项目：脚手架蓝图', link: '/specs/starter' },
+      { text: '工程技术栈规范', link: '/specs/engineering' },
+      { text: 'HTTP 接口契约参考', link: '/specs/api' },
+      { text: '写课与内容原则', link: '/specs/teaching' },
     ],
   },
 ]
-const base = process.env['COURSE_BASE'] ?? '/'
-const legacy = legacyPages(base)
-// 原先的长标题被用作页首书签。拆行后让旧锚点继续落在同一个标题上。
-const oldHeadings = new Map(
-  lessons.map((row) => [
-    row.id + ' ' + row.heading,
-    '_' +
-      (row.id + ' ' + row.title)
-        .toLowerCase()
-        .replace(/([a-z])，/g, '$1 ')
-        .replace(/[，？]/g, '')
-        .replace(/[. /]+/g, '-'),
-  ]),
-)
+
 export default defineConfig({
-  buildEnd({ outDir }) {
-    legacy.write(outDir)
-  },
   base,
   lang: 'zh-CN',
-  title: 'NestJS 工程课',
-  description: '从第一条 HTTP 请求到 WorkHub 与 NestJS 企业级脚手架',
+  title: 'NestJS 实战课',
+  description: '用 WorkHub 多租户后端系统贯穿学习 NestJS，最终沉淀自己的项目脚手架 CLI',
   head: [['link', { rel: 'icon', href: base + 'nest-lab.svg' }]],
   lastUpdated: false,
-  transformPageData(page) {
-    const fm = page.frontmatter
-    if (page.relativePath === 'index.md') {
-      fm['course'] = lessons.map(({ id, link, heading }) => ({ id, link, heading }))
-    }
-    if (page.relativePath.startsWith('assessments/')) fm['pageClass'] = 'with-subtitle'
-    const i = lessons.findIndex((r) => r.link.slice(1) + '.md' === page.relativePath)
-    if (i < 0) {
-      fm['prev'] ??= false
-      fm['next'] ??= false
-      return
-    }
-    fm['pageClass'] = 'with-subtitle'
-    const row = lessons[i]!,
-      next = route[i + 1]
-    fm['lesson'] = { id: row.id, command: row.command }
-    fm['prev'] = i ? navItem(lessons[i - 1]!) : setup
-    fm['next'] = next
-      ? next.path
-        ? navItem(next)
-        : { text: next.id + ' 起 · 课程大纲（未开放）', link: next.link }
-      : { text: '毕业项目大纲', link: '/roadmap/graduation' }
-  },
   themeConfig: {
     logo: '/nest-lab.svg',
     nav: [
-      start,
-      setup,
+      { text: '开始学习', link: '/' },
+      { text: '环境准备', link: '/guide/' },
       { text: '学习路线', link: '/roadmap/' },
-      {
-        text: '已开放教材',
-        activeMatch: '/courses/',
-        items: phases.map((p) => ({
-          text: p.id + ' ' + p.title + (p.partial ? '（部分开放）' : ''),
-          link: p.lessons[0]!.link,
-        })),
-      },
-      { text: '复习与面试', link: '/guide/review' },
+      { text: '开始第 1 课', link: '/nest/01/01' },
+      { text: '前置基础', link: '/courses/01/01' },
     ],
-    sidebar: {
-      '/': sidebar(),
-      ...Object.fromEntries(phases.map((p) => ['/courses/' + p.id + '/', sidebar(p.id)])),
-    },
-    outline: { label: '本页内容', level: [2, 3] },
+    sidebar,
+    outline: { label: '本页目录', level: [2, 3] },
     docFooter: { prev: '上一课', next: '下一课' },
     sidebarMenuLabel: '课程目录',
     returnToTopLabel: '回到顶部',
@@ -183,23 +167,11 @@ export default defineConfig({
   markdown: {
     lineNumbers: true,
     config(md) {
-      const heading = md.renderer.rules['heading_open']
-      md.renderer.rules['heading_open'] = (tokens, index, options, env, self) => {
-        const title = tokens[index + 1]?.content
-        const old = tokens[index]?.tag === 'h1' && title && oldHeadings.get(title)
-        const tag =
-          heading?.(tokens, index, options, env, self) ?? self.renderToken(tokens, index, options)
-        return old
-          ? tag + '<span aria-hidden="true" id="' + md.utils.escapeHtml(old) + '"></span>'
-          : tag
-      }
       const fallback = md.renderer.rules.fence
       md.renderer.rules.fence = (tokens, index, options, env, self) => {
         const token = tokens[index]
         if (token && /^mermaid(?:\s|$)/.test(token.info.trim())) {
           const caption = token.info.trim().slice('mermaid'.length).trim()
-          if (!caption) throw new Error('请在 mermaid 后写明沿图要看懂的关系')
-          // Keep diagrams self-contained. Embedded font imports break offline reading.
           const svg = renderMermaidSVG(token.content, {
             bg: '#f4f4ef',
             fg: '#183740',
@@ -212,7 +184,6 @@ export default defineConfig({
             layerSpacing: 28,
             font: 'sans-serif',
           }).replace(/@import\s+url\([^)]+\);/g, '')
-          // 时序消息默认比节点再小两号。图中用短标签，手机上消息和参与者同字号。
           const drawing = token.content.trimStart().startsWith('sequenceDiagram')
             ? svg.replaceAll('font-size="11"', 'font-size="13"')
             : svg
@@ -220,7 +191,7 @@ export default defineConfig({
           const width = Number(svg.match(/width="([\d.]+)"/)?.[1] ?? 360)
           return (
             '<LessonDiagram caption="' +
-            md.utils.escapeHtml(caption) +
+            md.utils.escapeHtml(caption || '流程示意图') +
             '" :width="' +
             Math.ceil(width) +
             '" src="data:image/svg+xml;base64,' +
@@ -233,58 +204,5 @@ export default defineConfig({
         )
       }
     },
-  },
-  vite: {
-    server: {
-      fs: {
-        deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/learning/**', '**/.artifacts/**'],
-      },
-    },
-    plugins: [
-      {
-        name: 'local-learning-progress',
-        apply: 'serve',
-        configureServer(server) {
-          const journalDir = process.env['NEST_COURSE_TEST_JOURNAL']
-          server.middlewares.use((req, res, next) => {
-            const path = req.url ?? ''
-            const redirect = legacy.target(path)
-            if (redirect) {
-              res.writeHead(302, { location: redirect }).end()
-              return
-            }
-            if (!path.startsWith('/__study/')) return next()
-            const host = req.headers.host ?? ''
-            if (
-              !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host) ||
-              req.headers['x-study'] !== '1' ||
-              (req.headers.origin && req.headers.origin !== 'http://' + host)
-            ) {
-              res.statusCode = 403
-              res.end()
-              return
-            }
-            res.setHeader('cache-control', 'no-store')
-            res.setHeader('content-type', 'application/json')
-            try {
-              let journal = readJournal(journalDir)
-              if (req.method === 'POST' && req.headers.origin === 'http://' + host) {
-                const id = path.slice('/__study/'.length)
-                journal = record(journal, id, 'read')
-                save(journal, journalDir)
-              } else if (req.method !== 'GET' || path !== '/__study/summary') {
-                res.statusCode = 405
-                res.end()
-                return
-              }
-              res.end(JSON.stringify(summary(journal)))
-            } catch {
-              res.statusCode = 400
-              res.end('{}')
-            }
-          })
-        },
-      },
-    ],
   },
 })

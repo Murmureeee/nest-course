@@ -65,9 +65,8 @@
 | TS18046 或 never 赋值报错 | 未收窄的值还是漏分支，别直接强转 | [03.07](../courses/03/01.md) 与 [03.08](../courses/03/02.md) |
 | TS1206、TS1241、TS5052 | 是否选对装饰器协议与项目配置 | `pnpm lab:ts` 末尾故意触发，见 [03.13](../courses/03/decorators.md) |
 | 找不到 Function 或位置 [0] | 先看产物，再看提供者和导出 | [注入对照](../courses/03/metadata.md) |
-| ERR_MODULE_NOT_FOUND、No driver | 入口路径和 .js 扩展名，是否传 FastifyAdapter | [04.01](../courses/04/01.md) |
-| 访问超时 | 监听、next、返回与手动 send 的分工 | [04.04](../courses/04/04.md) |
-| 422 丢了字段 | schema 与原生管道是否同时接入，exceptionFactory 是否保留路径 | [04.05](../courses/04/05.md) |
-| 403 没有 end | 对照同一请求 ID 的 guard、start、filter | `pnpm lab:nest` |
-| 验证说没有测试 | 从根目录执行并保留 -t，确认选择词大小写 | [P31](./types.md) 或 [P401](./workhub.md) |
-| 测试拿到旧响应 | 核对 dist 的入口，确认编译成功，手动进程需重启 | [实验文件树](./experiments.md#books) |
+| ERR_MODULE_NOT_FOUND、No driver | 入口路径和 .js 扩展名，是否传 FastifyAdapter | [01.01 创建工程](../nest/01/01.md) |
+| 路由不匹配或 404 | 检查 `@Controller` 前缀、静态路由与 `:id` 顺序 | [01.02 查询路由](../nest/01/02.md) |
+| 脏数据绕过校验 | 确认已挂全局 `StandardSchemaValidationPipe` 且 `.trim()` 在 `.min()` 之前 | [01.06 Zod 校验](../nest/01/06.md) |
+| 跨模块注入找不到 Service | 检查提供方是否 `exports`、消费方是否 `imports` | [01.05 跨模块协作](../nest/01/05.md) |
+| 查不到资源却返回 200 | 在 Service 中抛出 `NotFoundException` 等内置异常 | [01.07 内置异常](../nest/01/07.md) |

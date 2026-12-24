@@ -98,13 +98,13 @@ importers:
 
   examples/node: {}
 
+  examples/workhub-01: {}
+
   exercises/phase-01: {}
 
   exercises/phase-02: {}
 
   exercises/phase-03: {}
-
-  exercises/phase-04: {}
 
 packages:
 

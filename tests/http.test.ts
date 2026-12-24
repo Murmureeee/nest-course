@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { withServer } from '../examples/http/listen.ts'
+import { forFetch } from '../examples/http/loopback.ts'
 import { createUserServer } from '../examples/http/server.ts'
-import { forFetch } from '../examples/nest/loopback.ts'
 
 const user = { name: 'Ada', email: 'ada@example.org' }
 const post = (origin: string, body: string, type = 'application/json') =>

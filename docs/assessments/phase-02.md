@@ -103,7 +103,7 @@ console.log(bytes, process.getActiveResourcesInfo())
 
 目标 80 分。**必须能解释调度顺序、证明慢读有界、演示断连关闭与恢复**。出现越界、泄漏、数据损坏、无限积压或破坏一致性先修复复测。90 分起可挑战速率变化与多实例。80～89 分带着薄弱项复盘。70～79 分专项补练。低于 70 分回到首次失败的实验。队列问题回 [02.02～05](../courses/02/02.md)，字节与断连回 [02.06～08](../courses/02/06.md)，计时和资源问题回 [02.09～11](../courses/02/09.md)。
 
-在 `learning/reviews/phase-02.md` 按下面的格式记录，实际通过的课再按[进度说明](../guide/practice.md#记录进度)自行标记。未达标保留 practice。
+在 `learning/` 下按下面的格式记录自己的自评结果即可。
 
 ```text
 环境与合成输入、命令、预测与实测
@@ -112,4 +112,4 @@ console.log(bytes, process.getActiveResourcesInfo())
 最小失败、修复前后、复测方式、下一步只补哪一项
 ```
 
-[返回阶段目录](../roadmap/02.md) · [下一课 03.01](../courses/03/start.md)
+[返回学习路线](../roadmap/index.md) · [下一课 03.01](../courses/03/start.md)

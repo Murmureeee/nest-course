@@ -70,4 +70,4 @@ NestJS 12 + Fastify + Zod，使用 Nest 原生 Standard Schema 校验。无需 c
 
 ## 补充说明
 
-[架构阶段](../roadmap/08.md)先验证模块边界，[领域与服务阶段](../roadmap/15.md)再根据业务约束和故障数据决定是否拆分。[毕业工具](./starter.md)的可选项单独验收。
+[工程化阶段](../roadmap/05.md)在多租户业务跑通后补齐契约、日志与部署，[毕业脚手架](./starter.md)的可选项单独验收。

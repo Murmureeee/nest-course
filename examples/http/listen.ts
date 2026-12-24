@@ -1,7 +1,7 @@
 import { once } from 'node:events'
 import type { Server } from 'node:http'
 
-import { forFetch } from '../nest/loopback.ts'
+import { forFetch } from './loopback.ts'
 
 export async function withServer<T>(
   server: Server,

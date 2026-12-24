@@ -88,4 +88,4 @@ A 执行 `node learning/broken.ts`，B 用 `curl.exe -i http://127.0.0.1:3190/ap
 
 若搜索不会写，先回[三个人的名单](../guide/basics.md#list)重新做「名字中含 i」。若写入后找不到，重做[服务实例实验](../guide/http.md#instance)。重试和幂等记不清，回到[购票例子](../courses/01/09.md#parallel)。补过一处后只重放原失分场景，再回归全组。
 
-[返回阶段目录](../roadmap/01.md) · [查看下一阶段](../roadmap/02.md)
+[返回学习路线](../roadmap/index.md) · [查看 Node.js 前置基础](../courses/02/01.md)

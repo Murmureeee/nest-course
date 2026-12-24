@@ -4,7 +4,7 @@
 
 ## 第一次学习 Node.js
 
-先回想 `await fetch(url)` 和 `await res.json()` 分别等什么。记不清就读[两次等待](./basics.md#为什么有两次等待)。第一天只看 [02.01](../courses/02/01.md)，运行 `node examples/node/io.ts`，找到收到状态和读完正文的两个时刻。能解释区别后，再去[阶段路线](../roadmap/02.md)找下一个问题。
+先回想 `await fetch(url)` 和 `await res.json()` 分别等什么。记不清就读[两次等待](./basics.md#为什么有两次等待)。第一天只看 [02.01](../courses/02/01.md)，运行 `node examples/node/io.ts`，找到收到状态和读完正文的两个时刻。能解释区别后，再去[学习路线](../roadmap/index.md)找下一个问题。
 
 每次集中解决一个现象。像 [02.07](../courses/02/07.md) 这样的长课可以分三次，先手算积压，再跑下载对照，最后独立处理首块。课内的小题用于自查，正式验收仍在阶段末。
 
@@ -61,4 +61,4 @@
 
 ## 独立考核 {#course-014-·-独立考核}
 
-合上提示，进入[第二阶段评分表](../assessments/phase-02.md)。先保存自己的答卷，再看折叠解析。初始 `pnpm assess:node` 三项失败。完成后按[记录方法](./practice.md#记录进度)记录自己的判断。需要排错时回到[故障手册](./handbook.md)或[阶段目录](../roadmap/02.md)。
+合上提示，进入[第二阶段评分表](../assessments/phase-02.md)。先保存自己的答卷，再看折叠解析。需要排错时回到[故障手册](./handbook.md)或[学习路线](../roadmap/index.md)。

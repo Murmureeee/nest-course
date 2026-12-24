@@ -1,12 +1,12 @@
 {
   "extends": "./tsconfig.base.json",
-  "exclude": ["examples/meta", "examples/nest", "examples/standard", "**/dist/**"],
+  "exclude": ["examples/meta", "examples/standard", "examples/workhub-01", "**/dist/**"],
   "include": [
     "examples/**/*.ts",
     "exercises/**/*.ts",
     "labs/**/*.ts",
     "scripts/**/*.ts",
     "tests/**/*.ts",
-    "vitest*.ts"
+    "vitest.config.ts"
   ]
 }
