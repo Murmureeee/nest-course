@@ -10,7 +10,7 @@
 
 ## Driving it with Playwright
 
-pnpm build 后运行 node scripts/check-site.ts。从首页打开第一课，依次选 99、停止服务、选 2、启动服务。核对 404、有无响应、恢复后姓名及 JavaScript 补读往返。手机宽度下逐课打开 23 课的「对照推理」与「提示一」，确认两者分处独立练习前后且初始收起。检查工单搜索和第一阶段示例，再从首页点第二阶段，检查代码引入、搜索并发预算、图表、日报练习和独立考核。截图含 first-request.png，摘要见 verified.json。教学试读另见 [teach-nest](../../teach-nest/SKILL.md)。
+pnpm build 后运行 node scripts/check-site.ts。从首页打开第一课，依次选 99、停止服务、选 2、启动服务。核对 404、有无响应、恢复后姓名及 JavaScript 补读往返。手机宽度下逐课打开 42 课的「对照推理」与「提示一」，确认两者分处独立练习前后且初始收起。检查工单搜索和第一阶段示例，再从首页点第二阶段，检查代码引入、搜索并发预算、图表、日报练习和独立考核。截图含 first-request.png，摘要见 verified.json。教学试读另见 [teach-nest](../../teach-nest/SKILL.md)。
 
 复现 GitHub Pages 时在独立终端将环境变量 `COURSE_BASE` 设为 `/nest-course/` 再执行 `pnpm check`。静态站检查只在该路径提供文件，验证首页、章节、学习路径、图标、搜索链接和本机记录命令。开发站的进度检查仍在根路径使用临时档案。发布后从 [线上首页](https://murmureeee.github.io/nest-course/) 点击第一课并刷新，验证深链接与搜索均可访问。
 
@@ -23,3 +23,5 @@ pnpm build 后运行 node scripts/check-site.ts。从首页打开第一课，依
 ## 从课本走回练习
 
 执行 `pnpm test tests/reading.test.ts` 重放教材里的命令行输入、名单查找、收件、并发与中断。它只运行指定的完整示范，不读写学习者文件。修改课内片段时，在临时副本里按顺序搭起 01.05～07 的服务，检查旧路径仍可用。再用 01.10 的自写测试核对「通过、故意改错、恢复通过」。手机宽度下检查代码逐字符显示，分别从 01.08、02.05、02.07 进入补读页并点回对应实验。
+
+03 和 04 用不同视口验证搜索与导航，核对课文链接和页面底部下一节。保留 metadata.png 与 nest-mobile.png。04.10 后应回到 03.09，再指向 05 大纲。

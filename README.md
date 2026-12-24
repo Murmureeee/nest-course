@@ -6,7 +6,9 @@
 
 课程从 HTTP 请求讲到 Node.js，再逐步建设 WorkHub 和仅生成 NestJS 后端的项目脚手架。中文教材与可运行实验放在同一个 pnpm Workspace。
 
-**本版教材**　阶段 01 后端开发基础 12 课，阶段 02 Node.js 核心原理 11 课。各有示例、独立练习和阶段考核。全程 16 个阶段共 163 章，另有独立毕业项目。03～16 目前提供规划，后续由课程管理员按阶段发布。
+**本版教材**　阶段 01 后端开发基础 12 课，阶段 02 Node.js 核心原理 11 课，阶段 03 TypeScript 进阶与元编程 9 课，阶段 04 NestJS 基础开发 10 课，共 42 课。各有示例、独立练习和阶段考核。全程 16 个阶段共 163 章，另有独立毕业项目。05～16 目前提供规划，后续由课程管理员按阶段发布。
+
+首次顺序为 [03.01～03.08](docs/roadmap/03.md) → [04.01～04.10](docs/roadmap/04.md) → [03.09 Mini IoC](docs/courses/03/09.md) → [05 大纲](docs/roadmap/05.md)。[本机实验与版本](docs/guide/experiments.md) · [类型与容器练习](docs/guide/types.md) · [从空目录建用户模块](docs/guide/workhub.md) · [第四阶段量表](docs/assessments/phase-04.md) · [第三阶段量表](docs/assessments/phase-03.md)
 
 ## 只在本机学习
 
@@ -55,7 +57,7 @@ pnpm install --frozen-lockfile
 
 ### 3. 有新课时更新
 
-新课合入公共 `main` 后，GitHub Actions 会运行课程检查、HTTP 与 Node.js 实验，通过后自动发布到 GitHub Pages。**教材更新只需刷新网页。**
+新课合入公共 `main` 后，GitHub Actions 会运行课程检查、HTTP、Node.js、类型与 Nest 实验，通过后自动发布到 GitHub Pages。**教材更新只需刷新网页。**
 
 **有新的示例、练习、测试或依赖时**，在 `nest-course-study` 的 `main` 分支运行 `git status --short`。如果列出了文件，先提交自己的改动。确认工作区干净后再更新。
 
@@ -89,18 +91,23 @@ curl.exe -i http://127.0.0.1:3100/api/v1/users/99
 | --- | --- |
 | `pnpm student:doctor` | 检查本机环境、学习档案和任务模板 |
 | `pnpm learn` | 查看当前进度与下一课，不上传个人笔记 |
-| `pnpm student:status` / `pnpm student:tasks` | 本机学习摘要、两期任务与直接前置 |
+| `pnpm student:status` / `pnpm student:tasks` | 本机学习摘要、四期任务与直接前置 |
 | `pnpm practice 01-detail` | 独立练习的第一道题，初始 501 是有意留下的练习起点 |
 | `pnpm practice` | 第一阶段三组独立练习，完成后应全部通过 |
 | `pnpm assess` | 01.12 标题搜索专项。其余项目按量表自行评分 |
 | `pnpm lab:node 16 8` | 同一份 16 MiB 合成数据，目标每秒 8 MiB，比较整读、流式、取消。末尾可加 archive 测自己的服务 |
 | `pnpm practice:node` | 第二阶段批处理、下载与中断，共八项，初始「待实现」和 501 符合预期 |
-| `pnpm assess:node` | 第二阶段下载名额扩展，三项。两期自评与课程自检各自独立 |
+| `pnpm assess:node` | 第二阶段下载名额扩展，三项。个人自评与课程自检各自独立 |
+| `pnpm lab:ts`、`pnpm lab:nest` | 元数据与真实注入，书目请求与 OpenAPI 对照 |
+| `pnpm sandbox 03.01` | 拷贝当前课的可修改示范，不覆盖旧目录 |
+| `pnpm practice:ts -t "P3[1-8]"` | 03.08 小结，八题。04 后再去掉筛选，加入容器五项 |
+| `pnpm practice:nest`、`pnpm assess:nest` | 独立用户应用十项与两项扩展，未创建时提示待实现 |
+| `pnpm assess:ts` | 回到 03.09 后独立完成两项容器变式 |
 | `pnpm test` | 教学示例、学习记录、教材目录一致性 |
 | `pnpm check` | 类型、Oxlint、格式、测试、文档构建、真实浏览器和临时进度测试 |
 | `pnpm docs:preview` | 构建后预览静态文档，写进度请使用开发站 |
 
-浏览器检查使用本机 Chrome 或 Edge，可用 CHROME_PATH 指定可执行文件。截图与验证摘要在 .artifacts/。教学 API 和开发服务器只在本机监听。无需 Docker 即可完成前两个阶段。
+浏览器检查使用本机 Chrome 或 Edge，可用 CHROME_PATH 指定可执行文件。截图与验证摘要在 .artifacts/。教学 API 和开发服务器只在本机监听。无需 Docker 即可完成前四个阶段。
 
 ## 分工
 

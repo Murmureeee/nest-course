@@ -18,3 +18,5 @@ description: 验证 nest-course 的 VitePress 课程站、真实 HTTP 示例与�
 保留 pnpm check 退出码、pnpm lab 的状态与请求 ID、.artifacts/verified.json 和 desktop、mobile、lesson 三张 PNG。自动检查用 finally 关闭浏览器、端口及临时目录。手工验证仅在自己启动的终端按 Ctrl+C。失败时保留日志与截图，修复后重跑。独立练习的 501 不影响基线验收，另跑 pnpm practice 和 pnpm practice:node 并如实报告。
 
 阶段 02 运行 pnpm lab:node。保留两组字节、RSS、首块、总时间、取消后的源关闭结果和 node.png。测量条件见 features/node.md。
+
+阶段 03、04 运行 `pnpm lab:ts`、`pnpm lab:nest`。分别记录编译诊断、真实启动与两种请求入口，额外验证移动搜索、课末与容器返回顺序。在干净副本验证教学 CLI，不覆盖已有 apps/api 和 learning。

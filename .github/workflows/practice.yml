@@ -6,7 +6,7 @@ on:
         description: 选择阶段
         type: choice
         default: '01'
-        options: ['01', '02']
+        options: ['01', '02', '03', '04']
       assessment:
         description: 另验本阶段的扩展
         type: boolean
@@ -32,3 +32,11 @@ jobs:
         run: pnpm practice:node
       - if: inputs.phase == '02' && inputs.assessment
         run: pnpm assess:node
+      - if: inputs.phase == '03'
+        run: pnpm practice:ts
+      - if: inputs.phase == '03' && inputs.assessment
+        run: pnpm assess:ts
+      - if: inputs.phase == '04'
+        run: pnpm practice:nest
+      - if: inputs.phase == '04' && inputs.assessment
+        run: pnpm assess:nest

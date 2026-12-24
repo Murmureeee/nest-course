@@ -5,6 +5,8 @@ import { join } from 'node:path'
 
 import { afterEach, expect, it } from 'vitest'
 
+import { ids } from '../scripts/chapters.ts'
+import { record, save } from '../scripts/records.ts'
 import { findIssue, issueBody } from '../scripts/study/issues.ts'
 import { templates } from '../scripts/study/local.ts'
 import { initialFields } from '../scripts/study/project.ts'
@@ -111,6 +113,8 @@ it.runIf(gitAvailable)(
     )
     second.learn('01.02', 'read')
     second.learn('02.11', 'practice', '0', 'private-node')
+    second.learn('04.10', 'practice', '0', 'private-http')
+    second.learn('03.09', 'pass', '3', 'private-container')
     syncProgress(second.dir)
     expect(second.journal()).toContain('01.01')
     expect(second.journal()).not.toContain('private-token')
@@ -118,6 +122,9 @@ it.runIf(gitAvailable)(
     expect(a.journal()).toContain('01.02')
     expect(a.journal()).toContain('02.11')
     expect(a.journal()).not.toContain('private-node')
+    expect(a.journal()).toContain('04.10')
+    expect(a.journal()).toContain('03.09')
+    expect(a.journal()).not.toMatch(/private-http|private-container/)
     expect(a.journal()).toContain('private-token')
     a.learn('01.01', 'pass', '4', '设备一')
     second.learn('01.01', 'pass', '5', '设备二')
@@ -201,7 +208,23 @@ it('M02 模板关联自己的里程碑、前置与评分依据，保留 M01', ()
     'COURSE-012',
     'COURSE-013',
     'COURSE-014',
+    'COURSE-015',
+    'COURSE-016',
+    'COURSE-017',
+    'COURSE-018',
+    'COURSE-019',
+    'COURSE-020',
+    'COURSE-021',
+    'COURSE-022',
   ])
+  const latest = tasks.slice(8)
+  expect(latest.map((t) => t.phase)).toEqual(['03', '03', '04', '04', '04', '04', '03', '03'])
+  for (const [i, task] of latest.entries()) {
+    expect(task.dependencies).toEqual(i ? [latest[i - 1]!.id] : [])
+    expect(issueBody(task, 'https://example.org/repo/blob/main')).toContain(
+      'phase-' + task.phase + '.md',
+    )
+  }
   const node = tasks.filter((t) => t.phase === '02')
   expect(node.map((t) => t.dependencies)).toEqual([
     [],
@@ -221,3 +244,27 @@ it('M02 模板关联自己的里程碑、前置与评分依据，保留 M01', ()
   })
   expect(initialFields(node[2]!, []).Status).toBe('可开始')
 })
+
+it('CLI 保留旧档和私人证据，恢复后继续跨阶段，05 仍拒绝', () => {
+  const a = device()
+  let log = record({}, '01.01', 'pass', 3, 'history-proof')
+  for (const [last, first] of [
+    ['02.11', '03.01'],
+    ['03.08', '04.01'],
+    ['04.10', '03.09'],
+  ] as const) {
+    for (const id of ids.slice(0, ids.indexOf(last)))
+      if (!Object.hasOwn(log, id)) log = record(log, id, 'read')
+    save(log, a.dir)
+    a.learn(last, 'read')
+    expect(a.run('learn').stdout).toContain('建议继续 ' + first)
+    const file = a.student('backup')
+    a.learn(first, 'practice')
+    a.student('restore', file)
+    expect(a.student('status')).toContain(first)
+    expect(a.journal()).toContain('history-proof')
+  }
+  a.learn('03.09', 'read')
+  expect(a.student('status')).toContain('01.02')
+  expect(a.run('learn', '05.01', 'read').status).not.toBe(0)
+}, 30000)
