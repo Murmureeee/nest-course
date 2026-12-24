@@ -65,7 +65,11 @@ importers:
 
   examples/http: {}
 
+  examples/node: {}
+
   exercises/phase-01: {}
+
+  exercises/phase-02: {}
 
 packages:
 

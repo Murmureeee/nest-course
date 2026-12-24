@@ -21,3 +21,20 @@ it('阅读与验收独立，重读不会覆盖证据，公开摘要不包含笔�
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+it('从旧档接上 02.01，读完再补未通过的课，全部通过才复盘', () => {
+  let log = {}
+  for (let n = 1; n <= 12; n++)
+    log = record(log, '01.' + String(n).padStart(2, '0'), 'pass', 3, '旧证据')
+  expect(summary(log)).toMatchObject({ next: '02.01', read: 12, passed: 12 })
+  for (let n = 1; n <= 11; n++) log = record(log, '02.' + String(n).padStart(2, '0'), 'read')
+  expect(summary(log)).toMatchObject({ next: '02.01', read: 23, passed: 12 })
+  expect(() => record(log, '02.12', 'read')).toThrow()
+  expect(() => record(log, '03.01', 'read')).toThrow()
+  expect(() => record(log, '02.11', 'pass', 4, ' ')).toThrow()
+  for (let n = 1; n <= 11; n++)
+    log = record(log, '02.' + String(n).padStart(2, '0'), 'pass', 4, '下载证明')
+  expect(summary(log)).toMatchObject({ next: null, read: 23, passed: 23 })
+  expect(record(log, '02.11', 'read')).toEqual(log)
+  expect(JSON.stringify(summary(log))).not.toMatch(/旧证据|下载证明/)
+})

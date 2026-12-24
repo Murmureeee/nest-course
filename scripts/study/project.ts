@@ -187,8 +187,9 @@ export function initialFields(task: Entry['task'], open: string[]) {
   return {
     Status: task.dependencies.some((id) => open.includes(id)) ? '等待前置' : '可开始',
     Priority: 'P0',
-    Difficulty: task.id === 'COURSE-006' ? '基础' : task.id === 'COURSE-009' ? '困难' : '进阶',
-    'Estimated Hours': task.id === 'COURSE-009' ? 1.5 : 1,
+    Difficulty:
+      task.id === 'COURSE-006' ? '基础' : task.labels.includes('type:assessment') ? '困难' : '进阶',
+    'Estimated Hours': task.id === 'COURSE-009' ? 1.5 : task.phase === '02' ? 2 : 1,
   }
 }
 function addCard(board: Board, entry: Entry, open: string[]) {

@@ -40,6 +40,7 @@ afterEach(() => {
 it('两位同学无 Git 或 AI 也能初始化、自检、看任务和恢复本地进度', () => {
   const a = device(),
     b = device()
+  expect(a.student('tasks')).toContain('COURSE-014')
   expect(a.student('doctor')).toContain('Node')
   expect(a.student('tasks')).toContain('COURSE-009')
   expect(existsSync(a.dir)).toBe(false)
@@ -65,7 +66,7 @@ it('两位同学无 Git 或 AI 也能初始化、自检、看任务和恢复本�
 
 const gitAvailable = spawnSync('git', ['--version']).status === 0
 it('按固定编号重用已关闭的任务，模板只依赖当期三条阻塞关系，考核可以自评', () => {
-  const list = templates()
+  const list = templates().filter((t) => t.phase === '01')
   expect(list.map((t) => t.dependencies)).toEqual([
     [],
     [],
@@ -109,11 +110,14 @@ it.runIf(gitAvailable)(
       /private-token|evidence/,
     )
     second.learn('01.02', 'read')
+    second.learn('02.11', 'practice', '0', 'private-node')
     syncProgress(second.dir)
     expect(second.journal()).toContain('01.01')
     expect(second.journal()).not.toContain('private-token')
     syncProgress(a.dir)
     expect(a.journal()).toContain('01.02')
+    expect(a.journal()).toContain('02.11')
+    expect(a.journal()).not.toContain('private-node')
     expect(a.journal()).toContain('private-token')
     a.learn('01.01', 'pass', '4', '设备一')
     second.learn('01.01', 'pass', '5', '设备二')
@@ -185,3 +189,35 @@ it.runIf(gitAvailable)(
   },
   30000,
 )
+
+it('M02 模板关联自己的里程碑、前置与评分依据，保留 M01', () => {
+  const tasks = templates()
+  expect(tasks.map((t) => t.id)).toEqual([
+    'COURSE-006',
+    'COURSE-007',
+    'COURSE-008',
+    'COURSE-009',
+    'COURSE-011',
+    'COURSE-012',
+    'COURSE-013',
+    'COURSE-014',
+  ])
+  const node = tasks.filter((t) => t.phase === '02')
+  expect(node.map((t) => t.dependencies)).toEqual([
+    [],
+    [],
+    ['COURSE-012'],
+    ['COURSE-011', 'COURSE-013'],
+  ])
+  for (const task of node) {
+    const body = issueBody(task, 'https://example.org/repo/blob/main')
+    expect(body).toContain('/docs/roadmap/02.md')
+    expect(body).toContain('phase-02.md')
+    expect(body).not.toMatch(/phase-01|\]\(\.\.?\//)
+  }
+  expect(initialFields(node[3]!, ['COURSE-011'])).toMatchObject({
+    Status: '等待前置',
+    'Estimated Hours': 2,
+  })
+  expect(initialFields(node[2]!, []).Status).toBe('可开始')
+})

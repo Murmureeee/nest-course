@@ -23,6 +23,7 @@ const labels = [
   ['owner:pair', '6D28D9', '学习者独立自评，可邀请同伴或导师复核'],
   ['type:practice', '15803D', '通过公开行为验收的独立练习'],
   ['type:assessment', 'B45309', '结合新需求、排错、答辩的阶段考核'],
+  ['area:node', '236831', 'Node.js 运行时、并发与流'],
   ['area:http', '0E7490', 'HTTP 资源、分页、请求与错误契约'],
   ['area:curriculum', 'A21CAF', '教材、学习成果与考核'],
 ] as const
@@ -49,11 +50,17 @@ export function issueBody(task: Task, base: string) {
       base +
       '/tickets/' +
       task.id +
-      '.md) · [第一阶段](' +
+      '.md) · [阶段 ' +
+      task.phase +
+      '](' +
       base +
-      '/docs/roadmap/01.md) · [评分表](' +
+      '/docs/roadmap/' +
+      task.phase +
+      '.md) · [评分表](' +
       base +
-      '/docs/assessments/phase-01.md)',
+      '/docs/assessments/phase-' +
+      task.phase +
+      '.md)',
     '独立自评后手动更新任务。个人成绩、原始请求和证据只放本机。',
   ].join('\n\n')
 }
@@ -69,16 +76,18 @@ export function createIssues(repo: string) {
     if (!existing.some((label) => label.name === name))
       api(root + '/labels', { name, color, description })
   }
-  const title = 'M01 后端开发基础'
   const milestones = pages<{ title: string; number: number }>(root + '/milestones?state=all')
-  const milestone =
-    milestones.find((m) => m.title === title) ??
-    api<{ number: number }>(root + '/milestones', {
-      title,
-      description: '01.11 工单独立练习与 01.12 自评。按个人学习节奏安排。',
-    })
   const entries: Entry[] = []
   for (const [index, task] of tasks.entries()) {
+    const title = task.milestone
+    let milestone = milestones.find((m) => m.title === title)
+    if (!milestone) {
+      milestone = api<{ title: string; number: number }>(root + '/milestones', {
+        title,
+        description: '独立练习与自评。按个人学习节奏安排。',
+      })
+      milestones.push(milestone)
+    }
     const issue =
       known[index] ??
       api<Issue>(root + '/issues', {

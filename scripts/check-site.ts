@@ -82,6 +82,19 @@ await withServer(server, async (origin) => {
     await page.locator('.vp-doc h1').waitFor()
     assert.match(await page.locator('.vp-doc h1').innerText(), /01\.01/)
     assert.match(await page.locator('.read-mark').innerText(), /pnpm learn 01\.01 read/)
+    const demo = page.getByRole('region', { name: '第一次请求' })
+    const response = demo.getByRole('status')
+    assert.match(await response.innerText(), /200[\s\S]*Lin/)
+    await demo.getByRole('button', { name: '用户 99' }).click()
+    assert.match(await response.innerText(), /404[\s\S]*USER_NOT_FOUND/)
+    await demo.getByRole('button', { name: '停止服务' }).click()
+    assert.match(await response.innerText(), /没有收到 HTTP 响应/)
+    assert.doesNotMatch(await response.innerText(), /404|200|USER_NOT_FOUND/)
+    await demo.getByRole('button', { name: '用户 2' }).click()
+    assert.match(await response.innerText(), /没有收到 HTTP 响应/)
+    await demo.getByRole('button', { name: '启动服务' }).click()
+    assert.match(await response.innerText(), /200[\s\S]*Mei/)
+    await demo.screenshot({ path: join(proof, 'first-request.png') })
     await page.locator('.diagram img').first().waitFor()
     assert.ok(
       await page
@@ -92,6 +105,82 @@ await withServer(server, async (origin) => {
     await page.locator('.vp-doc details summary').first().click()
     assert.ok(await page.locator('.vp-doc details[open]').count())
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await page.getByRole('link', { name: '几行 JavaScript 读懂一条记录' }).click()
+    const article = page.locator('.vp-doc')
+    await article.getByRole('link', { name: '第一课的客户端' }).click()
+    await page.waitForURL(site + 'courses/01/01.html#client')
+    await article.locator('#client').waitFor()
+    async function checkLesson(id: string) {
+      const example = article.locator('details summary', { hasText: '对照推理' }).first()
+      const task = article.getByRole('heading', { name: /独立练习/, level: 2 })
+      const hint = article.locator('details summary', { hasText: '提示一' }).first()
+      assert.ok(await example.count(), id + ' 缺少可供核对的推理')
+      const code = article.locator('pre code').first()
+      if (await code.count()) {
+        assert.equal(
+          await code.evaluate((el) => getComputedStyle(el).fontVariantLigatures),
+          'none',
+          id,
+        )
+      }
+      assert.ok(await hint.count(), id + ' 缺少独立练习的第一级提示')
+      const order = await example.or(task).or(hint).allTextContents()
+      assert.match(order[0] ?? '', /对照推理/, id)
+      assert.match(order[1] ?? '', /独立练习/, id)
+      assert.match(order[2] ?? '', /提示一/, id)
+      for (const toggle of [example, hint]) {
+        assert.equal(await article.locator('details[open]').count(), 0, id)
+        await toggle.click()
+        const content = article.locator('details[open] p').first()
+        assert.ok(await content.isVisible(), id + ' 展开后应能直接阅读解释')
+        assert.ok((await content.innerText()).trim(), id)
+        await toggle.click()
+      }
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        id + ' 页面溢出',
+      )
+    }
+    for (let n = 1; n <= 12; n++) {
+      const lesson = String(n).padStart(2, '0')
+      await page.goto(site + 'courses/01/' + lesson + '.html')
+      await checkLesson('01.' + lesson)
+    }
+    for (const [lesson, entry, guide, code, back, destination] of [
+      [
+        '01/08',
+        '从字节中取出姓名',
+        'http#body',
+        'Buffer.concat(parts)',
+        '01.08 换正文做实验',
+        'practice',
+      ],
+      ['02/05', '读懂一项任务', 'jobs#task', 'async function sign', '02.05 逐项验证', 'practice'],
+      [
+        '02/07',
+        '一个字节什么时候能到',
+        'stream#read',
+        "source.end('B')",
+        '02.07 用户导出实验',
+        'measure',
+      ],
+    ] as const) {
+      await page.goto(site + 'courses/' + lesson + '.html')
+      await article.getByRole('link', { name: entry, exact: true }).click()
+      await page.waitForURL(site + 'guide/' + guide.replace('#', '.html#'))
+      await article.locator('#' + guide.split('#')[1]).waitFor()
+      assert.ok(
+        (await article.locator('pre').allTextContents()).some((text) => text.includes(code)),
+        guide,
+      )
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        guide,
+      )
+      await article.getByRole('link', { name: back, exact: true }).click()
+      await page.waitForURL(site + 'courses/' + lesson + '.html#' + destination)
+      await article.locator('#' + destination).waitFor()
+    }
     await page.setViewportSize({ width: 1360, height: 900 })
     await page.goto(site + 'roadmap/', { waitUntil: 'networkidle' })
     assert.equal(await page.locator('.vp-doc tbody tr').count(), 17)
@@ -106,14 +195,79 @@ await withServer(server, async (origin) => {
     assert.match(await page.locator('.vp-doc').innerText(), /createServer/)
     await page.screenshot({ path: join(proof, 'lesson.png') })
     await page.goto(site + 'guide/', { waitUntil: 'networkidle' })
-    const article = page.locator('.vp-doc')
     assert.match(await article.innerText(), /无需 AI/)
+    assert.equal(await article.locator('#bridge + p + ul li').count(), 5)
+    await article.getByRole('link', { name: '按场景复习' }).click()
+    await article.getByRole('heading', { level: 1, name: '复习与面试' }).waitFor()
+    await article.getByRole('link', { name: '下载还是慢', exact: true }).click()
+    await page.waitForURL(site + 'guide/review.html#download')
+    assert.equal(await article.locator('details[open]').count(), 0)
+    await article.locator('summary', { hasText: '下载' }).click()
+    assert.match(await article.locator('details[open]').innerText(), /pnpm lab:node/)
+    await article.locator('details[open]').getByRole('link', { name: /02.07/ }).click()
+    await article.getByRole('heading', { level: 1, name: /02.07/ }).waitFor()
+    await page.goto(site + 'guide/', { waitUntil: 'networkidle' })
     await article.getByRole('link', { name: '可选同步与看板' }).click()
     await article.getByText('pnpm student:sync', { exact: false }).first().waitFor()
     await page.goto(site + 'assessments/phase-01.html', { waitUntil: 'networkidle' })
     assert.match(await article.innerText(), /pnpm assess/)
-    await article.locator('details summary').first().click()
+    await article.locator('details summary', { hasText: '每题同时检查机制和反例' }).click()
     assert.match(await article.locator('details[open]').innerText(), /res.ok/)
+    await page.goto(site, { waitUntil: 'networkidle' })
+    const nodePath = page.locator('a.trail', { hasText: 'Node.js 核心原理' })
+    assert.equal(await nodePath.count(), 1, '首页需要独立的第二阶段入口')
+    await nodePath.click()
+    await article.getByRole('link', { name: /02.07 Stream/ }).click()
+    await article.getByRole('heading', { level: 1, name: /02.07/ }).waitFor()
+    assert.match(await article.innerText(), /writableLength/)
+    const source = article.locator('details summary', { hasText: '两条发送路径' })
+    await source.click()
+    assert.match(
+      await article.locator('details[open]').innerText(),
+      /await pipeline\(source, res\)/,
+    )
+    await source.click()
+    await page.locator('.VPSidebar a[href*="courses/02/07"]').first().waitFor()
+    await page.screenshot({ path: join(proof, 'node.png'), animations: 'disabled' })
+    await page.locator('.DocSearch-Button').first().click()
+    await page.locator('#localsearch-input').fill('并发预算')
+    await page.locator('a.result[href*="courses/02/05"]').first().click()
+    await article.getByRole('heading', { level: 1, name: /02.05/ }).waitFor()
+    await page.setViewportSize({ width: 390, height: 844 })
+    let charts = 0
+    for (let n = 1; n <= 11; n++) {
+      const lesson = String(n).padStart(2, '0')
+      await page.goto(site + 'courses/02/' + lesson + '.html')
+      await article.locator('h1').waitFor()
+      assert.ok((await article.innerText()).includes('02.' + lesson))
+      await checkLesson('02.' + lesson)
+      assert.ok(
+        (await page.locator('.read-mark').innerText()).includes(
+          'pnpm learn 02.' + lesson + ' read',
+        ),
+      )
+      for (const chart of await article.locator('.diagram img').all()) {
+        charts++
+        assert.ok((await chart.getAttribute('src'))?.startsWith('data:image/svg+xml;base64,'))
+        assert.ok(
+          await chart.evaluate((el) => el instanceof HTMLImageElement && el.naturalWidth > 0),
+        )
+      }
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        '02.' + lesson + ' 页面溢出',
+      )
+    }
+    assert.ok(charts >= 8, '应能离线读到八张架构图与时序图')
+    await page.goto(site + 'guide/node.html')
+    assert.match(await article.innerText(), /pnpm practice:node 03-cancel/)
+    await article.locator('details summary').last().click()
+    assert.match(await article.locator('details[open]').innerText(), /保留第一份失败/)
+    await article.getByRole('link', { name: '第二阶段评分表' }).click()
+    await article.getByRole('heading', { level: 1, name: /第二阶段考核/ }).waitFor()
+    assert.match(await article.innerText(), /pnpm assess:node/)
+    await article.locator('details summary').nth(2).click()
+    assert.match(await article.locator('details[open]').innerText(), /8 字节/)
     assert.deepEqual(errors, [])
     writeFileSync(
       join(proof, 'verified.json'),
@@ -121,8 +275,13 @@ await withServer(server, async (origin) => {
         {
           timestamp: new Date(),
           base,
-          screens: ['desktop', 'mobile', 'lesson'],
+          phase02Diagrams: charts,
+          screens: ['desktop', 'mobile', 'first-request', 'lesson', 'node'],
           tested: [
+            'first request, offline and restart, JavaScript primer round trip',
+            '23 mobile lessons with separate explanations and exercise hints',
+            'mobile round trips between lessons and request, scheduling and streaming examples',
+            'review by scenario, hidden reasoning and return to source lesson',
             'site links, icon and static progress',
             '200/400/404',
             'mobile navigation',
@@ -133,6 +292,7 @@ await withServer(server, async (origin) => {
             'code inclusion',
             'local learning and optional sync',
             'self-assessment rubric',
+            'phase 02 navigation, search, 11 mobile lessons, hints, practice and assessment',
           ],
           errors,
         },
