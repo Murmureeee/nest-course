@@ -9,6 +9,8 @@ import { openBrowser } from '../../scripts/browser.ts'
 import { readJournal } from '../../scripts/records.ts'
 
 const journal = mkdtempSync(join(tmpdir(), 'nest-progress-test-'))
+// Exercise the local dev server at its usual root even when CI built a Pages site.
+process.env['COURSE_BASE'] = '/'
 process.env['NEST_COURSE_TEST_JOURNAL'] = journal
 const server = await createServer(resolve('docs'), { host: '127.0.0.1', port: 0 })
 try {

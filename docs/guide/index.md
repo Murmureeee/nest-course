@@ -1,8 +1,10 @@
 # 开始学习
 
-**默认在本机自学，无需 AI、Skills、GitHub 账号或看板。** 从[课程压缩包](https://github.com/Murmureeee/nest-course/archive/refs/heads/main.zip)解压到个人目录即可。两位同学各用一份，同一台电脑上也不要共享学习目录。已有代码请保留原件。
+**在线读课，在自己的电脑上做实验。** 直接从 [01.01 从前端走到服务端](../courses/01/01.md) 开始阅读、搜索和查看提示，无需 AI、Skills、GitHub 账号或看板。在线课程不会自动保存个人进度。
 
-## 安装与启动
+## 准备个人练习目录
+
+想把练习保存在自己的 GitHub 私有仓库时，按[仓库首页的三步教程](https://github.com/Murmureeee/nest-course#readme)创建 `nest-course-study`。已创建的同学直接在该目录学习。只在本机练习也可以[下载课程压缩包](https://github.com/Murmureeee/nest-course/archive/refs/heads/main.zip)，每人解压到自己的目录。
 
 推荐 Node.js 24.12+ 的 LTS 补丁版本或当前 Node 26 LTS，pnpm 11.21.0。阶段 01 只需要本机、两个终端和编辑器。没有数据库、Docker 或云账号前置条件。以下命令均从仓库根目录执行。
 
@@ -11,10 +13,11 @@ node -v
 pnpm -v
 pnpm install --frozen-lockfile
 pnpm student:doctor
-pnpm dev
 ```
 
-若缺少 pnpm，可以使用 `npm install --global pnpm@11.21.0`。在浏览器打开终端输出的本地地址，默认 http://127.0.0.1:5173/ 。按 Ctrl+C 关闭。阅读 [01.01 从前端走到服务端](../courses/01/01.md) 开始第一个实验。
+若缺少 pnpm，可以使用 `npm install --global pnpm@11.21.0`。安装后照着网页运行实验命令即可。想离线阅读或点击「标记已读」时，再用 `pnpm dev --open` 启动本地文档站，按 Ctrl+C 关闭。
+
+教材更新后刷新网页即可。遇到新增示例、练习或测试，按[获取官方新课](./study.md#获取官方新课)更新自己的副本。
 
 ## 每课怎么判断自己学会了
 
@@ -51,7 +54,7 @@ pnpm dev
 
 ## 记录进度
 
-本地开发站每课底部可标记已读。勾选不会直接获得掌握等级。在仓库根目录执行下面的命令，操作会更新本机文件。只在实际达到相应状态后记录。
+在线读完一课后，在个人练习目录运行课末的记录命令。也可以在本地开发站点击「标记已读」。标记已读不会直接获得掌握等级。下面以第一课为例，只在实际达到相应状态后记录。
 
 ```powershell
 pnpm learn
