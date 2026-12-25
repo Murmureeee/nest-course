@@ -1,0 +1,22 @@
+import { z } from 'zod'
+
+export const AppConfigSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  APP_NAME: z.string().trim().min(1).default('workhub'),
+  HOST: z.string().trim().min(1).default('127.0.0.1'),
+  PORT: z.coerce.number().int().min(0).max(65535).default(3000),
+  REQUEST_TIMEOUT_MS: z.coerce.number().int().min(50).max(60000).default(5000),
+})
+
+export type AppConfig = z.output<typeof AppConfigSchema>
+
+export function parseAppConfig(raw: Record<string, string | undefined>): AppConfig {
+  const result = AppConfigSchema.safeParse(raw)
+  if (!result.success) {
+    const details = result.error.issues
+      .map((issue) => `${issue.path.join('.') || 'env'}: ${issue.message}`)
+      .join('; ')
+    throw new Error(`环境变量配置无效：${details}`)
+  }
+  return result.data
+}

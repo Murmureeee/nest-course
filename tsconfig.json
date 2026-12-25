@@ -1,6 +1,12 @@
 {
   "extends": "./tsconfig.base.json",
-  "exclude": ["examples/meta", "examples/standard", "examples/workhub-01", "**/dist/**"],
+  "exclude": [
+    "examples/meta",
+    "examples/standard",
+    "examples/workhub-01",
+    "examples/workhub-02",
+    "**/dist/**"
+  ],
   "include": [
     "examples/**/*.ts",
     "exercises/**/*.ts",

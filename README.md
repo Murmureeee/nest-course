@@ -10,11 +10,12 @@
 
 - **主线实战（6 个阶段）**：
   - [01 NestJS 核心上手](docs/roadmap/01.md)（已开放，8 课）→ CLI 与热重载、Controller 完整 CRUD、Service 与 DI、Module 跨模块、Zod DTO 校验、内置异常（参考工程见 [`examples/workhub-01`](examples/workhub-01/)）
-  - [02 深入 DI、请求管道与测试](docs/roadmap/02.md)（规划中）
+  - [02 深入 DI、请求管道与测试](docs/roadmap/02.md)（已开放，9 课）→ 自定义 Provider、动态模块与 Config 校验、请求生命周期、Middleware/Guard/Pipe/Interceptor/Filter、Vitest + `@nestjs/testing`（参考工程见 [`examples/workhub-02`](examples/workhub-02/)）
   - [03 数据库与多租户建模](docs/roadmap/03.md)（规划中）
   - [04 认证、授权与多租户隔离](docs/roadmap/04.md)（规划中）
   - [05 工程化与生产能力](docs/roadmap/05.md)（规划中）
   - [06 毕业项目：自建脚手架 CLI](docs/roadmap/06.md)（规划中）
+- **进阶架构与高阶专题（选修）**：[企业架构演进（六边形 / DDD / CQRS）、分布式一致性与微服务（Outbox / RabbitMQ / gRPC）、WebSocket & S3/MinIO、k6 与 OpenTelemetry 可观测性](docs/roadmap/extensions.md)
 - **前置基础与原理（按需查阅）**：保留了 HTTP（12 课）、Node.js（11 课）、TypeScript 与装饰器（14 课）及 Mini IoC 源码实验，不用全部读完才学 NestJS，卡住随时回查即可。
 
 ## 快速开始
@@ -33,6 +34,7 @@ pnpm install --frozen-lockfile
 | --- | --- |
 | `pnpm dev` | 本地启动课程文档站（`http://127.0.0.1:5173`） |
 | `pnpm workhub:dev` | 热重载启动阶段 01 参考版 WorkHub（`http://127.0.0.1:3000`） |
+| `pnpm workhub02:dev` | 热重载启动阶段 02 参考版 WorkHub（`http://127.0.0.1:3000`） |
 | `pnpm test` | 运行仓库里的自动化测试（含 WorkHub 阶段 01 接口测试） |
 | `pnpm check` | 运行类型检查、Lint、格式、测试、文档构建与站内死链检查 |
 
@@ -41,12 +43,14 @@ pnpm install --frozen-lockfile
 ```text
 docs/
   nest/01/            # 主线第 01 章：NestJS 核心上手（8 课）
+  nest/02/            # 主线第 02 章：深入 DI、请求管道与测试（9 课）
   roadmap/            # 6 阶段学习路线
   courses/            # 前置基础与底层原理（HTTP / Node / TS / Mini IoC）
   guide/              # 环境准备与基础补读手册
   specs/              # WorkHub 与脚手架蓝图、工程规范
 examples/
   workhub-01/         # 阶段 01 完整可运行参考工程（NestJS 12 + Fastify + Zod）
+  workhub-02/         # 阶段 02 完整可运行参考工程（进阶 DI + 请求管道 + 测试）
   http/ node/ types/  # 前置基础可运行示例
 tests/                # 自动化测试（含 WorkHub 阶段 01 接口测试）
 ```

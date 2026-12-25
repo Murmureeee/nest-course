@@ -14,6 +14,18 @@ const nestStage01 = [
   { text: '01.08 阶段复盘与综合练习', link: '/nest/01/08' },
 ]
 
+const nestStage02 = [
+  { text: '02.01 深入自定义 Provider', link: '/nest/02/01' },
+  { text: '02.02 动态模块与作用域', link: '/nest/02/02' },
+  { text: '02.03 Config 配置与启动校验', link: '/nest/02/03' },
+  { text: '02.04 请求生命周期全景', link: '/nest/02/04' },
+  { text: '02.05 Middleware 与 Guard 实战', link: '/nest/02/05' },
+  { text: '02.06 自定义 Pipe 与参数装饰器', link: '/nest/02/06' },
+  { text: '02.07 Interceptor 与 RxJS 实用子集', link: '/nest/02/07' },
+  { text: '02.08 Exception Filter 全局异常格式', link: '/nest/02/08' },
+  { text: '02.09 单元测试与 e2e 测试', link: '/nest/02/09' },
+]
+
 const sidebar = [
   { text: '开始学习', link: '/' },
   { text: '环境准备', link: '/guide/' },
@@ -24,14 +36,19 @@ const sidebar = [
     items: nestStage01,
   },
   {
+    text: '02　深入 DI、请求管道与测试',
+    collapsed: false,
+    items: nestStage02,
+  },
+  {
     text: '后续主线大纲（规划）',
     collapsed: false,
     items: [
-      { text: '02 深入 DI、请求管道与测试', link: '/roadmap/02' },
       { text: '03 数据库与多租户建模', link: '/roadmap/03' },
       { text: '04 认证、授权与多租户隔离', link: '/roadmap/04' },
       { text: '05 工程化与生产能力', link: '/roadmap/05' },
       { text: '06 毕业项目：自建脚手架 CLI', link: '/roadmap/06' },
+      { text: '进阶架构与高阶专题（选修）', link: '/roadmap/extensions' },
     ],
   },
   {

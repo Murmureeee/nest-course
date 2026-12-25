@@ -1,0 +1,10 @@
+{
+  "name": "@course/workhub-02",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nest start --watch",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js"
+  }
+}

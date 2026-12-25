@@ -28,11 +28,22 @@ graph LR
 | 阶段 | 状态 | 学完掌握什么 | WorkHub 阶段成果 |
 | --- | --- | --- | --- |
 | [01 NestJS 核心上手](./01.md) | 已开放（8 课） | CLI 与热重载、Controller 完整 CRUD、Service 与 DI、Module 跨模块、Zod DTO 校验、内置异常 | 内存版工单与成员 API 完整跑通 |
-| [02 深入 DI、请求管道与测试](./02.md) | 规划中 | Custom Providers、动态模块、Config 配置、请求生命周期（Middleware/Guard/Pipe/Interceptor/Filter/自定义装饰器）、单元与 e2e 测试 | 具备配置、请求日志、守卫和自动化测试的模块化应用 |
+| [02 深入 DI、请求管道与测试](./02.md) | 已开放（9 课） | Custom Providers、动态模块、Config 配置、请求生命周期（Middleware/Guard/Pipe/Interceptor/Filter/自定义装饰器）、单元与 e2e 测试 | 具备配置、请求日志、守卫和自动化测试的模块化应用 |
 | [03 数据库与多租户建模](./03.md) | 规划中 | Docker + PostgreSQL、Prisma Schema、迁移、关联查询、分页、唯一约束与事务 | 告别内存数组，数据落库并建立多租户表结构 |
 | [04 认证、授权与多租户隔离](./04.md) | 规划中 | 密码哈希、JWT + Refresh Token、RBAC、`AsyncLocalStorage` 租户上下文、PostgreSQL RLS | 多公司成员登录、切换工作区、严格数据隔离 |
 | [05 工程化与生产能力](./05.md) | 规划中 | RFC 9457 错误契约、OpenAPI、Pino 日志、Redis 缓存隔离、BullMQ 异步队列、健康检查与 Docker | 升级为可观测、可扩展的生产级后端 |
 | [06 毕业项目：自建脚手架 CLI](./06.md) | 规划中 | 提炼工程模板、交互与参数化 Node CLI、生成校验与测试 | 交付自己的 `create-nest-app` 快速启动工具 |
+
+## 进阶架构与高阶专题（选修 Extensions）
+
+走完主线 01～06 后，如需要深入中大型团队与高并发场景的架构设计与技术栈，可按需选修以下 4 个专题（详见 [进阶架构与高阶专题](./extensions.md)）：
+
+| 专题 | 核心架构理念与技术栈 |
+| --- | --- |
+| [专题 A · 企业架构演进](./extensions.md#专题-a-·-企业架构演进与领域建模) | Repository 抽象与 ORM 选型、六边形架构、轻量 DDD / CQRS、模块化单体边界 |
+| [专题 B · 分布式一致性与微服务](./extensions.md#专题-b-·-分布式一致性与微服务) | 幂等键、分布式锁、Transactional Outbox、RabbitMQ / gRPC 拆分通知服务 |
+| [专题 C · 实时通信与文件存储](./extensions.md#专题-c-·-实时通信与文件存储) | WebSocket 实时推送（按租户隔离房间）、S3 / MinIO 附件预签名上传与鉴权 |
+| [专题 D · 性能、可观测性与 CI/CD](./extensions.md#专题-d-·-性能调优、可观测性与-ci-cd) | PostgreSQL `EXPLAIN ANALYZE`、k6 压测、OpenTelemetry / Prometheus / Grafana、自动发布与回滚 |
 
 ## 前置基础与原理（按需查阅）{#前置基础与原理}
 
