@@ -23,6 +23,7 @@
     "**/.vitepress/cache/**",
     "**/.vitepress/dist/**",
     "learning/**",
-    ".artifacts/**"
+    ".artifacts/**",
+    "**/generated/**"
   ]
 }

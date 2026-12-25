@@ -26,6 +26,16 @@ const nestStage02 = [
   { text: '02.09 单元测试与 e2e 测试', link: '/nest/02/09' },
 ]
 
+const nestStage03 = [
+  { text: '03.01 Docker Compose 启动 PostgreSQL', link: '/nest/03/01' },
+  { text: '03.02 接入 Prisma 7 与 PrismaModule', link: '/nest/03/02' },
+  { text: '03.03 多租户核心表结构与索引设计', link: '/nest/03/03' },
+  { text: '03.04 迁移（Migrate）与幂等种子数据', link: '/nest/03/04' },
+  { text: '03.05 从内存迁移到 Prisma CRUD', link: '/nest/03/05' },
+  { text: '03.06 Offset 分页与游标分页实战', link: '/nest/03/06' },
+  { text: '03.07 事务与并发防重（409 领取）', link: '/nest/03/07' },
+]
+
 const sidebar = [
   { text: '开始学习', link: '/' },
   { text: '环境准备', link: '/guide/' },
@@ -41,10 +51,14 @@ const sidebar = [
     items: nestStage02,
   },
   {
+    text: '03　数据库与多租户建模',
+    collapsed: false,
+    items: nestStage03,
+  },
+  {
     text: '后续主线大纲（规划）',
     collapsed: false,
     items: [
-      { text: '03 数据库与多租户建模', link: '/roadmap/03' },
       { text: '04 认证、授权与多租户隔离', link: '/roadmap/04' },
       { text: '05 工程化与生产能力', link: '/roadmap/05' },
       { text: '06 毕业项目：自建脚手架 CLI', link: '/roadmap/06' },

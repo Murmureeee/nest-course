@@ -5,7 +5,9 @@ packages:
   - apps/*
   - packages/*
 allowBuilds:
+  '@prisma/engines': true
   esbuild: true
+  prisma: true
   simple-git-hooks: false
 # 与 CLI 12.1.0 共享 Angular DevKit 22.2.7 和 chokidar 5。
 overrides:

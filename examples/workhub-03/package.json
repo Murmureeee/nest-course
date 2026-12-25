@@ -1,0 +1,16 @@
+{
+  "name": "@course/workhub-03",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nest start --watch --env-file .env",
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "start": "node --env-file=.env dist/main.js",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "node --env-file=.env prisma/seed.ts"
+  }
+}

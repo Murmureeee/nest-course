@@ -16,6 +16,7 @@
     "pnpm-lock.yaml",
     "learning/**",
     "**/*.md",
-    ".artifacts/**"
+    ".artifacts/**",
+    "**/generated/**"
   ]
 }
