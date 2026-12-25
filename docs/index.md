@@ -31,9 +31,9 @@ pageClass: course-start
 | --- | --- | --- | --- |
 | [01 NestJS 核心上手](./roadmap/01.md) | 已开放（8 课） | CLI 与热重载、Controller 完整 CRUD、Service 与 DI、Module 跨模块、Zod DTO 校验、内置异常 | 内存版工单与成员服务完整可跑 |
 | [02 深入 DI、请求管道与测试](./roadmap/02.md) | 已开放（9 课） | Custom Provider、动态模块、Config 配置、请求生命周期（Middleware/Guard/Pipe/Interceptor/Filter）、单元与 e2e 测试 | 补齐配置、日志拦截器、守卫与测试 |
-| [03 数据库与多租户建模](./roadmap/03.md) | 已开放（7 课） | Docker + PostgreSQL、Prisma 7 Schema 与迁移、关联查询、Offset/游标分页、事务并发 | 数据落库，自然引入 `Tenant` / `Membership` 多租户模型 |
-| [04 认证、授权与多租户隔离](./roadmap/04.md) | 规划中 | 密码哈希、JWT + Refresh Token、RBAC、`AsyncLocalStorage` 租户上下文、PostgreSQL RLS | 多公司安全隔离，跨租户绝不串数据 |
-| [05 工程化与生产能力](./roadmap/05.md) | 规划中 | RFC 9457 错误契约、OpenAPI 文档、Pino 日志、Redis 缓存隔离、BullMQ 异步任务、Docker 部署 | 升级为生产级多租户后端 |
-| [06 毕业项目：自建脚手架 CLI](./roadmap/06.md) | 规划中 | 剥离业务逻辑、提炼通用模板、开发交互式/参数化 Node CLI | 交付自己的 NestJS 快速启动脚手架 |
+| [03 数据库与多租户建模](./roadmap/03.md) | 已开放（10 课） | PostgreSQL SQL 与 `EXPLAIN`、Prisma 7 查询与消灭 N+1、多租户建模、双分页、事务隔离与行锁并发 | 数据落库，打牢数据库基础并引入 `Tenant` / `Membership` 多租户模型 |
+| [04 认证、授权与多租户隔离](./roadmap/04.md) | 已开放（7 课） | 密码哈希、JWT + Refresh 轮换防重放、RBAC、`AsyncLocalStorage` 租户上下文、PostgreSQL RLS | 多公司安全隔离，跨租户绝不串数据 |
+| [05 工程化与生产能力](./roadmap/05.md) | 规划中 | RFC 9457、OpenAPI、Pino、软删除与审计日志、Redis 基础与缓存、BullMQ、Cron 与容错、Docker | 升级为生产级多租户后端 |
+| [06 毕业项目：自建脚手架 CLI](./roadmap/06.md) | 规划中 | Node.js CLI 基础、剥离业务逻辑、提炼通用模板、开发交互式/参数化 CLI | 交付自己的 NestJS 快速启动脚手架 |
 
 > 主线走完后，还规划了 4 个可按需单学的 **[进阶架构与高阶专题](./roadmap/extensions.md)**（六边形架构 / DDD / CQRS、幂等键 / Outbox / RabbitMQ & gRPC 微服务、WebSocket + S3/MinIO、k6 压测与 OpenTelemetry 可观测性），不阻塞主线节奏。

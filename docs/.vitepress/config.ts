@@ -28,12 +28,25 @@ const nestStage02 = [
 
 const nestStage03 = [
   { text: '03.01 Docker Compose 启动 PostgreSQL', link: '/nest/03/01' },
-  { text: '03.02 接入 Prisma 7 与 PrismaModule', link: '/nest/03/02' },
-  { text: '03.03 多租户核心表结构与索引设计', link: '/nest/03/03' },
-  { text: '03.04 迁移（Migrate）与幂等种子数据', link: '/nest/03/04' },
-  { text: '03.05 从内存迁移到 Prisma CRUD', link: '/nest/03/05' },
-  { text: '03.06 Offset 分页与游标分页实战', link: '/nest/03/06' },
-  { text: '03.07 事务与并发防重（409 领取）', link: '/nest/03/07' },
+  { text: '03.02 PostgreSQL 核心 SQL 与 EXPLAIN', link: '/nest/03/02' },
+  { text: '03.03 接入 Prisma 7 与 PrismaModule', link: '/nest/03/03' },
+  { text: '03.04 多租户核心表结构与索引设计', link: '/nest/03/04' },
+  { text: '03.05 迁移、无损改表与幂等种子数据', link: '/nest/03/05' },
+  { text: '03.06 Prisma 7 查询全攻略与消灭 N+1', link: '/nest/03/06' },
+  { text: '03.07 从内存迁移到 Prisma CRUD', link: '/nest/03/07' },
+  { text: '03.08 Offset 分页与游标分页实战', link: '/nest/03/08' },
+  { text: '03.09 事务隔离级别、行锁与死锁基础', link: '/nest/03/09' },
+  { text: '03.10 事务与并发防重（409 领取）', link: '/nest/03/10' },
+]
+
+const nestStage04 = [
+  { text: '04.01 注册、密码哈希与登录', link: '/nest/04/01' },
+  { text: '04.02 JWT 与 Refresh Token 轮换防重放', link: '/nest/04/02' },
+  { text: '04.03 全局 AuthGuard 与 @Public()', link: '/nest/04/03' },
+  { text: '04.04 多租户成员校验与 AsyncLocalStorage', link: '/nest/04/04' },
+  { text: '04.05 RBAC 角色守卫与资源归属检查', link: '/nest/04/05' },
+  { text: '04.06 数据库兜底：PostgreSQL RLS 实战', link: '/nest/04/06' },
+  { text: '04.07 租户切换与跨租户渗透测试', link: '/nest/04/07' },
 ]
 
 const sidebar = [
@@ -56,10 +69,14 @@ const sidebar = [
     items: nestStage03,
   },
   {
+    text: '04　认证、授权与多租户隔离',
+    collapsed: false,
+    items: nestStage04,
+  },
+  {
     text: '后续主线大纲（规划）',
     collapsed: false,
     items: [
-      { text: '04 认证、授权与多租户隔离', link: '/roadmap/04' },
       { text: '05 工程化与生产能力', link: '/roadmap/05' },
       { text: '06 毕业项目：自建脚手架 CLI', link: '/roadmap/06' },
       { text: '进阶架构与高阶专题（选修）', link: '/roadmap/extensions' },

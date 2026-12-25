@@ -29,10 +29,10 @@ graph LR
 | --- | --- | --- | --- |
 | [01 NestJS 核心上手](./01.md) | 已开放（8 课） | CLI 与热重载、Controller 完整 CRUD、Service 与 DI、Module 跨模块、Zod DTO 校验、内置异常 | 内存版工单与成员 API 完整跑通 |
 | [02 深入 DI、请求管道与测试](./02.md) | 已开放（9 课） | Custom Providers、动态模块、Config 配置、请求生命周期（Middleware/Guard/Pipe/Interceptor/Filter/自定义装饰器）、单元与 e2e 测试 | 具备配置、请求日志、守卫和自动化测试的模块化应用 |
-| [03 数据库与多租户建模](./03.md) | 已开放（7 课） | Docker + PostgreSQL、Prisma 7 Schema、迁移、关联查询、Offset/游标分页、唯一约束与事务并发 | 告别内存数组，数据落库并建立多租户表结构 |
-| [04 认证、授权与多租户隔离](./04.md) | 规划中 | 密码哈希、JWT + Refresh Token、RBAC、`AsyncLocalStorage` 租户上下文、PostgreSQL RLS | 多公司成员登录、切换工作区、严格数据隔离 |
-| [05 工程化与生产能力](./05.md) | 规划中 | RFC 9457 错误契约、OpenAPI、Pino 日志、Redis 缓存隔离、BullMQ 异步队列、健康检查与 Docker | 升级为可观测、可扩展的生产级后端 |
-| [06 毕业项目：自建脚手架 CLI](./06.md) | 规划中 | 提炼工程模板、交互与参数化 Node CLI、生成校验与测试 | 交付自己的 `create-nest-app` 快速启动工具 |
+| [03 数据库与多租户建模](./03.md) | 已开放（10 课） | Docker + PostgreSQL SQL 与 `EXPLAIN`、Prisma 7 查询/N+1/`$queryRaw`、多租户建模与无损迁移、Offset/游标分页、事务隔离与行锁并发 | 告别内存数组，打牢 SQL/ORM 基础并建立多租户表结构 |
+| [04 认证、授权与多租户隔离](./04.md) | 已开放（7 课） | `scrypt` 密码哈希、JWT + Refresh Token 轮换防重放、三层全局守卫、`AsyncLocalStorage` 租户上下文、RBAC + 归属授权、PostgreSQL RLS | 多公司成员登录、切换工作区、应用层 + 数据库双保险隔离 |
+| [05 工程化与生产能力](./05.md) | 规划中（9 课） | RFC 9457 错误契约、OpenAPI、Pino 日志、软删除与审计日志、Redis 基础与缓存隔离、BullMQ 队列、Cron 与 HTTP 容错、优雅停机与 Docker | 升级为可观测、可扩展的生产级后端 |
+| [06 毕业项目：自建脚手架 CLI](./06.md) | 规划中（6 课） | Node.js CLI 基础、提炼工程模板、交互与参数化 CLI、冲突校验、生成物自动化验证 | 交付自己的 `create-nest-app` 快速启动工具 |
 
 ## 进阶架构与高阶专题（选修 Extensions）
 

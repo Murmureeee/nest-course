@@ -6,6 +6,7 @@
     "examples/workhub-01",
     "examples/workhub-02",
     "examples/workhub-03",
+    "examples/workhub-04",
     "**/dist/**"
   ],
   "include": [
