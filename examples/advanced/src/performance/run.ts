@@ -32,6 +32,8 @@ async function k6(url: string, tenantId: string, token: string) {
       'COURSE_TENANT',
       '-e',
       'COURSE_TOKEN',
+      '-e',
+      'COURSE_EXPECTED',
       'grafana/k6:1.3.0',
       'run',
       '--quiet',
@@ -43,6 +45,7 @@ async function k6(url: string, tenantId: string, token: string) {
         COURSE_URL: url.replace('127.0.0.1', 'host.docker.internal'),
         COURSE_TENANT: tenantId,
         COURSE_TOKEN: token,
+        COURSE_EXPECTED: process.argv.includes('--wrong-count') ? '21' : '20',
       },
       stdio: ['pipe', 'pipe', 'inherit'],
       timeout: 90000,
@@ -54,6 +57,11 @@ async function k6(url: string, tenantId: string, token: string) {
   })
   child.stdin.end(script)
   const code: unknown = (await once(child, 'close'))[0]
+  if (code !== 0 && process.argv.includes('--wrong-count') && json) {
+    const result = Summary.parse(JSON.parse(json))
+    console.log('错误率', result.failed, '内容检查通过率', result.passed)
+    throw new Error('接口返回 20 张，不满足故意写错的 21 张')
+  }
   if (code !== 0)
     throw new Error('请确认 Docker Desktop 能访问宿主机，并检查上面的 k6 错误。' + json)
   return Summary.parse(JSON.parse(json))
@@ -81,6 +89,8 @@ async function measure(max: number) {
     assert.equal(result.failed, 0)
     assert.equal(result.passed, 1)
     console.log(
+      '请求数',
+      result.total,
       '连接上限',
       max,
       'P95',
@@ -91,13 +101,14 @@ async function measure(max: number) {
       '错误率',
       result.failed,
     )
-    await traces.sample(result.total)
+    if (!process.argv.includes('--baseline')) await traces.sample(result.total)
   } finally {
     await lab.app.close()
     await pool.end()
   }
 }
 
-for (const max of process.argv.includes('--reverse') ? [4, 1] : [1, 4]) {
+const order = process.argv.includes('--reverse') ? [4, 1] : [1, 4]
+for (const max of process.argv.includes('--baseline') ? [1] : order) {
   await measure(max)
 }

@@ -24,7 +24,9 @@
 
 ## 进阶实战 · WorkHub 选修 {#extensions}
 
-[五个独立实战](./extensions.md)都从阶段 05 的完成版出发，任选其一，不影响毕业。希望扩展框架就看 [NestJS 高级特性](../extensions/nest.md)，业务规则变复杂时看[企业架构与设计模式](../extensions/architecture.md)。也可以单独解决[通知可靠投递](../extensions/distributed.md)、[实时推送与附件管理](../extensions/realtime.md)或[接口变慢](../extensions/performance.md)的问题。
+[6 个专题、28 课](./extensions.md)都从阶段 05 的完成版出发，按需选择，跳过全部选修也能毕业。
+
+想扩展框架，可以学 [NestJS 高级特性](../extensions/nest.md)。要给领取加审批，可以看[企业架构与设计模式](../extensions/architecture.md)。遇到消息丢失、列表不更新、工单要加截图或接口变慢，也可以直接选[可靠投递](../extensions/distributed.md)、[实时通信](../extensions/realtime.md)、[文件上传](../extensions/files.md)或[性能调优](../extensions/performance.md)。
 
 ## 独立实战项目 · 选修 {#projects}
 

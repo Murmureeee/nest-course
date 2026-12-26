@@ -1,133 +1,51 @@
 ---
 prev: false
-next: false
+next:
+  text: 进阶 04.01 轮询、长轮询与实时通信基础
+  link: /extensions/realtime/01
 ---
 
-# 实时通信与文件存储 · 切了公司，怎么还在弹旧工单？
+# 进阶 04　实时通信与消息推送
 
-**Lin 在两个窗口里都登录了 WorkHub。一个留在 Acme，另一个刚刚切到 Nova。**
+**同事已经把工单领走了。怎么我的页面上，那个「领取」按钮还亮着？**
 
-这时候有人给 Acme 的工单传来一张截图。两个窗口的登录账号一样，都要弹提醒吗？
+你按了一下 F5，按钮没了。
 
-[04.04](../nest/04/04.md) 时，每次请求都带上当前公司的编号。可这次网页和服务器之间的连接，早在切换公司之前就建立了。
+这说明什么？WorkHub 早就有了正确的结果。可你刚才要是不刷新，网页怎么知道服务端发生了变化呢？
 
-## 第一步　给三个窗口分好座位
+咱们拿同一张工单，把几种办法都试一遍。
 
-WebSocket 能让浏览器和服务器沿着同一条连接，随时给对方发消息。打开连接后，先发一条「我要订阅哪个公司」的消息。服务器验证身份和成员资格，回复 `ready`，这才算订阅成功。
+## 这几课，咱们怎么学？
 
-在纸上给下面三个窗口各写一个数字，预测 Acme 新增一个附件后，谁会收到几条消息。
+- [04.01 轮询、长轮询与实时通信基础](./realtime/01.md)　先自己按刷新，再让网页帮你按。
+- [04.02 SSE 服务端事件推送](./realtime/02.md)　工单变了，能不能让服务器主动喊我一声？
+- [04.03 WebSocket 双向通信](./realtime/03.md)　我还想沿着刚才那条连接，问一句「现在什么状态」呢？
+- [04.04 连接鉴权、租户隔离与断线重连](./realtime/04.md)　切了公司、断了网，提醒还会发到哪里？
+- [04.05 MQTT 发布订阅与设备接入](./realtime/05.md)　换个发消息的主角。打印机缺纸，能不能自动报修？
+- [04.06 不同通信方案的选型](./realtime/06.md)　对着同一张工单，替自己的项目挑一种合适的办法。
 
-| 窗口 | 登录人 | 一开始 | 上传前 |
-| --- | --- | --- | --- |
-| A | Lin | Acme | 仍在 Acme |
-| B | Bo | Nova | 仍在 Nova |
-| C | Lin | Acme | 切到 Nova |
+## 开始前
 
-启动 Docker，在[装好依赖](../guide/index.md)的仓库根目录执行。这里沿用 [05 的表、令牌和租户守卫](../roadmap/extensions.md#lab)。文件交给本机的 [RustFS](https://docs.rustfs.com/en/installation/container)，它提供 S3 兼容接口。用练习库 `55407` 和对象存储 `59000`，不需要云账号。
+从 [05 完成的 WorkHub](../roadmap/05.md) 出发，沿用领取条件、令牌和租户检查。**不用先学文件上传，也不用装 RabbitMQ。** [装好课程依赖](../guide/index.md)，打开 Docker Desktop，在仓库根目录执行。
 
 ```powershell
 pnpm advanced:build
 Set-Location examples/advanced
-pnpm run files:up
-pnpm run realtime
+pnpm run db:up
 ```
 
-程序用 Node 客户端开出真实的 WebSocket 连接，还会生成一个很小的文本附件，练完自动清掉这个对象。先看输出中间那一行，三个数字应该是 **1、0、0**。
-
-## 第二步　切换公司，原来的订阅怎么办？
-
-打开 `src/realtime/gateway.ts`。这个网关是 Nest 管理的一个 Provider，借用现有的 HTTP 服务处理 `/events` 的连接升级。`sessions` 就是一张表，记录每条连接此刻订阅了谁。
-
-```ts
-this.sessions.delete(client)
-const session = { ...Subscribe.parse(JSON.parse(raw)), ready: false }
-this.sessions.set(client, session)
-await this.authorize(session)
-if (this.sessions.get(client) !== session) return
-session.ready = true
-```
-
-留意第一行。收到换公司的消息，旧订阅立刻失效。即使新公司核验失败，也不能让旧公司的提醒继续往这个窗口里弹。
-
-再看看 `await` 后面那句看似多余的判断。假设第一次核验很慢，期间 Lin 又换了一次公司。等第一次终于查完，表里保存的早就是下一次订阅了。这时只能让旧的那次停下。
-
-::: details 展开完整网关 · 找到握手时核对来源、订阅时验令牌、推送前重查成员资格的三处代码
-
-<<< @/../examples/advanced/src/realtime/gateway.ts
-:::
-
-本次沿用 05 的读权限，同公司成员都能看这张未删除的工单。如果你的项目还有「只有参与者能看」，发消息前也要查参与者。令牌通过连接内的消息传递，不拼在网址上。线上还要使用加密连接 `wss://`。
-
-## 第三步　文件这么大，真要从 WebSocket 挤过去吗？
-
-推送里只放事件类型、工单编号和附件编号。真正的文件走另一条路。
-
-1. **申请上传。** WorkHub 先在当前租户范围查工单，生成一个新附件编号。服务端把公司、工单、附件三个编号拼成对象名。
-2. **直接上传。** 对象存储像一个按名字取放文件的仓库。WorkHub 给这个名字签一张短期有效的上传凭证，也就是预签名 URL。客户端带着它直接把内容交给存储服务。
-3. **回来确认。** WorkHub 用 `HeadObject` 确认对象存在并检查大小。完成后才发 `attachment.added`。
-4. **需要时下载。** 客户端凭附件编号回来申请，WorkHub 再查一次当前公司和工单，才签下载链接。
-
-```mermaid 浏览器先找 WorkHub 申请权限，再把文件直接送到对象存储。其他窗口只收到附件编号。
-sequenceDiagram
-  participant A as 上传者
-  participant W as WorkHub
-  participant S as 对象存储
-  participant B as 订阅者
-  A->>W: 申请上传
-  W-->>A: 返回短期上传链接
-  A->>S: 上传文件
-  A->>W: 请求确认
-  W->>S: 核对文件
-  W-->>B: 通知有新附件
-  B->>W: 申请下载
-  W-->>B: 授权后签发下载链接
-  B->>S: 取回文件
-```
-
-::: details 沿着 create → confirm → download 对照每次签发前做的检查
-
-<<< @/../examples/advanced/src/realtime/attachments.ts
-:::
-
-::: details 对象存储只接收哪几种操作？看 PutObject、HeadObject 和 GetObject
-
-<<< @/../examples/advanced/src/realtime/objects.ts
-:::
-
-## 踩坑体验　拿到上传地址就算成功了？
-
-还记得运行结果的第一行吗？脚本故意在上传前就调用了一次确认。
-
-| 动作 | 返回 | 应该怎么做 |
-| --- | --- | --- |
-| 文件还没到就确认 | 409 | 先上传，再确认 |
-| 按签名要求带上 `If-None-Match: *` 上传 | 200 | 这个对象已经存在了 |
-| 再用同一链接覆盖同名对象 | 412 | 要换文件就重新申请一个编号 |
-| 回来确认原来的文件 | 200 | 这时才发出一次提醒 |
-
-最后一行还有四个数字。Bo 在 Nova 拿着 Acme 的附件编号申请下载，**WorkHub 返回 404**。Lin 在 Acme 拿到链接，立刻下载得到 200。去掉签名直接取对象得到 403。练习把下载链接的有效期设成 2 秒，等 3.5 秒再请求原链接，**对象存储返回 403**。
-
-这两处拒绝发生在不同的服务。尤其注意，已经签发的有效链接可以被拿到它的人使用。把它发到群里，别人就有机会绕过「申请下载」这一步。切换公司也不会自动收回旧链接。所以这里既不把链接广播出去，也不在终端打印它。
-
-::: details 展开验收脚本 · 除了三个窗口，还检查了未许可的网页来源和 Bo 冒用 Acme 订阅
-
-<<< @/../examples/advanced/src/realtime/run.ts
-:::
-
-## 动手小练
-
-现在只改变 C 窗口最后的选择。
+想亲手点一点，在这个终端继续执行下面一行。打开它打印的 `http://127.0.0.1:15173`，请保留地址里的 `127.0.0.1`。
 
 ```powershell
-pnpm run realtime --stay
+pnpm run live
 ```
 
-三个数字变为 `1、0、1`。找出哪两个窗口收到了相同的附件编号。再运行 `pnpm run realtime` 恢复原场景。练完用 `pnpm run down` 停止选修服务。
+页面上的两个窗口代表同一人在 Acme 打开的两个页面。每次点「换一张工单」，都会在[选修库](../roadmap/extensions.md#lab)里新建一张。页面会为本机练习准备短期令牌，省去密码登录，工单请求仍要经过主线的守卫。
 
-这次文件真实上传，附件清单暂存在单进程的 `Map` 中。重启后清单会丢。上线前需要落库，处理未完成上传、容量限制、内容检查和断线后的补查。还要给网页直传单独配置存储端的跨域策略，本实验使用 Node 客户端。
+运行各课的小实验时，另开一个终端，在课程仓库根目录执行 `Set-Location examples/advanced`。**也可以直接跑课内命令，不打开页面。** 改了 TypeScript 就在第二个终端执行 `pnpm run build`，等第一个终端重新打印地址后刷新页面。结束时按 `Ctrl+C` 停掉练习页，再用 `pnpm run down` 停掉练习容器。
 
-可以继续读 [AWS 对预签名 URL 的说明](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)和 [OWASP 的 WebSocket 安全建议](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html)。
+第五课才需要 MQTT。以前收藏的「上传截图后提醒同事」也保留了，放在[两个专题的合练](./files/05.md#joint)里。
 
 ---
 
-[回到五个选修专题](../roadmap/extensions.md) · [回到 WorkHub](../roadmap/05.md)
+[回到进阶实战](../roadmap/extensions.md) · [回到 WorkHub](../roadmap/05.md)

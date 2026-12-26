@@ -3,96 +3,75 @@ prev: false
 next: false
 ---
 
-# 进阶实战（Extensions）
+# 进阶实战 · 给 WorkHub 加点本领
 
-::: info 五个独立专题已开放
-每个专题都从[阶段 05](./05.md) 完成的 WorkHub 单独出发。按工作需要选一个问题即可，不必按顺序学习，也不需要把上一个专题的代码合进来。想从空目录做开发工具，可以直接去[独立实战项目 · 自建脚手架 CLI](./06.md)。
-:::
+**学到 [05.11](../nest/05/11.md)，你已经能交付 WorkHub 了。** 下面 6 个专题、28 课都已开放。今天遇到了什么问题，就从那个问题开始。选修之间不用按顺序学。
 
-## NestJS 高级特性 {#nest}
+| 你想解决什么问题？ | 可以从这里开始 | 课数 |
+| --- | --- | ---: |
+| 每次加一个通知渠道，都要改一遍分发代码吗？ | [01 NestJS 高级特性](../extensions/nest.md) | 3 |
+| 网页要求先审批，为什么脚本还能直接领？ | [02 企业架构与设计模式](../extensions/architecture.md) | 4 |
+| 工单领到了，通知没发出去，怎么补回来？ | [03 微服务与分布式系统](../extensions/distributed.md) | 5 |
+| 同事领了工单，我的页面怎么还没变？ | [04 实时通信与消息推送](../extensions/realtime.md) | 6 |
+| 怎么给工单加截图，传一半断网了怎么办？ | [05 文件上传与对象存储](../extensions/files.md) | 5 |
+| 列表偶尔很慢，到底慢在哪儿？ | [06 性能调优与可观测性](../extensions/performance.md) | 5 |
 
-[开始实战 · 给通知加一个新渠道](../extensions/nest.md)
+想换一个项目，从空目录写自己的命令行工具，可以直接去[独立实战项目 · 自建脚手架 CLI](./06.md)。
 
-**新增一种通知渠道，每次都要修改通知分发逻辑吗？**
+## 学到哪儿就算学会了？
 
-先熟悉[自定义 Provider](../nest/02/01.md) 和[动态模块](../nest/02/02.md)。主线已经能替换通知器，本专题让多种通知器同时存在，交给 Nest 管理它们的注册和发现。
+### 01　NestJS 高级特性 {#nest}
 
-- 用自定义装饰器标记渠道，通过 `DiscoveryService` 收集处理器。
-- 用可配置模块指定启用哪些渠道，在启动时检查重复注册。
+从[自定义 Provider](../nest/02/01.md) 和[动态模块](../nest/02/02.md)接着走。给渠道加标记，让 Nest 找出它们，再决定启用哪些。能自己[加一个备用收件箱](../extensions/nest/03.md)，不动分发逻辑。关掉它收不到消息，重名时能找到冲突的两个类。
 
-**验收**　增加一个本地测试渠道，保持原有分发逻辑不变。禁用后它不再收到通知，重复声明同名渠道时能定位到冲突。
+### 02　企业架构与设计模式 {#architecture}
 
-## 企业架构与设计模式 {#architecture}
+还记得[两个人同时抢工单](../nest/03/10.md)吗？这次先让网页和脚本遵守同一套审批规则，再把通知的显示方式单独换掉。关掉数据库能测试规则，接回 Prisma 能[让两个人真抢一次](../extensions/architecture/04.md)，保存的领取人和通知里的人要对得上。
 
-[开始实战 · 这张工单得先批再领](../extensions/architecture.md)
+### 03　微服务与分布式系统 {#distributed}
 
-**工单领取要增加审批规则，怎么避免规则散落在控制器、数据库查询和通知代码中？**
+从 [05.07 的通知任务](../nest/05/07.md)出发，先试着让一条 HTTP 请求超时，再去看 RabbitMQ 的两次确认。拿一个事件编号追到底，队列停了能补发，消息[收到两次](../extensions/distributed/05.md)也只留一条站内通知。
 
-回顾[并发领取](../nest/03/10.md)和[资源归属检查](../nest/04/05.md)。主线在服务里完成领取流程，本专题用一次需求变更判断哪些规则值得独立出来。
+### 04　实时通信与消息推送 {#realtime}
 
-- 先写下工单允许的状态变化，用领域模型集中表达审批和领取规则。
-- 用六边形架构中的端口与适配器隔开规则、存储和通知，比较拆分前后的改动范围。
+在[两个窗口里试一试](../extensions/realtime/01.md)，从普通轮询、长轮询走到 SSE 和 WebSocket。接着切换公司、断线重连，再用 MQTT 接一台模拟打印机。最后能说清楚[工单列表、在线聊天和设备告警各用什么](../extensions/realtime/06.md)。
 
-**验收**　不用连接数据库也能测试审批规则。换回 Prisma 后，再用两个并发请求验证同一工单仍然只能由一人领取。
+### 05　文件上传与对象存储 {#files}
 
-## 微服务与分布式系统 {#distributed}
+从[上传一个小文件](../extensions/files/01.md)开始，给工单申请临时上传和下载链接，带着附件编号跨公司访问，最后完成一次断点续传。学过实时通信，还可以选做[上传后通知同事](../extensions/files/05.md#joint)。两个专题可以分开完成。
 
-[开始实战 · 工单领到了，消息去哪了？](../extensions/distributed.md)
+### 06　性能调优与可观测性 {#performance}
 
-**工单已提交，通知还没发出去，服务就停了。重启后怎么找回这条消息？**
-
-先掌握[事务与并发控制](../nest/03/09.md)和阶段 05 的 BullMQ 消费流程。主线能处理已入队的任务，本专题关注数据库提交与消息发布之间的故障。
-
-- 将通知处理拆成独立服务，使用 RabbitMQ 传递领取事件。
-- 将待发事件与工单变更写入同一事务，用事务发件箱（Outbox）补发，用事件编号识别重复投递。
-
-**验收**　暂停发布进程后领取工单，恢复后查到通知记录。重复投递同一事件，接收方仍只保留一份对应记录。
-
-## 实时通信与文件存储 {#realtime}
-
-[开始实战 · 切了公司，怎么还在弹旧工单？](../extensions/realtime.md)
-
-**工单有了附件，在线同事怎么及时得知？切换公司后还能申请下载吗？**
-
-先理解[租户上下文](../nest/04/04.md)与[角色和资源权限](../nest/04/05.md)。主线验证 HTTP 请求的访问范围，本专题把同样的限制延伸到长连接和文件访问。
-
-- 用 WebSocket 网关向有权限的成员推送工单变更，切换租户时更新订阅。
-- 用本机的 S3 兼容存储 RustFS 保存附件，在签发限时上传或下载链接前校验工单归属。
-
-**验收**　打开两个公司的会话，上传一份附件。只有获准的会话收到通知，另一家公司即使知道附件编号也无法申请下载链接。过期链接无法再次用于下载。
-
-## 性能调优与可观测性 {#performance}
-
-[开始实战 · 慢了 190 毫秒，该加索引吗？](../extensions/performance.md)
-
-**列表接口偶尔很慢，时间花在排队、执行 SQL，还是处理响应？**
-
-先会读[查询计划](../nest/03/02.md)，能用阶段 05 的请求编号找到日志。主线能追查一次请求，本专题要用一组可重复的请求验证瓶颈和改进效果。
-
-- 用 k6 固定数据量和并发条件，记录请求吞吐量、错误率和 P95 延迟。
-- 用 OpenTelemetry 追踪一次慢请求，对照连接池等待和 SQL 执行耗时，再决定是否调整查询或索引。
-
-**验收**　只改动一个因素，在同样负载下复测。拿出前后两组数据和一条请求轨迹，说明改动是否有效，有没有以更高的错误率换取更快的响应。
+从[一组延迟数据](../extensions/performance/01.md)学会看 P95。用 k6 发一批请求，只调连接上限再测一次。顺着 OpenTelemetry 追踪找到排队耗时，再去 [Grafana](../extensions/performance/05.md) 看一批请求里的成功数和被拒绝次数。
 
 ## 练习环境怎么选？ {#lab}
 
-[安装好仓库依赖](../guide/index.md)后，每个专题从仓库根目录的新终端开始。`pnpm advanced:build` 先编译阶段 05，接着编译 `examples/advanced`。本专题代码有改动时，在 `examples/advanced` 执行 `pnpm run build` 再重试。
+[安装好仓库依赖](../guide/index.md)，在课程仓库根目录开一个终端。每个专题都从同一份 [WorkHub 05](./05.md) 完成版出发。
 
-| 想练习 | 在 `examples/advanced` 执行 | 需要准备 |
+```powershell
+pnpm advanced:build
+Set-Location examples/advanced
+```
+
+第一条命令先编译阶段 05，再编译选修工程。以后改动选修的 `.ts` 文件，在 `examples/advanced` 里执行 `pnpm run build` 即可。每课的起点在专题首页，按课内提示修改、验证。想换一道练习，先还原刚才自己做的小改动。
+
+**不用一次开齐所有服务。** 用到哪一项再开 Docker Desktop，按课内提示执行。
+
+| 什么时候需要 | 在 `examples/advanced` 执行 | 本机端口 |
 | --- | --- | --- |
-| 通知渠道 | `pnpm run nest` | 只用 Node.js |
-| 工单审批 | `pnpm run db:up`，再执行 `pnpm run architecture` | PostgreSQL |
-| 可靠投递 | `pnpm run queue:up`，再执行 `pnpm run distributed` | PostgreSQL 和 RabbitMQ |
-| 附件推送 | `pnpm run files:up`，再执行 `pnpm run realtime` | PostgreSQL 和 RustFS |
-| 列表性能 | `pnpm run db:up`，再执行 `pnpm run performance` | PostgreSQL 和 k6 |
+| 审批实测、工单状态、压测 | `pnpm run db:up` | PostgreSQL `55407` |
+| 可靠投递 | `pnpm run queue:up` | PostgreSQL、RabbitMQ `55672` |
+| 打印机报修 | `pnpm run mqtt:up` | PostgreSQL、Mosquitto `51883` |
+| 附件存储 | `pnpm run files:up` | PostgreSQL、RustFS `59000` |
+| 最后一课的监控面板 | `pnpm run monitor:up` | PostgreSQL、Prometheus `59090`、Grafana `53000` |
 
-后四项启动 Docker Desktop 即可，脚本会自动创建和关闭临时 HTTP 服务。只用当前选修需要的容器，端口分别为 PostgreSQL `55407`、RabbitMQ `55672`、RustFS `59000`。`pnpm run down` 停止这个选修项目中的服务并保留数据卷。练习配置和账号只供本机使用。
+浏览器练习页用 `15173`，小文件接口用 `15174`，监控练习的指标地址用 `59464`。其余脚本会自己启动、关闭临时服务。练完在这个目录执行 `pnpm run down`，停止选修容器，保留练习库。账号和配置只供本机练习。
 
-::: details 为什么能跳过前一个专题？它和我的 workhub 有什么关系？
+::: details 它和我自己写的 WorkHub 有什么关系？
 
-打开 `examples/advanced/compose.yaml`。首次启动专用空库时，PostgreSQL 先执行 05 的两份迁移 SQL，再写入练习数据。`acme` 和 `nova` 用来验证公司隔离，`desk` 用来审批，`bench` 有 5,000 张固定工单。应用用普通角色 `workhub_app` 连接。它不读你自己工程的连接串。
+看 `examples/advanced/compose.yaml`。首次启动专用空库时，PostgreSQL 执行阶段 05 的两份迁移，再写入练习数据。`acme` 和 `nova` 用来验证公司隔离，`desk` 用来审批和设备报修，`bench` 有 5,000 张固定工单。练习用 `workhub_app` 连接，不读取你自己工程的数据库连接串。
 
-`src/lab.ts` 负责搭好共同的练习环境。每次只挂本专题的路由，直接借用 05 的配置、Prisma、令牌、租户上下文、三个守卫、异常处理和请求编号。脚本为预置账号签发短期测试令牌，略过密码登录。各专题的通知、缓存或附件状态按课内说明单独验证。
+用到 WorkHub 的实验由 `src/lab.ts` 搭好环境。只挂当前专题的路由，借用 05 的配置、Prisma、令牌、租户上下文、三个守卫、异常处理和请求编号。脚本给预置账号签发短期令牌，略过密码登录。单独练一个知识点的小程序会在课里说明。
 
 <<< @/../examples/advanced/src/lab.ts
 :::

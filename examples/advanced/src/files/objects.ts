@@ -11,11 +11,11 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { ConflictException, Injectable, type OnModuleDestroy } from '@nestjs/common'
 
-const Bucket = 'course-attachments'
+export const Bucket = 'course-attachments'
 
 @Injectable()
 export class Objects implements OnModuleDestroy {
-  private readonly client = new S3Client({
+  readonly client = new S3Client({
     endpoint: 'http://127.0.0.1:59000',
     region: 'us-east-1',
     credentials: { accessKeyId: 'coursefiles', secretAccessKey: 'local_course_files' },

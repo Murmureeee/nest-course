@@ -17,11 +17,12 @@ export default function () {
     },
     timeout: '5s',
   })
+  const expected = __ENV['COURSE_EXPECTED'] === '21' ? 21 : 20
   check(response, {
-    '200 并读到 20 张工单': (r) => {
+    ['200 并读到 ' + expected + ' 张工单']: (r) => {
       if (r.status !== 200) return false
       const rows = r.json()
-      return Array.isArray(rows) && rows.length === 20
+      return Array.isArray(rows) && rows.length === expected
     },
   })
 }

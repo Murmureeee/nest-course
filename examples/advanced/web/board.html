@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>工单状态怎么变了？ · WorkHub</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f8fc;
+        color: #192d43;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 890px;
+        margin: 4vh auto;
+        padding: 24px;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        color: #284ca0;
+        font-size: 14px;
+      }
+      h1 {
+        font-size: clamp(23px, 3.6vw, 36px);
+        line-height: 1.35;
+        letter-spacing: -0.03em;
+        margin: 28px 0 10px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+        color: #4f6279;
+      }
+      code {
+        color: #526782;
+        font-size: 14px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 24px 0 18px;
+      }
+      button {
+        color: #264067;
+        background: white;
+        border: 1px solid #cdd7e7;
+        padding: 8px 15px;
+        min-height: 42px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #2850b9;
+      }
+      button[aria-pressed='true'],
+      #claim:not(:disabled) {
+        background: #224db4;
+        color: white;
+        border-color: #224db4;
+      }
+      button:disabled {
+        cursor: default;
+        background: #eef2f7;
+        color: #546581;
+      }
+      .windows {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      section {
+        background: white;
+        border: 1px solid #dbe3ec;
+        border-radius: 14px;
+        padding: 22px;
+        min-width: 0;
+      }
+      .status {
+        font-size: 27px;
+        font-weight: 650;
+        margin: 16px 0;
+        color: #925100;
+      }
+      [data-state='in_progress'] {
+        color: #087451;
+      }
+      .log {
+        margin-top: 16px;
+      }
+      ol {
+        padding: 0;
+        margin: 12px 0 0;
+        list-style: none;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      li {
+        border-top: 1px solid #edf1f6;
+        padding: 7px 0;
+      }
+      li:first-child {
+        font-weight: 650;
+        color: #2049a4;
+      }
+      #connection {
+        font-size: 14px;
+      }
+      @media (max-width: 600px) {
+        main {
+          margin: 0 auto;
+          padding: 18px;
+        }
+        section {
+          padding: 14px;
+        }
+        .windows {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .status {
+          margin: 10px 0;
+          font-size: 22px;
+        }
+        button {
+          padding: 8px 10px;
+        }
+        nav {
+          margin: 16px 0;
+          display: grid;
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        nav button {
+          grid-column: span 2;
+          padding: 8px 2px;
+        }
+        nav button:nth-child(n + 4) {
+          grid-column: span 3;
+        }
+        h1 {
+          margin-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>WorkHub　·　实时通信实验</strong><button id="reset">换一张工单</button>
+      </header>
+      <h1>同一张工单，状态一样吗？</h1>
+      <p>在 A 领取，看看 B 会不会自己更新。换张工单，再试一种方式。</p>
+      <nav aria-label="窗口 B 获取状态的方式">
+        <button aria-pressed="true" data-mode="manual">手动刷新</button>
+        <button aria-pressed="false" data-mode="poll">轮询</button>
+        <button aria-pressed="false" data-mode="wait">长轮询</button>
+        <button aria-pressed="false" data-mode="sse">SSE</button>
+        <button aria-pressed="false" data-mode="ws">WebSocket</button>
+      </nav>
+      <div class="windows">
+        <section>
+          <div class="row">
+            <h2>窗口 A · 领取</h2>
+            <code></code>
+          </div>
+          <p class="status" id="left">准备中</p>
+          <button id="claim" disabled>领取工单</button>
+        </section>
+        <section>
+          <div class="row">
+            <h2>窗口 B · 查看</h2>
+            <code></code>
+          </div>
+          <p class="status" id="right" aria-live="polite">准备中</p>
+          <button id="read" disabled>查一次</button>
+        </section>
+      </div>
+      <section class="log">
+        <div class="row">
+          <h2>收发记录 · 最新在前</h2>
+          <p id="connection"></p>
+        </div>
+        <ol id="history" aria-label="最新记录在前"></ol>
+      </section>
+    </main>
+    <script type="module">
+      const $ = (id) => document.getElementById(id)
+      const modes = [...document.querySelectorAll('[data-mode]')]
+      const show = (id, status) => {
+        $(id).dataset.state = status
+        $(id).textContent = status === 'open' ? '待领取' : '处理中'
+      }
+      function log(text) {
+        const line = document.createElement('li')
+        line.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false }) + '　' + text
+        $('history').prepend(line)
+        if ($('history').childElementCount > 7) $('history').lastChild.remove()
+      }
+
+      let entry
+      let mode = 'manual'
+      let stop = new AbortController()
+      let socket
+      let busy = false
+      const path = () => '/api/tickets/' + entry.ticketId
+      function controls(ready) {
+        $('claim').disabled = busy || !ready || $('left').dataset.state !== 'open'
+        $('read').disabled = busy || !ready
+        $('reset').disabled = busy
+        for (const button of modes) button.disabled = busy || !entry
+      }
+      function failed(error) {
+        if (error.name !== 'AbortError') {
+          controls(false)
+          $('connection').textContent = '连接暂停，请换一张工单重试'
+          log('请求未完成，请确认服务仍在运行。')
+        }
+      }
+      async function request(suffix, method, signal) {
+        const headers = { Authorization: 'Bearer ' + entry.token, 'X-Tenant-Id': entry.tenantId }
+        const response = await fetch(path() + suffix, { headers, method, signal })
+        if (!response.ok) throw new Error('HTTP ' + response.status)
+        return response
+      }
+      async function read(signal, suffix = '') {
+        const response = await request(suffix, 'GET', signal)
+        const { status } = await response.json()
+        if (signal.aborted) return
+        show('right', status)
+        log((suffix ? 'B 的长轮询返回' : 'B 发出 GET，查到') + '　' + status)
+        return status
+      }
+      async function poll(signal, wait) {
+        while (!signal.aborted) {
+          if (wait) log('B 发出 GET /wait，等待变化')
+          const status = await read(signal, wait ? '/wait' : '')
+          if (status !== 'open') {
+            if (!signal.aborted) $('connection').textContent = '已领到，停止轮询'
+            break
+          }
+          if (!wait) await new Promise((resolve) => setTimeout(resolve, 1500))
+        }
+      }
+      async function listen(signal) {
+        const response = await request('/events', 'GET', signal)
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+        let rest = ''
+        while (!signal.aborted) {
+          const { done, value } = await reader.read()
+          if (done) break
+          const lines = (rest + value).split('\n')
+          rest = lines.pop()
+          for (const line of lines) {
+            if (!line.startsWith('data:') || signal.aborted) continue
+            const event = JSON.parse(line.slice(5))
+            $('connection').textContent = 'SSE 已连接'
+            log('B 从 SSE 收到 ' + event.type)
+            await read(signal)
+            if (!signal.aborted) controls(true)
+          }
+        }
+        if (!signal.aborted) {
+          $('connection').textContent = '事件流已结束，点 SSE 可重新订阅'
+          log('事件流已结束，仍可点「查一次」获取现状')
+        }
+      }
+      function openSocket(signal) {
+        const client = new WebSocket('ws://' + location.host + '/events')
+        socket = client
+        client.onopen = () => {
+          client.send(JSON.stringify({ token: entry.token, tenantId: entry.tenantId }))
+        }
+        client.onmessage = ({ data }) => {
+          if (signal.aborted) return
+          const event = JSON.parse(data)
+          if (event.type === 'status') {
+            show('right', event.status)
+            log('B 从 WebSocket 收到状态　' + event.status)
+            controls(true)
+          } else if (event.type === 'ready' || event.ticketId === entry.ticketId) {
+            $('connection').textContent = 'WebSocket 已连接'
+            log('B 从 WebSocket 收到 ' + event.type)
+            ask()
+          }
+        }
+        client.onclose = () => {
+          if (!signal.aborted) failed(new Error('关闭'))
+        }
+      }
+      function ask() {
+        if (mode === 'ws') {
+          log('B 在这条 WebSocket 连接上发出 status')
+          socket.send(JSON.stringify({ type: 'status', ticketId: entry.ticketId }))
+        } else {
+          read(stop.signal).catch(failed)
+        }
+      }
+      function leave() {
+        stop.abort()
+        socket?.close()
+        stop = new AbortController()
+      }
+      async function change(next) {
+        leave()
+        $('history').replaceChildren()
+        mode = next
+        const { signal } = stop
+        controls(false)
+        $('connection').textContent = '正在连接'
+        for (const button of modes)
+          button.setAttribute('aria-pressed', String(button.dataset.mode === mode))
+        if (mode === 'sse') return listen(signal)
+        if (mode === 'ws') return openSocket(signal)
+        const status = await read(signal)
+        if (signal.aborted) return
+        controls(true)
+        $('connection').textContent = {
+          manual: '手动刷新',
+          poll: '每 1.5 秒查一次',
+          wait: '一次最多等 1.2 秒',
+        }[mode]
+        if (mode !== 'manual' && status === 'open') {
+          if (mode === 'poll') await new Promise((resolve) => setTimeout(resolve, 1500))
+          await poll(signal, mode === 'wait')
+        }
+      }
+      async function reset() {
+        leave()
+        busy = true
+        controls(false)
+        try {
+          const fresh = await fetch('/exercise', {
+            method: 'POST',
+            headers: { 'X-WorkHub-Demo': 'new' },
+          })
+          if (!fresh.ok) throw new Error('初始化失败')
+          entry = await fresh.json()
+          for (const code of document.querySelectorAll('code'))
+            code.textContent = '#' + entry.ticketId.slice(0, 8)
+          $('history').replaceChildren()
+          show('left', 'open')
+          show('right', 'open')
+        } finally {
+          busy = false
+        }
+        await change(mode)
+      }
+      async function claim() {
+        busy = true
+        controls(false)
+        log('A 发出 POST /claim')
+        try {
+          const response = await request('/claim', 'POST', stop.signal)
+          show('left', (await response.json()).status)
+          log('A 领取成功')
+        } finally {
+          busy = false
+          controls(true)
+        }
+      }
+      $('claim').onclick = () => claim().catch(failed)
+      $('read').onclick = ask
+      $('reset').onclick = () => reset().catch(failed)
+      for (const button of modes) button.onclick = () => change(button.dataset.mode).catch(failed)
+      reset().catch(failed)
+    </script>
+  </body>
+</html>

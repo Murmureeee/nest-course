@@ -5,6 +5,7 @@ import {
   Controller,
   HttpCode,
   NotFoundException,
+  Optional,
   Param,
   ParseUUIDPipe,
   Post,
@@ -12,8 +13,11 @@ import {
 
 import { TenantContextService } from '../../../workhub-05/dist/common/tenant-context.js'
 import { PrismaService } from '../../../workhub-05/dist/prisma/prisma.service.js'
-import { Gateway } from './gateway.js'
 import { Objects } from './objects.js'
+
+export abstract class AttachmentNotices {
+  abstract added(tenantId: string, ticketId: string, id: string): Promise<void>
+}
 
 interface Attachment {
   tenantId: string
@@ -31,7 +35,7 @@ export class Attachments {
     private readonly context: TenantContextService,
     private readonly db: PrismaService,
     private readonly objects: Objects,
-    private readonly gateway: Gateway,
+    @Optional() private readonly notices?: AttachmentNotices,
   ) {}
 
   private async ticket(ticketId: string) {
@@ -72,7 +76,7 @@ export class Attachments {
     await this.objects.check(file.key)
     if (file.ready) throw new ConflictException('附件已经确认')
     file.ready = true
-    await this.gateway.added(file.tenantId, file.ticketId, id)
+    await this.notices?.added(file.tenantId, file.ticketId, id)
     return { id }
   }
 

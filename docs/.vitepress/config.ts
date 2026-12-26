@@ -75,6 +75,63 @@ const cliLessons = [
   { text: 'CLI 08 用脚手架做书签服务', link: '/nest/06/08' },
 ]
 
+function advancedTopic(number: string, slug: string, title: string, lessons: string[]) {
+  const link = '/extensions/' + slug
+  return {
+    text: number + '　' + title,
+    link,
+    collapsed: true,
+    items: lessons.map((lesson, index) => {
+      const id = String(index + 1).padStart(2, '0')
+      return { text: `进阶 ${number}.${id} ${lesson}`, link: `${link}/${id}` }
+    }),
+  }
+}
+
+const advancedTopics = [
+  { text: '进阶怎么选？', link: '/roadmap/extensions' },
+  advancedTopic('01', 'nest', 'NestJS 高级特性', [
+    '自定义装饰器与元数据',
+    'DiscoveryService 自动发现',
+    '可配置模块与插件化设计',
+  ]),
+  advancedTopic('02', 'architecture', '企业架构与设计模式', [
+    '业务复杂后如何拆分代码',
+    '领域模型与业务规则',
+    '常用设计模式实战',
+    '六边形架构与依赖反转',
+  ]),
+  advancedTopic('03', 'distributed', '微服务与分布式系统', [
+    '单体应用什么时候需要拆分',
+    '服务间通信',
+    'RabbitMQ 消息队列',
+    '事务发件箱 Outbox',
+    '消息重试与幂等消费',
+  ]),
+  advancedTopic('04', 'realtime', '实时通信与消息推送', [
+    '轮询、长轮询与实时通信基础',
+    'SSE 服务端事件推送',
+    'WebSocket 双向通信',
+    '连接鉴权、租户隔离与断线重连',
+    'MQTT 发布订阅与设备接入',
+    '不同通信方案的选型',
+  ]),
+  advancedTopic('05', 'files', '文件上传与对象存储', [
+    '文件上传与 Multipart',
+    '对象存储与 S3 基础',
+    '预签名 URL 与客户端直传',
+    '附件权限与安全下载',
+    '大文件分片上传与断点续传',
+  ]),
+  advancedTopic('06', 'performance', '性能调优与可观测性', [
+    '性能指标与瓶颈分析',
+    'k6 压力测试',
+    '数据库与连接池调优',
+    'OpenTelemetry 链路追踪',
+    'Prometheus 与 Grafana 监控',
+  ]),
+]
+
 const sidebar = [
   { text: '开始学习', link: '/' },
   { text: '环境准备', link: '/guide/' },
@@ -87,13 +144,7 @@ const sidebar = [
   {
     text: '进阶实战（选修）',
     collapsed: true,
-    items: [
-      { text: 'NestJS 高级特性', link: '/extensions/nest' },
-      { text: '企业架构与设计模式', link: '/extensions/architecture' },
-      { text: '微服务与分布式系统', link: '/extensions/distributed' },
-      { text: '实时通信与文件存储', link: '/extensions/realtime' },
-      { text: '性能调优与可观测性', link: '/extensions/performance' },
-    ],
+    items: advancedTopics,
   },
   {
     text: '独立实战项目（选修）',
@@ -122,8 +173,8 @@ const sidebar = [
   },
 ]
 
-// 从独立项目直接进入时，把屏幕留给当前的八课。
-const cliSidebar = sidebar.map((section) =>
+// 选修课打开时，先收起主线第一章，给当前专题留出空间。
+const electiveSidebar = sidebar.map((section) =>
   section.items === nestStage01 ? { ...section, collapsed: true } : section,
 )
 
@@ -155,9 +206,11 @@ export default defineConfig({
       { text: 'GitHub', link: 'https://github.com/Murmureeee/nest-course' },
     ],
     sidebar: {
-      '/nest/06/': cliSidebar,
-      '/roadmap/06.md': cliSidebar,
-      '/specs/starter.md': cliSidebar,
+      '/extensions/': electiveSidebar,
+      '/roadmap/extensions.md': electiveSidebar,
+      '/nest/06/': electiveSidebar,
+      '/roadmap/06.md': electiveSidebar,
+      '/specs/starter.md': electiveSidebar,
       '/': sidebar,
     },
     notFound: {

@@ -19,7 +19,16 @@ import { PrismaService } from '../../workhub-05/dist/prisma/prisma.service.js'
 // 只连接选修项目的本机练习库，故意不读取主线的 .env。
 export const database = 'postgresql://workhub_app:local_lab@127.0.0.1:55407/course'
 
-export async function openLab(controllers: Type[], providers: Provider[]) {
+interface LabOptions {
+  port?: number
+  setup?: (app: NestFastifyApplication) => Promise<void>
+}
+
+export async function openLab(
+  controllers: Type[],
+  providers: Provider[],
+  options: LabOptions = {},
+) {
   @Module({
     imports: [
       AppConfigModule.forRoot({ DATABASE_URL: database, JWT_SECRET: randomUUID() }),
@@ -45,7 +54,8 @@ export async function openLab(controllers: Type[], providers: Provider[]) {
   app.use(tenantContextMiddleware)
   app.useGlobalPipes(new StandardSchemaValidationPipe())
   try {
-    await app.listen(0, '127.0.0.1')
+    await options.setup?.(app)
+    await app.listen(options.port ?? 0, '127.0.0.1')
     const url = await app.getUrl()
     const db = app.get(PrismaService)
     const tokens = app.get(TokenService)

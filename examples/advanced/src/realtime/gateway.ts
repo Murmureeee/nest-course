@@ -9,6 +9,7 @@ import { TokenService } from '../../../workhub-05/dist/auth/token.service.js'
 import { AppConfigService } from '../../../workhub-05/dist/config/config.service.js'
 import { PrismaService } from '../../../workhub-05/dist/prisma/prisma.service.js'
 
+const Read = z.strictObject({ type: z.literal('status'), ticketId: z.uuid() })
 const Subscribe = z.object({ token: z.string().min(1), tenantId: z.uuid() })
 type Session = z.infer<typeof Subscribe> & { ready: boolean }
 
@@ -41,7 +42,7 @@ export class Gateway implements OnModuleInit, OnModuleDestroy {
         })
         client.on('message', (data, binary) => {
           if (binary || !Buffer.isBuffer(data)) return client.close(1008)
-          void this.subscribe(client, data.toString('utf8')).then(
+          void this.receive(client, data.toString('utf8')).then(
             () => clearTimeout(timer),
             () => client.close(1008, 'denied'),
           )
@@ -57,9 +58,16 @@ export class Gateway implements OnModuleInit, OnModuleDestroy {
     })
   }
 
-  private async subscribe(client: WebSocket, raw: string) {
+  private async receive(client: WebSocket, raw: string) {
+    const payload: unknown = JSON.parse(raw)
+    const request = Read.safeParse(payload)
+    if (request.success) {
+      await this.status(client, request.data.ticketId)
+      return
+    }
+
     this.sessions.delete(client)
-    const session = { ...Subscribe.parse(JSON.parse(raw)), ready: false }
+    const session = { ...Subscribe.parse(payload), ready: false }
     this.sessions.set(client, session)
     await this.authorize(session)
     if (this.sessions.get(client) !== session) return
@@ -67,13 +75,40 @@ export class Gateway implements OnModuleInit, OnModuleDestroy {
     client.send(JSON.stringify({ type: 'ready', tenantId: session.tenantId }))
   }
 
-  async added(tenantId: string, ticketId: string, id: string) {
+  private async status(client: WebSocket, ticketId: string) {
+    const session = this.sessions.get(client)
+    if (!session?.ready) throw new Error('请先订阅')
+    await this.authorize(session)
+    const { tenantId } = session
+    const ticket = await this.db.withTenant(tenantId, (tx) =>
+      tx.ticket.findFirstOrThrow({
+        where: { id: ticketId, tenantId, deletedAt: null },
+        select: { status: true },
+      }),
+    )
+    if (this.sessions.get(client) === session && client.readyState === WebSocket.OPEN) {
+      client.send(JSON.stringify({ type: 'status', ticketId, status: ticket.status }))
+    }
+  }
+
+  claimed(tenantId: string, ticketId: string) {
+    return this.broadcast(tenantId, { type: 'ticket.claimed', ticketId })
+  }
+
+  added(tenantId: string, ticketId: string, id: string) {
+    return this.broadcast(tenantId, { type: 'attachment.added', ticketId, id })
+  }
+
+  private async broadcast(
+    tenantId: string,
+    event: { type: string; ticketId: string; id?: string },
+  ) {
     for (const [client, session] of this.sessions) {
       if (!session.ready || session.tenantId !== tenantId) continue
       try {
         await this.authorize(session)
         if (this.sessions.get(client) !== session || client.readyState !== WebSocket.OPEN) continue
-        client.send(JSON.stringify({ type: 'attachment.added', ticketId, id }))
+        client.send(JSON.stringify(event))
       } catch {
         if (this.sessions.get(client) === session) client.close(1008, 'denied')
       }

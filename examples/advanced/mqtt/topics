@@ -1,0 +1,5 @@
+user printer
+topic write workhub/desk/printer-01/paper
+topic write lab/health
+user workhub
+topic read workhub/desk/printer-01/paper

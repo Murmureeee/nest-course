@@ -9,6 +9,13 @@ await withQueue(async (db, tenantId, channel) => {
     if (event.tenant_id !== tenantId || event.event_id !== message.properties.messageId) {
       throw new Error('事件与订阅不符')
     }
+    // 模拟通知库第一次暂时不可用。只把这次练习里的单次故障退回队列。
+    if (process.argv.includes('--retry') && !message.fields.redelivered) {
+      console.log('第一次保存失败，退回队列', event.event_id)
+      channel.nack(message, false, true)
+      continue
+    }
+    if (message.fields.redelivered) console.log('队列重新交付', event.event_id)
     const added = await db.withTenant(
       tenantId,
       (tx) => tx.$executeRaw`

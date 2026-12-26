@@ -53,7 +53,7 @@ try {
   if (!process.argv.includes('--pause')) {
     if (!resume) {
       await start('./publish.js', '--stop-after-confirm')
-      await start('./consume.js')
+      await start('./consume.js', ...(process.argv.includes('--retry') ? ['--retry'] : []))
       assert.deepEqual(await read(eventId), { status: 'in_progress', sent: false, notices: 1 })
     }
     await start('./publish.js')

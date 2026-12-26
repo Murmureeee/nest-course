@@ -10,6 +10,7 @@ const handlers = process.argv.includes('--duplicate')
   ? [Print, Local, AnotherLocal]
   : [Print, Local]
 const enabled = process.argv.includes('--print-only') ? ['print'] : ['print', 'local']
+if (process.argv.includes('--missing')) enabled.push('backup')
 
 try {
   const app = await NestFactory.createApplicationContext(NoticeModule.register(handlers, enabled), {
