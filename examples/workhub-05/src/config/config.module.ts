@@ -1,3 +1,4 @@
+// src/config/config.module.ts
 import { type DynamicModule, Global, Module } from '@nestjs/common'
 
 import { parseAppConfig } from './config.schema.js'

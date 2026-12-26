@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import { Injectable, NotFoundException } from '@nestjs/common'
 
 import { rethrowPrismaError } from '../common/prisma-error.util.js'
 import { PrismaService } from '../prisma/prisma.service.js'
@@ -22,36 +22,24 @@ export class TenantsService {
   }
 
   async create(dto: CreateTenantDto) {
-    // 事务：创建公司与写入首位 owner 成员必须同生共死
     try {
-      return await this.prisma.$transaction(async (tx) => {
-        const owner = await tx.user.findUnique({
-          where: { id: dto.ownerUserId },
-          select: { id: true },
-        })
-        if (!owner) {
-          throw new BadRequestException(`指定的创建人 ${dto.ownerUserId} 不存在`)
-        }
-
-        const tenant = await tx.tenant.create({
-          data: {
-            name: dto.name,
-            slug: dto.slug,
-            memberships: {
-              create: { userId: dto.ownerUserId, role: 'owner' },
-            },
+      return await this.prisma.tenant.create({
+        data: {
+          name: dto.name,
+          slug: dto.slug,
+          memberships: {
+            create: { userId: dto.ownerUserId, role: 'owner' },
           },
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            createdAt: true,
-            memberships: {
-              select: { id: true, userId: true, role: true },
-            },
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          createdAt: true,
+          memberships: {
+            select: { id: true, userId: true, role: true },
           },
-        })
-        return tenant
+        },
       })
     } catch (error) {
       rethrowPrismaError(error, `租户标识 ${dto.slug} 已被使用`)

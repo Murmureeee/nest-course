@@ -92,13 +92,20 @@ try {
         [point],
       )
       assert.equal(rows[0]?.owner, point === 'before' ? null : 'lin')
+      const receipt = await db.query(
+        'SELECT ticket FROM receipts WHERE actor = $1 AND request_key = $2',
+        ['lin', key],
+      )
+      assert.equal(receipt.rowCount, point === 'before' ? 0 : 1)
+      console.log(point, '未收到响应', '重试前领取人', rows[0]?.owner, '回执数', receipt.rowCount)
+      if (process.argv.includes('--once')) continue
       const retry = await send(point, key)
       const another = await send(point, key + '-new')
       const mismatch = await send('other', key)
       assert.equal(retry, point === 'before' ? '200 claimed' : '200 replayed')
       assert.equal(another, '409 taken')
       assert.equal(mismatch, '409 key-mismatch')
-      console.log(point, '未收到响应', '重试前领取人', rows[0]?.owner, retry, another, mismatch)
+      console.log(point, retry, another, mismatch)
     }
   })
 } finally {

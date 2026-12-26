@@ -15,7 +15,7 @@ const lab = await openLab([List], [Traces, { provide: POOL, useValue: pool }], {
   async setup(app) {
     const server = app.getHttpAdapter().getInstance()
     server.addHook('onResponse', async (request, reply) => {
-      if (request.method === 'GET' && request.url === '/api/tickets')
+      if (request.method === 'GET' && request.routeOptions.url === '/api/tickets')
         counts.record(reply.statusCode)
     })
     server.get('/metrics', async (_, reply) => {
@@ -34,7 +34,7 @@ try {
       assert.equal(response.status, 200)
       await response.text()
     }
-    const denied = await fetch(url)
+    const denied = await fetch(url + '?page=1')
     assert.equal(denied.status, 401)
     await denied.text()
     lab.app.get(Traces).exporter.reset()

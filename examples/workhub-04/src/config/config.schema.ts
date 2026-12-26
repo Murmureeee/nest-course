@@ -1,3 +1,4 @@
+// src/config/config.schema.ts
 import { z } from 'zod'
 
 export const AppConfigSchema = z.object({
@@ -9,12 +10,10 @@ export const AppConfigSchema = z.object({
     .string()
     .trim()
     .startsWith('postgresql://', 'DATABASE_URL 必须以 postgresql:// 开头'),
-  JWT_SECRET: z
-    .string()
-    .min(32, 'JWT_SECRET 长度至少 32 个字符')
-    .default('workhub-dev-only-jwt-secret-change-in-production-32chars'),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET 长度至少 32 个字符'),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(86400).default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  REQUEST_TIMEOUT_MS: z.coerce.number().int().min(50).max(60000).default(5000),
 })
 
 export type AppConfig = z.output<typeof AppConfigSchema>

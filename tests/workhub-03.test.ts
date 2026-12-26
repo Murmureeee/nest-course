@@ -71,8 +71,10 @@ function createFakePrisma() {
       status: t.status,
       createdAt: t.createdAt,
       updatedAt: t.updatedAt,
-      createdBy: { id: createdBy.id, name: createdBy.name, email: createdBy.email },
-      assignee: assignee ? { id: assignee.id, name: assignee.name, email: assignee.email } : null,
+      createdById: t.createdById,
+      assigneeId: t.assigneeId,
+      createdBy: { id: createdBy.id, name: createdBy.name },
+      assignee: assignee ? { id: assignee.id, name: assignee.name } : null,
     }
   }
 
@@ -281,34 +283,32 @@ function createFakePrisma() {
         tickets.push(t)
         return hydrateTicket(t)
       },
-      update: async ({
-        where,
-        data,
-      }: {
-        where: { id: string; tenantId: string }
-        data: Partial<Pick<FakeTicket, 'title' | 'description' | 'priority' | 'status'>>
-      }) => {
-        const found = tickets.find((t) => t.id === where.id && t.tenantId === where.tenantId)
-        if (!found) throw prismaError('P2025')
-        Object.assign(found, data, { updatedAt: nextTime() })
-        return hydrateTicket(found)
-      },
       updateMany: async ({
         where,
         data,
       }: {
-        where: { id: string; tenantId: string; status: FakeTicket['status'] }
-        data: { status: FakeTicket['status']; assigneeId: string }
+        where: { id: string; tenantId: string; status: 'open' | { not: 'closed' } }
+        data: Partial<
+          Pick<FakeTicket, 'status' | 'assigneeId' | 'title' | 'description' | 'priority'>
+        >
       }) => {
         const matches = tickets.filter(
-          (t) => t.id === where.id && t.tenantId === where.tenantId && t.status === where.status,
+          (t) =>
+            t.id === where.id &&
+            t.tenantId === where.tenantId &&
+            (typeof where.status === 'string'
+              ? t.status === where.status
+              : t.status !== where.status.not),
         )
-        for (const t of matches) {
-          t.status = data.status
-          t.assigneeId = data.assigneeId
-          t.updatedAt = nextTime()
-        }
+        for (const t of matches) Object.assign(t, data, { updatedAt: nextTime() })
         return { count: matches.length }
+      },
+      groupBy: async ({ where }: { where: { tenantId: string } }) => {
+        const counts = new Map<FakeTicket['status'], number>()
+        for (const t of tickets) {
+          if (t.tenantId === where.tenantId) counts.set(t.status, (counts.get(t.status) ?? 0) + 1)
+        }
+        return Array.from(counts, ([status, count]) => ({ status, _count: { _all: count } }))
       },
       deleteMany: async ({ where }: { where: { id: string; tenantId: string } }) => {
         const idx = tickets.findIndex((t) => t.id === where.id && t.tenantId === where.tenantId)
@@ -323,7 +323,13 @@ function createFakePrisma() {
 }
 
 interface Workhub03Modules {
-  AppModule: { register: (options?: { env?: Record<string, string | undefined> }) => unknown }
+  TICKET_NOTIFIER: symbol
+  AppModule: {
+    register: (options?: {
+      env?: Record<string, string | undefined>
+      logger?: () => void
+    }) => unknown
+  }
   PrismaService: new (...args: never[]) => unknown
   requestIdMiddleware: (req: unknown, res: unknown, next: () => void) => void
 }
@@ -342,12 +348,13 @@ beforeAll(async () => {
   )
   const load = <T>(file: string) =>
     import(pathToFileURL(resolve('examples/workhub-03/dist', file)).href) as Promise<T>
-  const [appMod, prismaMod, mwMod] = await Promise.all([
+  const [appMod, prismaMod, mwMod, notifier] = await Promise.all([
     load<Pick<Workhub03Modules, 'AppModule'>>('app.module.js'),
     load<Pick<Workhub03Modules, 'PrismaService'>>('prisma/prisma.service.js'),
     load<Pick<Workhub03Modules, 'requestIdMiddleware'>>('common/request-id.middleware.js'),
+    load<Pick<Workhub03Modules, 'TICKET_NOTIFIER'>>('tickets/ticket-notifier.js'),
   ])
-  loaded = { ...appMod, ...prismaMod, ...mwMod }
+  loaded = { ...appMod, ...prismaMod, ...mwMod, ...notifier }
 })
 
 describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () => {
@@ -368,11 +375,12 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
     )
   })
 
-  it('覆盖多租户建库、跨租户边界、Offset/游标分页与并发领取防重（409）', async () => {
+  it('用 Prisma 替身检查角色、公司范围、分页、领取状态与通知', async () => {
     const fakePrisma = createFakePrisma()
     const moduleRef = await Test.createTestingModule({
       imports: [
         loaded.AppModule.register({
+          logger: () => {},
           env: { NODE_ENV: 'test', DATABASE_URL: 'postgresql://localhost/workhub_test' },
         }) as never,
       ],
@@ -390,11 +398,12 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
     await app.getHttpAdapter().getInstance().ready()
 
     try {
-      // 1. 创建两位全局用户 + 邮箱去重 409
+      // 1. 创建三位全局用户 + 邮箱去重 409
       const lin = (
         await app.inject({
           method: 'POST',
           url: '/api/users',
+          headers: { 'x-role': 'admin' },
           payload: { name: 'Lin', email: 'lin@workhub.local' },
         })
       ).json<{ id: string }>()
@@ -402,6 +411,7 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
         await app.inject({
           method: 'POST',
           url: '/api/users',
+          headers: { 'x-role': 'admin' },
           payload: { name: 'Mei', email: 'mei@workhub.local' },
         })
       ).json<{ id: string }>()
@@ -409,6 +419,7 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
         await app.inject({
           method: 'POST',
           url: '/api/users',
+          headers: { 'x-role': 'admin' },
           payload: { name: 'Bo', email: 'bo@workhub.local' },
         })
       ).json<{ id: string }>()
@@ -416,15 +427,17 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
       const dupEmail = await app.inject({
         method: 'POST',
         url: '/api/users',
+        headers: { 'x-role': 'admin' },
         payload: { name: 'Dup', email: 'LIN@workhub.local' },
       })
       expect(dupEmail.statusCode).toBe(409)
 
-      // 2. 创建两家公司（Acme、Nova），事务自动把 owner 写入 Membership
+      // 2. 创建两家公司（Acme、Nova），嵌套创建 owner 成员关系
       const acme = (
         await app.inject({
           method: 'POST',
           url: '/api/tenants',
+          headers: { 'x-role': 'admin' },
           payload: { name: 'Acme 科技', slug: 'acme', ownerUserId: lin.id },
         })
       ).json<{ id: string }>()
@@ -432,6 +445,7 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
         await app.inject({
           method: 'POST',
           url: '/api/tenants',
+          headers: { 'x-role': 'admin' },
           payload: { name: 'Nova 设计', slug: 'nova', ownerUserId: bo.id },
         })
       ).json<{ id: string }>()
@@ -442,6 +456,7 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
           await app.inject({
             method: 'POST',
             url: `/api/tenants/${acme.id}/members`,
+            headers: { 'x-role': 'admin' },
             payload: { userId: mei.id, role: 'agent' },
           })
         ).statusCode,
@@ -451,6 +466,7 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
           await app.inject({
             method: 'POST',
             url: `/api/tenants/${acme.id}/members`,
+            headers: { 'x-role': 'admin' },
             payload: { userId: mei.id, role: 'agent' },
           })
         ).statusCode,
@@ -460,6 +476,7 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
       const crossAssign = await app.inject({
         method: 'POST',
         url: `/api/tenants/${acme.id}/tickets`,
+        headers: { 'x-role': 'member', 'x-actor-id': lin.id },
         payload: { title: '跨公司测试', createdById: lin.id, assigneeId: bo.id },
       })
       expect(crossAssign.statusCode).toBe(400)
@@ -470,9 +487,11 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
         const res = await app.inject({
           method: 'POST',
           url: `/api/tenants/${acme.id}/tickets`,
-          payload: { title, createdById: lin.id },
+          headers: { 'x-role': 'member', 'x-actor-id': lin.id },
+          payload: { title, createdById: bo.id },
         })
         expect(res.statusCode).toBe(201)
+        expect(res.json()).toMatchObject({ createdById: lin.id })
         createdIds.push(res.json<{ id: string }>().id)
       }
 
@@ -484,6 +503,7 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
       expect(crossRead.statusCode).toBe(404)
       const update = await app.inject({
         method: 'PATCH',
+        headers: { 'x-role': 'agent' },
         url: `/api/tenants/${acme.id}/tickets/${createdIds[0]}`,
         payload: { title: '已修改' },
       })
@@ -526,11 +546,13 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
         app.inject({
           method: 'POST',
           url: `/api/tenants/${acme.id}/tickets/${createdIds[0]}/claim`,
+          headers: { 'x-role': 'agent', 'x-actor-id': lin.id },
           payload: { assigneeId: lin.id },
         }),
         app.inject({
           method: 'POST',
           url: `/api/tenants/${acme.id}/tickets/${createdIds[0]}/claim`,
+          headers: { 'x-role': 'agent', 'x-actor-id': mei.id },
           payload: { assigneeId: mei.id },
         }),
       ])
@@ -541,12 +563,41 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
         const retry = await app.inject({
           method: 'POST',
           url: `${detailUrl}/claim`,
+          headers: { 'x-role': 'agent', 'x-actor-id': assigneeId },
           payload: { assigneeId },
         })
         expect(retry.statusCode).toBe(409)
       }
       const detail = await app.inject({ method: 'GET', url: detailUrl })
       expect(detail.json()).toMatchObject({ status: 'in_progress', assignee: { id: winnerId } })
+      const inbox = app.get<{ events: { type: string; ticketId: string; actorId: string }[] }>(
+        loaded.TICKET_NOTIFIER,
+      )
+      expect(inbox.events.filter((e) => e.type === 'claimed')).toEqual([
+        { type: 'claimed', ticketId: createdIds[0], actorId: winnerId },
+      ])
+      expect(inbox.events.filter((e) => e.type === 'created')).toHaveLength(3)
+      const stats = await app.inject({
+        method: 'GET',
+        url: `/api/tenants/${acme.id}/tickets/stats`,
+      })
+      expect(stats.json()).toEqual({
+        total: 3,
+        byStatus: { open: 2, in_progress: 1, resolved: 0, closed: 0 },
+      })
+      const other = await app.inject({
+        method: 'GET',
+        url: `/api/tenants/${nova.id}/tickets/stats`,
+      })
+      expect(other.json()).toMatchObject({ total: 0 })
+      const patch = (payload: object) =>
+        app.inject({ method: 'PATCH', url: detailUrl, headers: { 'x-role': 'agent' }, payload })
+      expect((await patch({ status: 'open' })).statusCode).toBe(400)
+      expect((await patch({ status: 'closed' })).statusCode).toBe(200)
+      expect((await patch({ title: '拒绝改名' })).statusCode).toBe(409)
+      expect((await app.inject({ method: 'GET', url: detailUrl })).json()).toMatchObject({
+        title: '已修改',
+      })
     } finally {
       await app.close()
     }

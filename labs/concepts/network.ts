@@ -27,6 +27,9 @@ await withServer(server, async (url) => {
     if (response.status === 200) {
       etag = response.headers.get('etag') ?? ''
       cached = body
+    } else if (response.status === 304 && process.argv.includes('--overwrite')) {
+      // 故意把 304 的空正文写回本地，观察第二次显示。
+      cached = body
     }
     console.log(response.status, etag, '正文字节', Buffer.byteLength(body), '显示', cached)
   }

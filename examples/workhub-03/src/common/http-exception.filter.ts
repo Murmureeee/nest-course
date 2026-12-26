@@ -7,6 +7,15 @@ import {
 } from '@nestjs/common'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 
+interface ErrorPayload {
+  statusCode: number
+  error: string
+  message: string | string[]
+  path: string
+  requestId: string
+  timestamp: string
+}
+
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
@@ -29,23 +38,31 @@ export class HttpExceptionFilter implements ExceptionFilter {
         error = exception.name
       } else if (typeof response === 'object' && response !== null) {
         const body = response as Record<string, unknown>
-        error = typeof body['error'] === 'string' ? body['error'] : exception.name
-        if (typeof body['message'] === 'string' || Array.isArray(body['message'])) {
-          message = body['message'] as string | string[]
+        if (typeof body['error'] === 'string') error = body['error']
+        else error = exception.name
+        const detail = body['message']
+        if (typeof detail === 'string') {
+          message = detail
+        } else if (Array.isArray(detail) && detail.every((item) => typeof item === 'string')) {
+          message = detail
         } else {
           message = exception.message
         }
       }
+    } else {
+      console.error({ requestId, type: exception instanceof Error ? exception.name : 'unknown' })
     }
 
-    reply.header('X-Request-Id', requestId)
-    void reply.status(statusCode).send({
+    const payload: ErrorPayload = {
       statusCode,
       error,
       message,
       path: request.url,
       requestId,
       timestamp: new Date().toISOString(),
-    })
+    }
+
+    reply.header('X-Request-Id', requestId)
+    void reply.status(statusCode).send(payload)
   }
 }

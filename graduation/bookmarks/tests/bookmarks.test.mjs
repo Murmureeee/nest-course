@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 
@@ -36,6 +38,24 @@ it('拒绝空标题和非 HTTP 地址', async () => {
         status: 400,
         requestId: response.headers['x-request-id'],
       })
+    }
+  } finally {
+    await app.close()
+  }
+})
+
+it('格式不对是 400，合法但没有保存的编号是 404', async () => {
+  const app = await createApp()
+  try {
+    await app.init()
+    const invalid = await app.inject('/bookmarks/bad-id')
+    expect(invalid.statusCode).toBe(400)
+    const missing = await app.inject('/bookmarks/' + randomUUID())
+    expect(missing.statusCode).toBe(404)
+    for (const response of [invalid, missing]) {
+      const requestId = response.headers['x-request-id']
+      expect(requestId).toBeTruthy()
+      expect(response.json()).toMatchObject({ status: response.statusCode, requestId })
     }
   } finally {
     await app.close()

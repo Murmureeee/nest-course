@@ -13,28 +13,20 @@ import {
 
 import { TenantContextService } from '../../../workhub-05/dist/common/tenant-context.js'
 import { PrismaService } from '../../../workhub-05/dist/prisma/prisma.service.js'
+import { Catalog } from './catalog.js'
 import { Objects } from './objects.js'
 
 export abstract class AttachmentNotices {
   abstract added(tenantId: string, ticketId: string, id: string): Promise<void>
 }
 
-interface Attachment {
-  tenantId: string
-  ticketId: string
-  userId: string
-  key: string
-  ready: boolean
-}
-
 @Controller('api')
 export class Attachments {
-  private readonly files = new Map<string, Attachment>()
-
   constructor(
     private readonly context: TenantContextService,
     private readonly db: PrismaService,
     private readonly objects: Objects,
+    private readonly catalog: Catalog,
     @Optional() private readonly notices?: AttachmentNotices,
   ) {}
 
@@ -56,16 +48,18 @@ export class Attachments {
     const { userId } = this.context.requireUser()
     const id = randomUUID()
     const key = [tenantId, ticketId, id].join('/')
-    this.files.set(id, { tenantId, ticketId, userId, key, ready: false })
-    return { id, url: await this.objects.upload(key) }
+    const url = await this.objects.upload(key)
+    await this.catalog.add(tenantId, id, ticketId, userId)
+    return { id, url }
   }
 
   private async visible(id: string) {
-    const file = this.files.get(id)
-    if (!file || file.tenantId !== this.context.requireTenant().tenantId)
-      throw new NotFoundException()
+    const { tenantId } = this.context.requireTenant()
+    const file = await this.catalog.find(tenantId, id)
+    if (!file) throw new NotFoundException()
     await this.ticket(file.ticketId)
-    return file
+    const key = [tenantId, file.ticketId, id].join('/')
+    return { ...file, tenantId, key }
   }
 
   @Post('attachments/:id/confirm')
@@ -74,8 +68,9 @@ export class Attachments {
     const file = await this.visible(id)
     if (file.userId !== this.context.requireUser().userId) throw new NotFoundException()
     await this.objects.check(file.key)
-    if (file.ready) throw new ConflictException('附件已经确认')
-    file.ready = true
+    if (!(await this.catalog.mark(file.tenantId, id))) {
+      throw new ConflictException('附件已经确认')
+    }
     await this.notices?.added(file.tenantId, file.ticketId, id)
     return { id }
   }

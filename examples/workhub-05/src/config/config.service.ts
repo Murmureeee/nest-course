@@ -1,3 +1,4 @@
+// src/config/config.service.ts
 import { Inject, Injectable } from '@nestjs/common'
 
 import type { AppConfig } from './config.schema.js'

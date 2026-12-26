@@ -8,7 +8,7 @@ try {
     (tx) =>
       tx.$queryRaw<{ 'QUERY PLAN': string }[]>`
       EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
-      SELECT id, title FROM tickets
+      SELECT id, title, tenant_id AS "tenantId" FROM tickets
       WHERE tenant_id = ${tenantId}::uuid AND deleted_at IS NULL
       ORDER BY created_at DESC, id DESC LIMIT 20`,
   )

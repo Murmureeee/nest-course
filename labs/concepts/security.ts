@@ -46,6 +46,14 @@ console.log('本人', await canClaim(token, 'acme', 'A'))
 console.log('只改工单', await canClaim(token, 'acme', 'N'))
 console.log('只改公司', await canClaim(token, 'nova', 'A'))
 console.log('不是成员', await canClaim(token, 'desk', 'A'))
+if (process.argv.includes('--change')) {
+  members.set('nova/lin', 'agent')
+  console.log('只提升 Nova 角色', await canClaim(token, 'nova', 'A'))
+  console.log('换成 Nova 工单', await canClaim(token, 'nova', 'N'))
+  members.delete('nova/lin')
+  console.log('移除 Nova 成员', await canClaim(token, 'nova', 'N'))
+}
+
 members.set('acme/lin', 'member')
 console.log('只改角色', await canClaim(token, 'acme', 'A'))
 members.set('acme/lin', 'agent')

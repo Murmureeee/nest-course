@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
 
 import {
@@ -18,10 +18,17 @@ const objects = new Objects()
 const { client } = objects
 const folder = new URL('../../.artifacts/', import.meta.url)
 const note = new URL('parts.json', folder)
-const Checkpoint = z.object({ id: z.uuid(), UploadId: z.string().min(1) })
-// 两次启动都生成相同的文件。前一片 5 MiB，末片只有 4 字节。
+const Receipt = z.object({ PartNumber: z.number().int().positive(), ETag: z.string().min(1) })
+const Checkpoint = z.object({
+  id: z.uuid(),
+  UploadId: z.string().min(1),
+  source: z.string().optional(),
+  receipt: Receipt.optional(),
+})
+// 默认两次生成相同内容。--changed 用等长的不同末片检验续传。
 const first = Buffer.alloc(5 * 1024 * 1024, 'a')
-const last = Buffer.from('T-42')
+const last = Buffer.from(process.argv.includes('--changed') ? 'T-43' : 'T-42')
+const source = createHash('sha256').update(first).update(last).digest('hex')
 
 async function pause() {
   const id = randomUUID()
@@ -30,9 +37,10 @@ async function pause() {
   const UploadId = z.string().min(1).parse(upload.UploadId)
   const target = { Bucket, Key, UploadId }
   try {
-    await client.send(new UploadPartCommand({ ...target, PartNumber: 1, Body: first }))
+    const sent = await client.send(new UploadPartCommand({ ...target, PartNumber: 1, Body: first }))
+    const receipt = Receipt.parse({ PartNumber: 1, ETag: sent.ETag })
     await mkdir(folder, { recursive: true })
-    await writeFile(note, JSON.stringify({ id, UploadId }), { flag: 'wx' })
+    await writeFile(note, JSON.stringify({ id, UploadId, source, receipt }), { flag: 'wx' })
     console.log('第 1 片已上传，保存进度后退出')
   } catch (error) {
     await client.send(new AbortMultipartUploadCommand(target))
@@ -50,7 +58,7 @@ async function resume(abort: boolean) {
     }
     throw error
   })
-  const { id, UploadId } = Checkpoint.parse(JSON.parse(savedNote))
+  const { id, UploadId, source: original, receipt } = Checkpoint.parse(JSON.parse(savedNote))
   const Key = 'practice/parts/' + id
   const target = { Bucket, Key, UploadId }
   const { Parts } = await client.send(new ListPartsCommand(target))
@@ -65,14 +73,26 @@ async function resume(abort: boolean) {
     return
   }
 
+  if (!original || !receipt) {
+    if (!process.argv.includes('--refresh-fixture')) {
+      throw new Error('旧进度没有源文件标记。确认使用课程样例重传两片时，加 --refresh-fixture')
+    }
+  } else if (source !== original) {
+    throw new Error('源文件已经改变，请先恢复原文件')
+  }
+
   const parts = []
   for (const [index, Body] of [first, last].entries()) {
     const PartNumber = index + 1
-    const saved = Parts?.find((part) => part.PartNumber === PartNumber)
-    const current =
-      saved ?? (await client.send(new UploadPartCommand({ ...target, PartNumber, Body })))
-    console.log(saved ? '复用' : '上传', PartNumber)
-    parts.push({ PartNumber, ETag: z.string().min(1).parse(current.ETag) })
+    const remote = Parts?.find((item) => item.PartNumber === PartNumber)
+    if (receipt?.PartNumber === PartNumber && remote?.ETag === receipt.ETag) {
+      console.log('复用', PartNumber)
+      parts.push(receipt)
+      continue
+    }
+    const sent = await client.send(new UploadPartCommand({ ...target, PartNumber, Body }))
+    console.log('上传', PartNumber)
+    parts.push(Receipt.parse({ PartNumber, ETag: sent.ETag }))
   }
   await client.send(
     new CompleteMultipartUploadCommand({ ...target, MultipartUpload: { Parts: parts } }),

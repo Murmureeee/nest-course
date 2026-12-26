@@ -53,12 +53,16 @@ try {
   await request(one, 404, acme, 'PATCH', { title: '不应修改' })
   await request(one + '/claim', 404, acme, 'POST')
   await request(one, 404, acme, 'DELETE')
-  assert.ok(
-    !z
-      .array(rowSchema)
-      .parse(await request(tickets, 200, acme))
-      .some((row) => row.id === ticket.id),
-  )
+  const page = z
+    .object({
+      items: z.array(rowSchema),
+      pagination: z.object({ total: z.number() }),
+    })
+    .parse(await request(tickets, 200, acme))
+  assert.ok(!page.items.some((row) => row.id === ticket.id))
+  const stats = z.object({ total: z.number() }).parse(await request(tickets + '/stats', 200, acme))
+  assert.equal(stats.total, page.pagination.total)
+  await request(tickets + '/cursor?cursor=' + ticket.id, 400, acme)
   const events = z
     .array(z.object({ actorId: z.string(), action: z.string() }))
     .parse(await request(one + '/audit', 200, acme))

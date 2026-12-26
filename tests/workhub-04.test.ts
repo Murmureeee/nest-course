@@ -64,12 +64,29 @@ function createFakeAuthPrisma() {
 
   const createTenantScopedTx = (activeTenantId: string) => ({
     ticket: {
+      count: async ({ where }: { where: { tenantId: string; status?: FakeTicket['status'] } }) =>
+        tickets.filter(
+          (row) =>
+            row.tenantId === activeTenantId &&
+            row.tenantId === where.tenantId &&
+            (!where.status || row.status === where.status),
+        ).length,
+      groupBy: async ({ where }: { where: { tenantId: string } }) => {
+        const counts = new Map<FakeTicket['status'], number>()
+        for (const row of tickets) {
+          if (row.tenantId !== activeTenantId || row.tenantId !== where.tenantId) continue
+          counts.set(row.status, (counts.get(row.status) ?? 0) + 1)
+        }
+        return Array.from(counts, ([status, n]) => ({ status, _count: { _all: n } }))
+      },
       findMany: async ({
         where,
+        skip = 0,
         take,
       }: {
         where: { tenantId?: string; status?: FakeTicket['status'] }
         take: number
+        skip?: number
       }) =>
         tickets
           // 模拟 PostgreSQL RLS：强制只返回与 activeTenantId 匹配的行
@@ -79,7 +96,8 @@ function createFakeAuthPrisma() {
               (!where.tenantId || t.tenantId === where.tenantId) &&
               (!where.status || t.status === where.status),
           )
-          .slice(0, take),
+          .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+          .slice(skip, skip + take),
       findFirst: async ({ where }: { where: { id: string; tenantId?: string } }) =>
         tickets.find(
           (t) =>
@@ -119,36 +137,30 @@ function createFakeAuthPrisma() {
         tickets.push(t)
         return t
       },
-      update: async ({
-        where,
-        data,
-      }: {
-        where: { id: string }
-        data: Partial<Pick<FakeTicket, 'title' | 'description' | 'priority' | 'status'>>
-      }) => {
-        const found = tickets.find((t) => t.tenantId === activeTenantId && t.id === where.id)
-        if (!found) throw Object.assign(new Error('Not found'), { code: 'P2025' })
-        Object.assign(found, data, { updatedAt: nextTime() })
-        return found
-      },
       updateMany: async ({
         where,
         data,
       }: {
-        where: { id: string; tenantId?: string; status: FakeTicket['status'] }
-        data: { status: FakeTicket['status']; assigneeId: string }
+        where: {
+          id: string
+          tenantId: string
+          status: FakeTicket['status'] | { not: FakeTicket['status'] }
+        }
+        data: Partial<
+          Pick<FakeTicket, 'title' | 'description' | 'priority' | 'status' | 'assigneeId'>
+        >
       }) => {
         const matches = tickets.filter(
           (t) =>
             t.tenantId === activeTenantId &&
             t.id === where.id &&
             (!where.tenantId || t.tenantId === where.tenantId) &&
-            t.status === where.status,
+            (typeof where.status === 'string'
+              ? t.status === where.status
+              : t.status !== where.status.not),
         )
         for (const t of matches) {
-          t.status = data.status
-          t.assigneeId = data.assigneeId
-          t.updatedAt = nextTime()
+          Object.assign(t, data, { updatedAt: nextTime() })
         }
         return { count: matches.length }
       },
@@ -234,12 +246,14 @@ function createFakeAuthPrisma() {
           tokenHash?: string
           userId?: string
           revokedAt: null
+          expiresAt?: { gt: Date }
         }
         data: { revokedAt: Date }
       }) => {
         const matches = sessions.filter(
           (s) =>
             s.revokedAt === null &&
+            (!where.expiresAt || s.expiresAt > where.expiresAt.gt) &&
             (!where.id || s.id === where.id) &&
             (!where.userId || s.userId === where.userId) &&
             (!where.familyId || s.familyId === where.familyId) &&
@@ -358,7 +372,11 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         loaded.AppModule.register({
-          env: { NODE_ENV: 'test', DATABASE_URL: 'postgresql://localhost/workhub_test' },
+          env: {
+            NODE_ENV: 'test',
+            JWT_SECRET: randomUUID(),
+            DATABASE_URL: 'postgresql://localhost/workhub_test',
+          },
         }) as never,
       ],
     })
@@ -508,8 +526,9 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
             'x-tenant-id': novaId,
           },
         })
-      ).json<{ id: string }[]>()
-      expect(novaList.map((t) => t.id)).toEqual([novaTicket.id])
+      ).json<{ items: { id: string }[]; pagination: { total: number } }>()
+      expect(novaList.pagination.total).toBe(1)
+      expect(novaList.items.map((t) => t.id)).toEqual([novaTicket.id])
       expectTenantCalls(novaId)
 
       const crossDetail = await app.inject({
@@ -569,6 +588,36 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
       expect(editOwn.json()).toMatchObject({ description: '需要转接线' })
       expectTenantCalls(novaId)
 
+      const ownPath = '/api/tickets/' + created.json<{ id: string }>().id
+      const mixed = await app.inject({
+        method: 'PATCH',
+        url: ownPath,
+        headers: linInNova,
+        payload: { title: '改了半份？', priority: 'high' },
+      })
+      expect(mixed.statusCode).toBe(403)
+      expectTenantCalls(novaId)
+      const kept = await app.inject({ method: 'GET', url: ownPath, headers: linInNova })
+      expect(kept.json()).toMatchObject({ title: 'Lin 的投影仪报修单', priority: 'medium' })
+      expectTenantCalls(novaId)
+      const second = await app.inject({
+        method: 'GET',
+        url: '/api/tickets?page=2&pageSize=1',
+        headers: linInNova,
+      })
+      expect(second.json()).toMatchObject({
+        items: [{ id: novaTicket.id }],
+        pagination: { page: 2, total: 2 },
+      })
+      expectTenantCalls(novaId)
+      const stats = await app.inject({
+        method: 'GET',
+        url: '/api/tickets/stats',
+        headers: linInNova,
+      })
+      expect(stats.json()).toMatchObject({ total: 2, byStatus: { open: 2, closed: 0 } })
+      expectTenantCalls(novaId)
+
       // 切回 Acme 后，领取人来自当前登录账号。
       const claim = await app.inject({
         method: 'POST',
@@ -579,7 +628,24 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
       expect(claim.json()).toMatchObject({ assigneeId: lin.id, status: 'in_progress' })
       expectTenantCalls(acmeId)
 
-      // Lin 切回 Acme（owner 角色）：有权删除 Acme 自己的工单 -> 204！
+      const acmeHeaders = {
+        authorization: `Bearer ${newTokens.accessToken}`,
+        'x-tenant-id': acmeId,
+      }
+      const patch = (payload: Record<string, string>) =>
+        app.inject({
+          method: 'PATCH',
+          url: '/api/tickets/' + acmeTicket.id,
+          headers: acmeHeaders,
+          payload,
+        })
+      expect((await patch({ status: 'open' })).statusCode).toBe(400)
+      expectTenantCalls()
+      expect((await patch({ status: 'closed' })).statusCode).toBe(200)
+      expectTenantCalls(acmeId)
+      expect((await patch({ title: '不能再改' })).statusCode).toBe(409)
+      expectTenantCalls(acmeId)
+      // Lin 在 Acme 是 owner，可以删除自己公司的工单。
       const ownerDelete = await app.inject({
         method: 'DELETE',
         url: `/api/tickets/${acmeTicket.id}`,

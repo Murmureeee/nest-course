@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import {
   type CanActivate,
   type ExecutionContext,
@@ -8,14 +10,23 @@ import {
 import type { FastifyRequest } from 'fastify'
 
 import { RedisService } from '../common/redis.module.js'
+import { AppConfigService } from '../config/config.service.js'
 
 @Injectable()
 export class LoginLimitGuard implements CanActivate {
-  constructor(private readonly redis: RedisService) {}
+  private readonly prefix: string
+
+  constructor(
+    private readonly redis: RedisService,
+    config: AppConfigService,
+  ) {
+    this.prefix =
+      config.get('NODE_ENV') === 'test' ? 'test:login:' + randomUUID() + ':' : 'workhub:login:'
+  }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const { ip } = context.switchToHttp().getRequest<FastifyRequest>()
-    const key = 'workhub:login:' + ip
+    const key = this.prefix + ip
     const result = await this.redis.client
       .multi()
       .incr(key)

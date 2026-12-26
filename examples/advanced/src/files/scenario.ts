@@ -4,13 +4,14 @@ import { setTimeout as wait } from 'node:timers/promises'
 import { z } from 'zod'
 
 import type { openLab } from '../lab.js'
+import { Catalog } from './catalog.js'
 import { Objects } from './objects.js'
 
 type Lab = Awaited<ReturnType<typeof openLab>>
 
 export async function exercise(lab: Lab, afterConfirm?: (fileId: string) => Promise<void>) {
   const objects = lab.app.get(Objects)
-  let key: string | undefined
+  let own: { tenant: string; id: string; key: string } | undefined
   try {
     await objects.prepare()
     const acme = await lab.tenant('acme')
@@ -23,7 +24,7 @@ export async function exercise(lab: Lab, afterConfirm?: (fileId: string) => Prom
     const start = await lin.post(createPath)
     assert.equal(start.status, 201)
     const file = z.object({ id: z.uuid(), url: z.url() }).parse(await start.json())
-    key = [acme, ticket.id, file.id].join('/')
+    own = { tenant: acme, id: file.id, key: [acme, ticket.id, file.id].join('/') }
     const path = '/api/attachments/' + file.id
     const premature = await lin.post(path + '/confirm')
     assert.equal(premature.status, 409)
@@ -80,7 +81,21 @@ export async function exercise(lab: Lab, afterConfirm?: (fileId: string) => Prom
     assert.equal(retry.status, 200)
     assert.equal(await retry.text(), body)
     console.log('同一份附件，重新申请后下载', retry.status)
+    if (process.argv.includes('--deleted')) {
+      await lab.db.withTenant(acme, (tx) =>
+        tx.ticket.update({ where: { id: ticket.id }, data: { deletedAt: new Date() } }),
+      )
+      const denied = await lin.post(path + '/download')
+      const previous = await fetch(fresh.url)
+      assert.equal(denied.status, 404)
+      assert.equal(previous.status, 200)
+      assert.equal(await previous.text(), body)
+      console.log('工单软删除，新申请和未过期链接', denied.status, previous.status)
+    }
   } finally {
-    if (key) await objects.remove(key)
+    if (own) {
+      await lab.app.get(Catalog).forget(own.tenant, own.id)
+      await objects.remove(own.key)
+    }
   }
 }

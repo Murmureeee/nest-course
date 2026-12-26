@@ -14,7 +14,9 @@ const Plan = z.object({
 const db = await connect()
 try {
   await db.query('CREATE TEMP TABLE tickets (id int, status text, title text)')
-  await db.query('CREATE INDEX status_idx ON tickets (status)')
+  if (!process.argv.includes('--no-index')) {
+    await db.query('CREATE INDEX status_idx ON tickets (status)')
+  }
   for (const percent of [0.1, 95]) {
     await db.query('TRUNCATE pg_temp.tickets')
     await db.query(

@@ -7,6 +7,14 @@ interface Manifest {
   devDependencies: Record<string, string>
 }
 
+export function fillSlot(text: string, marker: string, value: string) {
+  const parts = text.split(marker)
+  if (parts.length !== 2) {
+    throw new Error('请检查 src/features.ts 中的 ' + marker.trim() + '，应当恰好出现一次')
+  }
+  return parts.join(value)
+}
+
 export async function assemble(plan: Plan) {
   const files = await minimal(plan.name)
   const read = (path: string) => {
@@ -82,12 +90,10 @@ export async function assemble(plan: Plan) {
   }
 
   files.set('package.json', JSON.stringify(pkg, null, 2) + '\n')
-  files.set(
-    'src/features.ts',
-    read('src/features.ts')
-      .replace('// @imports\n', imports.map((line) => line + '\n').join(''))
-      .replace('/* @modules */', modules.join(', '))
-      .replace('  // @setup\n', setup.map((call) => '  ' + call + '\n').join('')),
-  )
+  let features = read('src/features.ts')
+  features = fillSlot(features, '// @imports\n', imports.map((line) => line + '\n').join(''))
+  features = fillSlot(features, '/* @modules */', modules.join(', '))
+  features = fillSlot(features, '  // @setup\n', setup.map((call) => '  ' + call + '\n').join(''))
+  files.set('src/features.ts', features)
   return files
 }

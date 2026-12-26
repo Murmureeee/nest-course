@@ -1,14 +1,13 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: workhub-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: workhub
       POSTGRES_PASSWORD: workhub_dev_password
       POSTGRES_DB: workhub
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432'
     volumes:
       - workhub_pgdata:/var/lib/postgresql/data
     healthcheck:

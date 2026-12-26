@@ -8,8 +8,8 @@ import { type Prisma, PrismaClient } from '../generated/prisma/client.js'
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor(config: AppConfigService) {
     const adapter = new PrismaPg({
-      connectionString: config.get('DATABASE_URL'),
       connectionTimeoutMillis: 2000,
+      connectionString: config.get('DATABASE_URL'),
     })
     super({ adapter })
   }

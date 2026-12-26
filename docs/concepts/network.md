@@ -3,7 +3,7 @@ prev: false
 next: false
 ---
 
-# 计算机网络与 HTTP · 没收到正文，网页怎么还有数据？
+# HTTP 条件请求与缓存
 
 **第一次刷新工单，响应正文是「待领取」。第二次刷新，一个字都没传，页面上居然还是「待领取」。**
 
@@ -19,6 +19,8 @@ next: false
 
 ## 看看真实请求
 
+先画两列，一列写「这次从网络收到的正文」，另一列写「我在本地还存着的正文」。每次收到响应，填完这两列再决定页面显示什么。
+
 在[仓库根目录](../guide/index.md)执行。脚本在本机临时开一个 HTTP 服务，自己扮演网页，保存上一次的标签和正文。
 
 ```powershell
@@ -33,7 +35,10 @@ node labs/concepts/network.ts
 
 第二次的 **304 Not Modified** 告诉客户端，原来保存的版本还能用。服务端收到了请求，也给出了答复，省下的是那一份正文。第三次，版本已经换成 `"v2"`，客户端才更新保存的内容。
 
+::: details 看看请求头怎么发，客户端又在什么时候更新副本
+
 <<< @/../labs/concepts/network.ts
+:::
 
 ```mermaid 第二次只有标签和状态，第三次内容发生变化，才传来新正文。
 sequenceDiagram
@@ -48,9 +53,15 @@ sequenceDiagram
   S-->>C: 200 处理中 v2
 ```
 
-找到 `if (response.status === 200)`。这里把 `cached = body` 放在里面，有什么讲究？如果挪到外面，第二次空空的正文就会把好好的一份工单覆盖掉。
+找到 `if (response.status === 200)`。为什么要把 `cached = body` 放在里面？试一版故意写错的客户端。一见到 `304`，它也拿收到的正文去更新本地副本。
 
-响应里还写了 `private, no-cache`。这个例子允许客户端私有缓存先保留副本，复用前要向服务器确认。这份小程序手动保管一个版本，只处理自己发出的单个标签。浏览器缓存还会处理新鲜度、请求方式等因素。可以对照 [MDN 的条件请求说明](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Headers/If-None-Match)。
+```powershell
+node labs/concepts/network.ts --overwrite
+```
+
+第二行的状态仍是 `304`，末尾的「显示」后面却空了。这一轮，服务端的判断一点没变。客户端把空字符串写回去了。去掉 `--overwrite` 重试，确认旧的「待领取」又能在页面上出现。这里的「页面」是脚本打印出来的显示值，它没有操作你浏览器的缓存。
+
+响应里还写了 `private, no-cache`。这个例子允许客户端私有缓存先保留副本，复用前要向服务器确认。这份小程序手动保管一个版本，只处理自己发出的单个标签。浏览器缓存还会处理新鲜度、请求方式等因素。可以对照 [MDN 对 no-cache 的解释](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)和 [HTTP 对 304 的约定](https://www.rfc-editor.org/rfc/rfc9110.html#name-304-not-modified)。
 
 ## 动手小练　完全一样的三次刷新，去掉请求头
 
@@ -60,9 +71,11 @@ node labs/concepts/network.ts --plain
 
 三次都是 200，第二次也回了 9 个字节。显示内容跟刚才完全相同。只看网页上的文字，能断定第二次有没有重新下载吗？
 
-## 再追一步　根本没有 HTTP 状态码呢？
+## 选做　根本没有 HTTP 状态码呢？ {#connection}
 
-新建一次 HTTPS 连接，通常要先把域名解析到地址，建立传输连接，再完成 TLS 握手。请求经过反向代理时，代理还要把它转交给后端。我们用一个回环实验只观察前面这几步。
+如果你只是想弄明白 `304`，到这里可以先停。接下来换一道排错题。客户端迟迟没有拿到状态码，光检查刚才的 `ETag` 能帮你找到原因吗？
+
+这里看的是基于 TCP 的 HTTPS。新建一次连接，通常先把域名解析到地址，建立传输连接，再完成 TLS 握手。请求经过反向代理时，代理还要把它转交给后端。我们用一个回环实验只观察前面这几步。
 
 ```powershell
 node examples/node/connection.ts

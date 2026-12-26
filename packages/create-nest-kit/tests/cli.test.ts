@@ -1,15 +1,31 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { assemble } from '../src/assemble.ts'
+import { assemble, fillSlot } from '../src/assemble.ts'
 import { choices, makePlan } from '../src/plan.ts'
 
 const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url))
+
+void test('队列需要 Redis，重复和顺序不改变生成计划', async () => {
+  assert.throws(() => makePlan('books', 'minimal', ['bullmq']), /--redis/)
+  const plan = makePlan('books', 'minimal', ['bullmq', 'redis', 'redis'])
+  assert.deepEqual(plan.extras, ['redis', 'bullmq'])
+  const files = await assemble(plan)
+  assert.ok(files.has('src/jobs.module.ts'))
+  assert.match(files.get('src/features.ts') ?? '', /CacheModule, JobsModule/)
+})
+
+void test('模板标记缺失或重复时，在写文件之前报告问题', () => {
+  const slot = '/* @modules */'
+  assert.equal(fillSlot('[' + slot + ']', slot, 'CacheModule'), '[CacheModule]')
+  assert.throws(() => fillSlot('[]', slot, 'CacheModule'), /@modules/)
+  assert.throws(() => fillSlot(slot + slot, slot, ''), /@modules/)
+})
 
 void test('交互和参数结果相同，拒绝冲突或取消时保留已有目录', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'kit test '))
@@ -27,6 +43,10 @@ void test('交互和参数结果相同，拒绝冲突或取消时保留已有目
   assert.equal(ask.status, 0)
   assert.ok(ask.stdout.trim().endsWith(preview.stdout.trim()))
   assert.equal(run([], 'books\nminimal\n\nn\n').status, 130)
+  assert.equal(run([], 'books\nminimal\n').status, 130)
+  const duplicate = run(['--plan'], 'books\nminimal\nredis redis\ny\n')
+  assert.equal(duplicate.status, 0)
+  assert.ok(duplicate.stdout.trim().endsWith(preview.stdout.trim()))
   for (const args of [
     ['bad', '--bullmq'],
     ['../bad'],
@@ -36,6 +56,9 @@ void test('交互和参数结果相同，拒绝冲突或取消时保留已有目
     assert.equal(run(args).status, 1)
   }
   assert.deepEqual(await readdir(cwd), [])
+  await mkdir(join(cwd, 'empty'))
+  assert.equal(run(['empty']).status, 1)
+  assert.deepEqual(await readdir(join(cwd, 'empty')), [])
   assert.equal(run(['books']).status, 0)
   const note = join(cwd, 'books', 'mine.txt')
   await writeFile(note, '保留')
@@ -44,10 +67,15 @@ void test('交互和参数结果相同，拒绝冲突或取消时保留已有目
 })
 
 void test('两个预设的 24 种有效组合，选什么才带什么', async () => {
+  let groups: string[][] = [[]]
+  for (const item of choices) {
+    const withItem = groups.map((group) => [...group, item])
+    groups = groups.concat(withItem)
+  }
+  assert.equal(groups.length, 16)
   let count = 0
   for (const preset of ['minimal', 'standard']) {
-    for (let mask = 0; mask < 16; mask++) {
-      const flags = choices.filter((_, index) => mask & (1 << index))
+    for (const flags of groups) {
       if (flags.includes('bullmq') && !flags.includes('redis')) {
         assert.throws(() => makePlan('books', preset, flags), /--redis/)
         continue

@@ -1,7 +1,7 @@
-import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common'
+import { UseGuards, Body, Controller, Get, HttpCode, Post } from '@nestjs/common'
 
-import type { AuthUser } from '../common/tenant-context.js'
-import { CurrentUser, Public, SkipTenant } from './auth.decorators.js'
+import type { TenantScope } from '../common/tenant-context.js'
+import { CurrentTenant, Public, SkipTenant } from './auth.decorators.js'
 import {
   type LoginDto,
   LoginSchema,
@@ -47,7 +47,12 @@ export class AuthController {
 
   @SkipTenant()
   @Get('me/tenants')
-  myTenants(@CurrentUser() user: AuthUser) {
-    return this.authService.listMyTenants(user.userId)
+  myTenants() {
+    return this.authService.listMyTenants()
+  }
+
+  @Get('me/tenant')
+  currentTenant(@CurrentTenant() tenant: TenantScope) {
+    return tenant
   }
 }

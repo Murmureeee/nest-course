@@ -40,12 +40,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
         const body = response as Record<string, unknown>
         if (typeof body['error'] === 'string') error = body['error']
         else error = exception.name
-        if (typeof body['message'] === 'string' || Array.isArray(body['message'])) {
-          message = body['message'] as string | string[]
+        const detail = body['message']
+        if (typeof detail === 'string') {
+          message = detail
+        } else if (Array.isArray(detail) && detail.every((item) => typeof item === 'string')) {
+          message = detail
         } else {
           message = exception.message
         }
       }
+    } else {
+      console.error({ requestId, type: exception instanceof Error ? exception.name : 'unknown' })
     }
 
     const payload: ErrorPayload = {

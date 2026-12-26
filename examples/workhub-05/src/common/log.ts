@@ -17,7 +17,6 @@ export function recordRequests(server: FastifyInstance) {
       route: request.routeOptions.url,
       status: reply.statusCode,
       durationMs: Math.round(reply.elapsedTime),
-      authorization: request.headers.authorization,
     })
   })
 }

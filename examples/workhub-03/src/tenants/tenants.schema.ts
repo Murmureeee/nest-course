@@ -11,11 +11,11 @@ export const CreateTenantSchema = z.object({
     .regex(/^[a-z0-9-]+$/, 'slug 仅允许小写字母、数字和短横线')
     .min(2)
     .max(30),
-  ownerUserId: z.string().uuid('ownerUserId 必须是合法 UUID'),
+  ownerUserId: z.uuid('ownerUserId 必须是合法 UUID'),
 })
 
 export const AddMemberSchema = z.object({
-  userId: z.string().uuid('userId 必须是合法 UUID'),
+  userId: z.uuid('userId 必须是合法 UUID'),
   role: MemberRoleSchema.default('member'),
 })
 

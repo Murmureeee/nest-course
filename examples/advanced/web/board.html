@@ -269,10 +269,11 @@
         while (!signal.aborted) {
           const { done, value } = await reader.read()
           if (done) break
-          const lines = (rest + value).split('\n')
-          rest = lines.pop()
-          for (const line of lines) {
-            if (!line.startsWith('data:') || signal.aborted) continue
+          const frames = (rest + value).replaceAll('\r\n', '\n').split('\n\n')
+          rest = frames.pop() ?? ''
+          for (const frame of frames) {
+            const line = frame.split('\n').find((item) => item.startsWith('data:'))
+            if (!line || signal.aborted) continue
             const event = JSON.parse(line.slice(5))
             $('connection').textContent = 'SSE 已连接'
             log('B 从 SSE 收到 ' + event.type)
@@ -356,8 +357,10 @@
           })
           if (!fresh.ok) throw new Error('初始化失败')
           entry = await fresh.json()
-          for (const code of document.querySelectorAll('code'))
-            code.textContent = '#' + entry.ticketId.slice(0, 8)
+          for (const code of document.querySelectorAll('code')) {
+            code.textContent = '#' + entry.ticketId.slice(-8)
+            code.title = entry.ticketId
+          }
           $('history').replaceChildren()
           show('left', 'open')
           show('right', 'open')

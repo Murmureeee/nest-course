@@ -14,6 +14,12 @@ try {
   const ticket = await lab.ticket(lin, '换一台打印机')
   const path = '/api/tickets/' + ticket.id
   const early = await bo.post(path + '/claim')
+  const claimFromScript = () =>
+    fetch(lab.url + path + '/claim', {
+      method: 'POST',
+      headers: lin.headers,
+    })
+  assert.equal((await claimFromScript()).status, 409)
   const denied = await bo.post(path + '/approve')
   const accepted = await lin.post(path + '/approve')
   const repeat = await lin.post(path + '/approve')
@@ -21,7 +27,7 @@ try {
   console.log('抢先领取、越权审批、正常审批、重复审批', steps)
   assert.deepEqual(steps, [409, 403, 200, 409])
 
-  const results = await Promise.all([lin.post(path + '/claim'), bo.post(path + '/claim')])
+  const results = await Promise.all([claimFromScript(), bo.post(path + '/claim')])
   const statuses = results.map((r) => r.status).sort((a, b) => a - b)
   const winner = results.find((r) => r.ok)
   assert.deepEqual(statuses, [200, 409])

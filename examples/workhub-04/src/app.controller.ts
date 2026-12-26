@@ -1,3 +1,4 @@
+// src/app.controller.ts
 import { Controller, Get } from '@nestjs/common'
 
 import { Public } from './auth/auth.decorators.js'

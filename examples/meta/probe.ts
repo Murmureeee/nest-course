@@ -31,5 +31,7 @@ for (const reader of [Value, Typed, Contract, Explicit]) {
       await app.close()
     }
   }
-  assert.equal(Boolean(app), reader === Value || reader === Explicit)
+  if (!process.argv.includes('--experiment')) {
+    assert.equal(Boolean(app), reader === Value || reader === Explicit)
+  }
 }

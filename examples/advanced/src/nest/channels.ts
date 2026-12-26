@@ -8,9 +8,9 @@ import {
 } from '@nestjs/common'
 import { DiscoveryModule, DiscoveryService } from '@nestjs/core'
 
-import type { ClaimNotices } from '../../../workhub-05/dist/tickets/claim-notices.js'
+import type { Notice } from '../../../workhub-05/dist/tickets/claim-notices.js'
 
-export type Notice = Parameters<ClaimNotices['enqueue']>[0]
+export type { Notice }
 export const Channel = DiscoveryService.createDecorator<string>()
 const ENABLED = Symbol('enabled')
 

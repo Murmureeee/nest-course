@@ -1,6 +1,13 @@
+// src/config/config.schema.ts
 import { z } from 'zod'
 
 export const AppConfigSchema = z.object({
+  NOTIFY_URL: z.url({ protocol: /^https?$/ }).optional(),
+  OVERDUE_SECONDS: z.coerce.number().int().positive().default(3600),
+  BROWSER_ORIGIN: z.url({ protocol: /^https?$/ }).default('http://127.0.0.1:15173'),
+  WORKER_ENABLED: z.stringbool().default(true),
+  REDIS_HOST: z.string().trim().min(1).default('127.0.0.1'),
+  REDIS_PORT: z.coerce.number().int().min(1).max(65535).default(6379),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   APP_NAME: z.string().trim().min(1).default('workhub'),
   HOST: z.string().trim().min(1).default('127.0.0.1'),
@@ -9,15 +16,10 @@ export const AppConfigSchema = z.object({
     .string()
     .trim()
     .startsWith('postgresql://', 'DATABASE_URL 必须以 postgresql:// 开头'),
-  BROWSER_ORIGIN: z.url({ protocol: /^https?$/ }).default('http://127.0.0.1:15173'),
-  NOTIFY_URL: z.url({ protocol: /^https?$/ }).optional(),
-  OVERDUE_SECONDS: z.coerce.number().int().positive().default(3600),
-  WORKER_ENABLED: z.stringbool().default(true),
-  REDIS_HOST: z.string().trim().min(1).default('127.0.0.1'),
-  REDIS_PORT: z.coerce.number().int().min(1).max(65535).default(6379),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET 长度至少 32 个字符'),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(86400).default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  REQUEST_TIMEOUT_MS: z.coerce.number().int().min(50).max(60000).default(5000),
 })
 
 export type AppConfig = z.output<typeof AppConfigSchema>

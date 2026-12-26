@@ -12,6 +12,20 @@ const prisma = new PrismaClient({
 
 try {
   const { id: tenantId } = await prisma.tenant.findUniqueOrThrow({ where: { slug: 'acme' } })
+  const first = await prisma.ticket.findFirst({
+    where: { tenantId },
+    orderBy: { id: 'asc' },
+    select: { id: true, title: true, status: true },
+  })
+  if (!first) throw new Error('请先给 Acme 准备示例工单')
+  console.log('第一张', first)
+
+  const other = await prisma.tenant.findUniqueOrThrow({ where: { slug: 'nova' } })
+  const invisible = await prisma.ticket.findFirst({
+    where: { id: first.id, tenantId: other.id },
+    select: { id: true },
+  })
+  console.log('同一编号换公司', invisible)
   const orderBy = { id: 'asc' } as const
 
   console.log('A. 每张工单单独查一次创建人')
@@ -44,7 +58,9 @@ try {
     where: { tenantId },
     _count: { _all: true },
   })
-  console.log(stats)
+  const byStatus = { open: 0, in_progress: 0, resolved: 0, closed: 0 }
+  for (const row of stats) byStatus[row.status] = row._count._all
+  console.log(byStatus)
 } finally {
   await prisma.$disconnect()
 }

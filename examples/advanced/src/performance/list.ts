@@ -27,9 +27,9 @@ export class List {
           await client.query('BEGIN')
           await client.query("SELECT set_config('app.current_tenant_id', $1, true)", [tenantId])
           // 只为复现实验，让每次查询稳定地多占用 20 毫秒连接。
-          await client.query('SELECT pg_sleep(0.020)')
-          const result = await client.query<{ id: string; title: string }>(
-            `SELECT id, title FROM tickets
+          if (!process.argv.includes('--no-delay')) await client.query('SELECT pg_sleep(0.020)')
+          const result = await client.query<{ id: string; title: string; tenantId: string }>(
+            `SELECT id, title, tenant_id AS "tenantId" FROM tickets
              WHERE tenant_id = $1 AND deleted_at IS NULL
              ORDER BY created_at DESC, id DESC LIMIT 20`,
             [tenantId],

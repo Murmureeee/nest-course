@@ -20,9 +20,10 @@ try {
   await client.query(`
     GRANT USAGE ON SCHEMA public TO workhub_app;
     GRANT SELECT, INSERT ON audit_events TO workhub_app;
-    GRANT SELECT ON tenants, memberships TO workhub_app;
+    GRANT SELECT, INSERT ON tenants, memberships TO workhub_app;
     GRANT SELECT, INSERT ON users TO workhub_app;
     GRANT SELECT, INSERT, UPDATE ON refresh_sessions, tickets TO workhub_app;
+    REVOKE DELETE ON tickets FROM workhub_app;
   `)
 } finally {
   await client.end()

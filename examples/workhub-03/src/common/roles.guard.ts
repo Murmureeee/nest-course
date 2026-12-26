@@ -1,0 +1,45 @@
+import {
+  type CanActivate,
+  type ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common'
+import { Reflector } from '@nestjs/core'
+import type { FastifyRequest } from 'fastify'
+
+import { ROLES_KEY, type Role } from './roles.decorator.js'
+
+@Injectable()
+export class RolesGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    // 同时查方法级和类级装饰器，方法级优先覆盖类级
+    const requiredRoles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ])
+
+    // 没有贴 @Roles() 的接口默认公开
+    if (!requiredRoles || requiredRoles.length === 0) {
+      return true
+    }
+
+    const request = context.switchToHttp().getRequest<FastifyRequest>()
+    const rawRole = request.headers['x-role']
+    const role = typeof rawRole === 'string' ? rawRole.trim().toLowerCase() : ''
+
+    if (role !== 'member' && role !== 'agent' && role !== 'admin') {
+      throw new UnauthorizedException('缺少有效的 X-Role 身份头（支持 member / agent / admin）')
+    }
+
+    if (!requiredRoles.includes(role)) {
+      throw new ForbiddenException(
+        `当前角色 ${role} 无权执行此操作，需要：${requiredRoles.join(' / ')}`,
+      )
+    }
+
+    return true
+  }
+}

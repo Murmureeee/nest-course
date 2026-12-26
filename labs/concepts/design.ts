@@ -14,6 +14,13 @@ function createRequest() {
   return makeReport(viewer)
 }
 
-const first = createRequest()
-const second = createRequest()
+async function reportFor(name: string) {
+  await Promise.resolve()
+  return name + ' 的工单'
+}
+
+const local = process.argv.includes('--local')
+const first = local ? reportFor : createRequest()
+const second = local ? reportFor : createRequest()
+console.log('同一个函数', first === second)
 console.log(await Promise.all([first('Lin'), second('Bo')]))

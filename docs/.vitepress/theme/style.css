@@ -197,7 +197,7 @@
 .VPSidebar .level-1 .text {
   font-variant-numeric: tabular-nums;
 }
-.VPSidebar .level-1.is-active > .item > .link {
+.VPSidebar .is-active > .item > .link {
   background: var(--vp-c-brand-soft);
   border-radius: 5px;
   box-shadow:

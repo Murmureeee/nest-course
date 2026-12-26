@@ -116,6 +116,11 @@ describe('WorkHub 阶段 02 · 单元测试（@nestjs/testing + Mock）', () => 
     expect(claimed).toMatchObject({ status: 'in_progress', assigneeId: '1' })
     expect(() => service.claim('1', '1', 'agent-1')).toThrow(ConflictException)
 
+    expect(notify.mock.calls).toEqual([
+      [{ type: 'created', ticketId: '3', actorId: 'user-42' }],
+      [{ type: 'claimed', ticketId: '1', actorId: 'agent-1' }],
+    ])
+
     await moduleRef.close()
   })
 
@@ -144,6 +149,49 @@ describe('WorkHub 阶段 02 · 请求生命周期与 e2e 测试', () => {
       await app.close()
     }
   }
+
+  it('关闭后拒绝改标题，数据仍保留原值', async () => {
+    await withApp(async (app) => {
+      const url = '/api/tickets/1'
+      const headers = { 'x-role': 'agent' }
+      const before = await app.inject({ method: 'GET', url })
+      const original = before.json<{ title: string }>().title
+      const close = await app.inject({
+        method: 'PATCH',
+        url,
+        headers,
+        payload: { status: 'closed' },
+      })
+      expect(close.statusCode).toBe(200)
+      const change = await app.inject({
+        method: 'PATCH',
+        url,
+        headers,
+        payload: { title: '偷偷改名' },
+      })
+      expect(change.statusCode).toBe(409)
+      const after = await app.inject({ method: 'GET', url })
+      expect(after.json()).toMatchObject({ title: original, status: 'closed' })
+    })
+  })
+
+  it('同一份无效正文先过角色判断，放行后仍保留两条校验提示', async () => {
+    await withApp(async (app, logs) => {
+      const payload = { title: '', priority: 'h' }
+      const submit = (headers: Record<string, string>) =>
+        app.inject({ method: 'POST', url: '/api/tickets', payload, headers })
+      const refused = await submit({ 'x-request-id': 'early' })
+      expect(refused.statusCode).toBe(401)
+      const invalid = await submit({ 'x-request-id': 'late', 'x-role': 'member' })
+      expect(invalid.statusCode).toBe(400)
+      expect(invalid.json()).toMatchObject({
+        requestId: 'late',
+        message: [expect.stringContaining('title'), expect.stringContaining('priority')],
+      })
+      expect(logs.map((entry) => entry.requestId)).toEqual(['late'])
+      expect(app.get<{ events: TicketEvent[] }>(loaded.TICKET_NOTIFIER).events).toEqual([])
+    })
+  })
 
   it('验证 Config、X-Request-Id 中间件、Guard、PositiveIdPipe、拦截器顺序与统一异常格式', async () => {
     await withApp(async (app, logs) => {

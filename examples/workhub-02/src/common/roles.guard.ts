@@ -10,8 +10,6 @@ import type { FastifyRequest } from 'fastify'
 
 import { ROLES_KEY, type Role } from './roles.decorator.js'
 
-const VALID_ROLES = new Set<string>(['member', 'agent', 'admin'])
-
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
@@ -32,11 +30,11 @@ export class RolesGuard implements CanActivate {
     const role = typeof rawRole === 'string' ? rawRole.trim().toLowerCase() : ''
 
     // 本阶段用 X-Role 模拟身份头，阶段 04 会替换为真实 JWT 认证
-    if (!role || !VALID_ROLES.has(role)) {
+    if (role !== 'member' && role !== 'agent' && role !== 'admin') {
       throw new UnauthorizedException('缺少有效的 X-Role 身份头（支持 member / agent / admin）')
     }
 
-    if (!requiredRoles.includes(role as Role)) {
+    if (!requiredRoles.includes(role)) {
       throw new ForbiddenException(
         `当前角色 ${role} 无权执行此操作，需要：${requiredRoles.join(' / ')}`,
       )

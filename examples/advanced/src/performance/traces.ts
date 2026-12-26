@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 import { Injectable, type OnModuleDestroy } from '@nestjs/common'
-import { ROOT_CONTEXT, trace, type Span } from '@opentelemetry/api'
+import { ROOT_CONTEXT, SpanStatusCode, trace, type Span } from '@opentelemetry/api'
 import {
   InMemorySpanExporter,
   type ReadableSpan,
@@ -25,6 +25,9 @@ export class Traces implements OnModuleDestroy {
     const span = this.tracer.startSpan(name, {}, trace.setSpan(ROOT_CONTEXT, parent))
     try {
       return await run()
+    } catch (error) {
+      span.setStatus({ code: SpanStatusCode.ERROR })
+      throw error
     } finally {
       span.end()
     }

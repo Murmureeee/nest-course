@@ -1,0 +1,72 @@
+import { Injectable, NotFoundException } from '@nestjs/common'
+
+import { rethrowPrismaError } from '../common/prisma-error.util.js'
+import { PrismaService } from '../prisma/prisma.service.js'
+import type { AddMemberDto, CreateTenantDto } from './tenants.schema.js'
+
+@Injectable()
+export class TenantsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(dto: CreateTenantDto, ownerId: string) {
+    try {
+      return await this.prisma.tenant.create({
+        data: {
+          name: dto.name,
+          slug: dto.slug,
+          memberships: {
+            create: { userId: ownerId, role: 'owner' },
+          },
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          createdAt: true,
+          memberships: {
+            select: { id: true, userId: true, role: true },
+          },
+        },
+      })
+    } catch (error) {
+      rethrowPrismaError(error, `租户标识 ${dto.slug} 已被使用`)
+    }
+  }
+
+  async listMembers(tenantId: string) {
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { id: true },
+    })
+    if (!tenant) {
+      throw new NotFoundException(`找不到租户 ${tenantId}`)
+    }
+
+    return this.prisma.membership.findMany({
+      where: { tenantId },
+      select: {
+        id: true,
+        role: true,
+        createdAt: true,
+        user: { select: { id: true, name: true, email: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    })
+  }
+
+  async addMember(tenantId: string, dto: AddMemberDto) {
+    try {
+      return await this.prisma.membership.create({
+        data: { tenantId, userId: dto.userId, role: dto.role },
+        select: {
+          id: true,
+          tenantId: true,
+          role: true,
+          user: { select: { id: true, name: true, email: true } },
+        },
+      })
+    } catch (error) {
+      rethrowPrismaError(error, '该用户已经是此租户成员，请勿重复添加')
+    }
+  }
+}

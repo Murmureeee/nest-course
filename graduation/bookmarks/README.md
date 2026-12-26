@@ -10,7 +10,7 @@ $entry = Invoke-RestMethod "$base/bookmarks" -Method Post -ContentType 'applicat
 Invoke-RestMethod "$base/bookmarks/$($entry.id)"
 ```
 
-应读回标题 `Nest` 和原来的网址。空标题、非 HTTP 或 HTTPS 的地址应返回 400。自动用例见 `tests/bookmarks.test.mjs`。
+应读回标题 `Nest` 和原来的网址。空标题、非 HTTP 或 HTTPS 的地址应返回 400。给 `GET /bookmarks/:id` 一个格式错误的编号，如 `bad-id`，会收到 400。传入格式正确却从未在本次运行期间保存的 UUID 会收到 404。用响应头 `X-Request-Id` 可以找到对应的请求日志。自动用例见 `tests/bookmarks.test.mjs`。
 
 ## 安装和运行
 

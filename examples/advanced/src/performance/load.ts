@@ -19,10 +19,20 @@ export default function () {
   })
   const expected = __ENV['COURSE_EXPECTED'] === '21' ? 21 : 20
   check(response, {
-    ['200 并读到 ' + expected + ' 张工单']: (r) => {
+    ['200 并读到 ' + expected + ' 张本团队工单']: (r) => {
       if (r.status !== 200) return false
       const rows = r.json()
-      return Array.isArray(rows) && rows.length === expected
+      return (
+        Array.isArray(rows) &&
+        rows.length === expected &&
+        rows.every(
+          (row) =>
+            typeof row === 'object' &&
+            row !== null &&
+            'tenantId' in row &&
+            row['tenantId'] === __ENV['COURSE_EXPECTED_TENANT'],
+        )
+      )
     },
   })
 }

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 
 import { rethrowPrismaError } from '../common/prisma-error.util.js'
+import { TenantContextService } from '../common/tenant-context.js'
 import { PrismaService } from '../prisma/prisma.service.js'
 import type { LoginDto, RefreshDto, RegisterDto } from './auth.schema.js'
 import { hashPassword, sha256Hex, verifyPassword } from './password.util.js'
@@ -13,18 +14,18 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokens: TokenService,
+    private readonly tenantContext: TenantContextService,
   ) {}
 
   async register(dto: RegisterDto) {
     const passwordHash = await hashPassword(dto.password)
     try {
-      const user = await this.prisma.user.create({
+      return await this.prisma.user.create({
         data: { name: dto.name, email: dto.email, passwordHash },
         select: { id: true, name: true, email: true, createdAt: true },
       })
-      return user
     } catch (error) {
-      rethrowPrismaError(error, `邮箱 ${dto.email} 已被注册`)
+      rethrowPrismaError(error, '邮箱已被注册')
     }
   }
 
@@ -33,12 +34,9 @@ export class AuthService {
       where: { email: dto.email },
       select: { id: true, name: true, email: true, passwordHash: true },
     })
-
-    // 统一提示“邮箱或密码错误”，避免泄露某个邮箱是否已注册
     if (!user || !(await verifyPassword(dto.password, user.passwordHash))) {
       throw new UnauthorizedException('邮箱或密码错误')
     }
-
     const familyId = randomUUID()
     const { rawToken, expiresAt } = this.tokens.generateRefreshToken()
     await this.prisma.refreshSession.create({
@@ -49,16 +47,10 @@ export class AuthService {
         expiresAt,
       },
     })
-
-    const { accessToken, expiresIn } = await this.tokens.signAccessToken({
-      userId: user.id,
-      email: user.email,
-    })
-
+    const tokens = await this.tokens.signAccessToken({ userId: user.id, email: user.email })
     return {
       user: { id: user.id, name: user.name, email: user.email },
-      accessToken,
-      expiresIn,
+      ...tokens,
       refreshToken: rawToken,
     }
   }
@@ -81,13 +73,13 @@ export class AuthService {
       throw new UnauthorizedException('刷新令牌无效')
     }
 
-    // 重放检测：若一个已轮换/已撤销的旧令牌再次被提交，立即吊销整个会话家族！
+    // 同一次登录派生的刷新令牌使用同一个 familyId。
     if (session.revokedAt !== null) {
       await this.prisma.refreshSession.updateMany({
         where: { familyId: session.familyId, revokedAt: null },
         data: { revokedAt: new Date() },
       })
-      throw new UnauthorizedException('检测到刷新令牌重放，当前登录会话已全部吊销，请重新登录')
+      throw new UnauthorizedException('检测到刷新令牌重放，这次登录的刷新令牌已撤销，请重新登录')
     }
 
     if (session.expiresAt.getTime() <= Date.now()) {
@@ -99,7 +91,7 @@ export class AuthService {
     // 原子轮换：吊销旧令牌并签发同 familyId 的新令牌
     await this.prisma.$transaction(async (tx) => {
       const updated = await tx.refreshSession.updateMany({
-        where: { id: session.id, revokedAt: null },
+        where: { id: session.id, revokedAt: null, expiresAt: { gt: new Date() } },
         data: { revokedAt: new Date() },
       })
       if (updated.count === 0) {
@@ -131,7 +123,8 @@ export class AuthService {
     })
   }
 
-  listMyTenants(userId: string) {
+  listMyTenants() {
+    const { userId } = this.tenantContext.requireUser()
     return this.prisma.membership.findMany({
       where: { userId },
       select: {

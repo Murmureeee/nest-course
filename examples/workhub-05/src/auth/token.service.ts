@@ -34,6 +34,8 @@ export class TokenService {
   async verifyAccessToken(token: string): Promise<AuthUser> {
     try {
       const { payload } = await jwtVerify(token, this.secret, {
+        algorithms: ['HS256'],
+        requiredClaims: ['exp', 'iat', 'sub'],
         issuer: 'workhub',
         audience: 'workhub-api',
       })

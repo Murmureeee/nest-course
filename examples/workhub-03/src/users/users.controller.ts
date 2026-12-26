@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common'
 
+import { Roles } from '../common/roles.decorator.js'
 import { type CreateUserDto, CreateUserSchema } from './users.schema.js'
 import { UsersService } from './users.service.js'
 
@@ -18,6 +19,7 @@ export class UsersController {
   }
 
   @Post()
+  @Roles('admin')
   create(@Body({ schema: CreateUserSchema }) dto: CreateUserDto) {
     return this.usersService.create(dto)
   }

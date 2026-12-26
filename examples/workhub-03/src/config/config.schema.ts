@@ -9,6 +9,7 @@ export const AppConfigSchema = z.object({
     .string()
     .trim()
     .startsWith('postgresql://', 'DATABASE_URL 必须以 postgresql:// 开头'),
+  REQUEST_TIMEOUT_MS: z.coerce.number().int().min(50).max(60000).default(5000),
 })
 
 export type AppConfig = z.output<typeof AppConfigSchema>

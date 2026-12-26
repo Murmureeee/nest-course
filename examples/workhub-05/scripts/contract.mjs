@@ -5,27 +5,12 @@ import { z } from 'zod'
 
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:3000'
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(base).hostname))
-const doc = z
-  .object({
-    paths: z.record(
-      z.string(),
-      z.object({
-        post: z.object({
-          responses: z.record(
-            z.string(),
-            z.object({
-              content: z.record(
-                z.string(),
-                z.object({ schema: z.record(z.string(), z.unknown()) }),
-              ),
-            }),
-          ),
-        }),
-      }),
-    ),
-  })
-  .parse(await (await fetch(base + '/openapi.json')).json())
 const path = '/api/tickets/{id}/claim'
+const media = z.object({ schema: z.record(z.string(), z.unknown()) })
+const responseRule = z.object({ content: z.record(z.string(), media) })
+const postRule = z.object({ responses: z.record(z.string(), responseRule) })
+const documentRule = z.object({ paths: z.object({ [path]: z.object({ post: postRule }) }) })
+const doc = documentRule.parse(await (await fetch(base + '/openapi.json')).json())
 const responses = doc.paths[path].post.responses
 const ajv = new Ajv2020()
 
@@ -53,6 +38,7 @@ const { accessToken, refreshToken } = z
   .object({ accessToken: z.string(), refreshToken: z.string() })
   .parse(await login.json())
 const headers = { authorization: 'Bearer ' + accessToken }
+let createdId
 try {
   const companies = z
     .array(z.object({ tenant: z.object({ slug: z.string(), id: z.string() }) }))
@@ -61,16 +47,26 @@ try {
   const ticket = z
     .object({ id: z.string() })
     .parse(await (await post('/api/tickets', headers, { title: '投影仪没有信号' })).json())
+  createdId = ticket.id
   for (const status of [200, 409]) {
     const response = await post(path.replace('{id}', ticket.id), headers)
     assert.equal(response.status, status)
-    const type = response.headers.get('content-type').split(';')[0]
-    const schema = responses[status].content[type].schema
+    const type = response.headers.get('content-type')?.split(';')[0]?.trim()
+    assert.ok(type, '响应缺少 Content-Type')
+    const schema = responses[status]?.content[type]?.schema
+    assert.ok(schema, `契约里找不到 ${status} 对应的 ${type}`)
     const body = z.record(z.string(), z.unknown()).parse(await response.json())
     if (status === 409 && process.argv.includes('--omit-id')) delete body.requestId
     assert.ok(ajv.validate(schema, body), ajv.errorsText())
     console.log(status, type, '通过')
   }
 } finally {
-  await post('/api/auth/logout', {}, { refreshToken })
+  try {
+    if (createdId) {
+      const cleanup = await fetch(base + '/api/tickets/' + createdId, { method: 'DELETE', headers })
+      assert.equal(cleanup.status, 204)
+    }
+  } finally {
+    await post('/api/auth/logout', {}, { refreshToken })
+  }
 }

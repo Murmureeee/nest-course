@@ -1,17 +1,18 @@
-import { Injectable, type OnModuleDestroy } from '@nestjs/common'
+import type { OnModuleDestroy } from '@nestjs/common'
 import { Queue, Worker } from 'bullmq'
 
 import { log } from '../common/log.js'
 import { AppConfigService } from '../config/config.service.js'
+import { ConsoleTicketNotifier, type TicketEvent, type TicketNotifier } from './ticket-notifier.js'
 
-interface Notice {
+export interface Notice {
   tenantId: string
   ticketId: string
   userId: string
 }
 
-@Injectable()
-export class ClaimNotices implements OnModuleDestroy {
+export class ClaimNotices implements TicketNotifier, OnModuleDestroy {
+  private readonly immediate = new ConsoleTicketNotifier()
   private readonly queue: Queue<Notice>
   private readonly worker?: Worker<Notice>
 
@@ -34,7 +35,9 @@ export class ClaimNotices implements OnModuleDestroy {
     }
   }
 
-  async enqueue(data: Notice) {
+  async notify(event: TicketEvent) {
+    if (event.type === 'created') return this.immediate.notify(event)
+    const data = { tenantId: event.tenantId, ticketId: event.ticketId, userId: event.actorId }
     try {
       const job = await this.queue.add('claimed', data, {
         attempts: 3,

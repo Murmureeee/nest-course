@@ -15,64 +15,86 @@ const nestStage01 = [
 ]
 
 const nestStage02 = [
-  { text: '02.01 深入自定义 Provider', link: '/nest/02/01' },
-  { text: '02.02 动态模块与作用域', link: '/nest/02/02' },
-  { text: '02.03 Config 配置与启动校验', link: '/nest/02/03' },
-  { text: '02.04 请求生命周期全景', link: '/nest/02/04' },
-  { text: '02.05 Middleware 与 Guard 实战', link: '/nest/02/05' },
-  { text: '02.06 自定义 Pipe 与参数装饰器', link: '/nest/02/06' },
-  { text: '02.07 Interceptor 与 RxJS 实用子集', link: '/nest/02/07' },
-  { text: '02.08 Exception Filter 全局异常格式', link: '/nest/02/08' },
-  { text: '02.09 单元测试与 e2e 测试', link: '/nest/02/09' },
+  { text: '02.01 Provider 注册与构造函数注入', link: '/nest/02/01' },
+  { text: '02.02 自定义 Provider 与 Token', link: '/nest/02/02' },
+  { text: '02.03 Provider 作用域与实例共享', link: '/nest/02/03' },
+  { text: '02.04 环境变量与 Zod 配置校验', link: '/nest/02/04' },
+  { text: '02.05 动态模块与 useFactory', link: '/nest/02/05' },
+  { text: '02.06 请求生命周期与参数校验', link: '/nest/02/06' },
+  { text: '02.07 Middleware 与请求编号', link: '/nest/02/07' },
+  { text: '02.08 Guard 与角色权限', link: '/nest/02/08' },
+  { text: '02.09 自定义装饰器与角色元数据', link: '/nest/02/09' },
+  { text: '02.10 自定义 Pipe 与路径参数校验', link: '/nest/02/10' },
+  { text: '02.11 自定义参数装饰器与操作者', link: '/nest/02/11' },
+  { text: '02.12 Interceptor 与请求超时控制', link: '/nest/02/12' },
+  { text: '02.13 Exception Filter 与错误响应', link: '/nest/02/13' },
+  { text: '02.14 Vitest 入门与 Pipe 单元测试', link: '/nest/02/14' },
+  { text: '02.15 Service 单元测试与依赖替换', link: '/nest/02/15' },
+  { text: '02.16 Fastify inject 与端到端测试', link: '/nest/02/16' },
+  { text: '02.17 综合练习 · 备注接口与权限测试', link: '/nest/02/17' },
 ]
 
 const nestStage03 = [
-  { text: '03.01 Docker Compose 启动 PostgreSQL', link: '/nest/03/01' },
-  { text: '03.02 PostgreSQL 核心 SQL 与 EXPLAIN', link: '/nest/03/02' },
-  { text: '03.03 接入 Prisma 7 与 PrismaModule', link: '/nest/03/03' },
-  { text: '03.04 多租户核心表结构与索引设计', link: '/nest/03/04' },
-  { text: '03.05 迁移、无损改表与幂等种子数据', link: '/nest/03/05' },
-  { text: '03.06 Prisma 7 查询全攻略与消灭 N+1', link: '/nest/03/06' },
-  { text: '03.07 从内存迁移到 Prisma CRUD', link: '/nest/03/07' },
-  { text: '03.08 Offset 分页与游标分页实战', link: '/nest/03/08' },
-  { text: '03.09 事务隔离级别、行锁与死锁基础', link: '/nest/03/09' },
-  { text: '03.10 事务与并发防重（409 领取）', link: '/nest/03/10' },
+  { text: '03.01 用 Docker 启动 PostgreSQL', link: '/nest/03/01' },
+  { text: '03.02 SQL 读写、外键与关联查询', link: '/nest/03/02' },
+  { text: '03.03 Prisma CLI 与数据库连接配置', link: '/nest/03/03' },
+  { text: '03.04 Prisma 多租户关系建模', link: '/nest/03/04' },
+  { text: '03.05 Prisma Migrate 与种子数据', link: '/nest/03/05' },
+  { text: '03.06 Prisma 查询与分组统计', link: '/nest/03/06' },
+  { text: '03.07 PrismaService 与异步详情查询', link: '/nest/03/07' },
+  { text: '03.08 租户、成员与关联写入', link: '/nest/03/08' },
+  { text: '03.09 工单统计与分页查询', link: '/nest/03/09' },
+  { text: '03.10 事务与工单创建', link: '/nest/03/10' },
+  { text: '03.11 条件更新与工单删除', link: '/nest/03/11' },
+  { text: '03.12 PostgreSQL 行锁与并发写入', link: '/nest/03/12' },
+  { text: '03.13 并发领取与冲突处理', link: '/nest/03/13' },
+  { text: '03.14 用户与工单的数据源切换', link: '/nest/03/14' },
+  { text: '03.15 异步 Service 与单元测试', link: '/nest/03/15' },
+  { text: '03.16 PostgreSQL 集成测试', link: '/nest/03/16' },
 ]
 
 const nestStage04 = [
-  { text: '04.01 注册、密码哈希与登录', link: '/nest/04/01' },
-  { text: '04.02 JWT 与 Refresh Token 轮换防重放', link: '/nest/04/02' },
-  { text: '04.03 全局 AuthGuard 与 @Public()', link: '/nest/04/03' },
-  { text: '04.04 多租户成员校验与 AsyncLocalStorage', link: '/nest/04/04' },
-  { text: '04.05 RBAC 角色守卫与资源归属检查', link: '/nest/04/05' },
-  { text: '04.06 数据库兜底：PostgreSQL RLS 实战', link: '/nest/04/06' },
-  { text: '04.07 租户切换与跨租户访问测试', link: '/nest/04/07' },
+  { text: '04.01 scrypt 密码哈希与校验', link: '/nest/04/01' },
+  { text: '04.02 Prisma 分步迁移与旧账号回填', link: '/nest/04/02' },
+  { text: '04.03 账号注册与登录校验', link: '/nest/04/03' },
+  { text: '04.04 JWT 签发与验证', link: '/nest/04/04' },
+  { text: '04.05 JwtAuthGuard 与登录身份', link: '/nest/04/05' },
+  { text: '04.06 AsyncLocalStorage 请求上下文', link: '/nest/04/06' },
+  { text: '04.07 TenantGuard 与公司成员校验', link: '/nest/04/07' },
+  { text: '04.08 RBAC 与成员管理', link: '/nest/04/08' },
+  { text: '04.09 工单权限与资源归属', link: '/nest/04/09' },
+  { text: '04.10 PostgreSQL RLS 与数据隔离', link: '/nest/04/10' },
+  { text: '04.11 Prisma 事务与租户隔离', link: '/nest/04/11' },
+  { text: '04.12 Refresh Token 与会话轮换', link: '/nest/04/12' },
+  { text: '04.13 多租户接口测试', link: '/nest/04/13' },
 ]
 
 const nestStage05 = [
-  { text: '05.01 Problem Details 与请求编号', link: '/nest/05/01' },
-  { text: '05.02 OpenAPI、Swagger 与契约测试', link: '/nest/05/02' },
-  { text: '05.03 Pino 请求日志与脱敏', link: '/nest/05/03' },
-  { text: '05.04 软删除与审计事务', link: '/nest/05/04' },
-  { text: '05.05 Redis 键与过期时间', link: '/nest/05/05' },
-  { text: '05.06 按租户缓存待领取数量', link: '/nest/05/06' },
-  { text: '05.07 BullMQ 异步通知', link: '/nest/05/07' },
-  { text: '05.08 定时巡查与 HTTP 超时', link: '/nest/05/08' },
-  { text: '05.09 登录限流与 CORS', link: '/nest/05/09' },
-  { text: '05.10 就绪检查与优雅停机', link: '/nest/05/10' },
-  { text: '05.11 多阶段构建与 Compose 部署', link: '/nest/05/11' },
+  { text: '05.01 Problem Details 与错误响应', link: '/nest/05/01' },
+  { text: '05.02 OpenAPI 与接口契约测试', link: '/nest/05/02' },
+  { text: '05.03 Pino 与请求日志', link: '/nest/05/03' },
+  { text: '05.04 软删除与操作审计', link: '/nest/05/04' },
+  { text: '05.05 Redis 读写与过期时间', link: '/nest/05/05' },
+  { text: '05.06 Redis 缓存隔离与失效', link: '/nest/05/06' },
+  { text: '05.07 BullMQ 队列与异步通知', link: '/nest/05/07' },
+  { text: '05.08 定时任务与 HTTP 超时（选做）', link: '/nest/05/08' },
+  { text: '05.09 Redis 登录限流', link: '/nest/05/09' },
+  { text: '05.10 CORS 与浏览器跨域请求', link: '/nest/05/10' },
+  { text: '05.11 健康检查与服务就绪', link: '/nest/05/11' },
+  { text: '05.12 优雅停机与资源释放', link: '/nest/05/12' },
+  { text: '05.13 Docker 镜像与部署验收', link: '/nest/05/13' },
 ]
 
 // 保留原网址，已有书签仍可直接打开独立课程。
 const cliLessons = [
-  { text: 'CLI 01 命令行入口、参数与退出状态', link: '/nest/06/01' },
-  { text: 'CLI 02 提炼独立的 Minimal 模板', link: '/nest/06/02' },
-  { text: 'CLI 03 问答和参数共用生成计划', link: '/nest/06/03' },
-  { text: 'CLI 04 写入新目录与冲突保护', link: '/nest/06/04' },
-  { text: 'CLI 05 组合 Standard 和可选模块', link: '/nest/06/05' },
-  { text: 'CLI 06 验收生成的独立工程', link: '/nest/06/06' },
-  { text: 'CLI 07 打包和本地安装 CLI', link: '/nest/06/07' },
-  { text: 'CLI 08 用脚手架做书签服务', link: '/nest/06/08' },
+  { text: 'CLI 01 命令行参数与退出码', link: '/nest/06/01' },
+  { text: 'CLI 02 NestJS 最小模板与输入校验', link: '/nest/06/02' },
+  { text: 'CLI 03 parseArgs 与交互问答', link: '/nest/06/03' },
+  { text: 'CLI 04 模板读写与目录冲突保护', link: '/nest/06/04' },
+  { text: 'CLI 05 预设与可选模块的组装', link: '/nest/06/05' },
+  { text: 'CLI 06 组合测试与生成工程验收', link: '/nest/06/06' },
+  { text: 'CLI 07 bin 入口与本地打包安装', link: '/nest/06/07' },
+  { text: 'CLI 08 书签接口与自动化测试', link: '/nest/06/08' },
 ]
 
 function advancedTopic(number: string, slug: string, title: string, lessons: string[]) {
@@ -83,51 +105,51 @@ function advancedTopic(number: string, slug: string, title: string, lessons: str
     collapsed: true,
     items: lessons.map((lesson, index) => {
       const id = String(index + 1).padStart(2, '0')
-      return { text: `进阶 ${number}.${id} ${lesson}`, link: `${link}/${id}` }
+      return { text: `${number}.${id} ${lesson}`, link: `${link}/${id}` }
     }),
   }
 }
 
 const advancedTopics = [
   { text: '进阶怎么选？', link: '/roadmap/extensions' },
-  advancedTopic('01', 'nest', 'NestJS 高级特性', [
-    '自定义装饰器与元数据',
-    'DiscoveryService 自动发现',
-    '可配置模块与插件化设计',
+  advancedTopic('01', 'nest', 'NestJS 插件与自动发现', [
+    '装饰器与类元数据',
+    'DiscoveryService 与渠道发现',
+    '动态模块与通知分发',
   ]),
-  advancedTopic('02', 'architecture', '企业架构与设计模式', [
-    '业务复杂后如何拆分代码',
-    '领域模型与业务规则',
-    '常用设计模式实战',
-    '六边形架构与依赖反转',
+  advancedTopic('02', 'architecture', '业务规则与依赖反转', [
+    '多入口共享业务规则',
+    '审批状态与领域模型',
+    '策略模式与通知展示',
+    '存储接口与依赖反转',
   ]),
-  advancedTopic('03', 'distributed', '微服务与分布式系统', [
-    '单体应用什么时候需要拆分',
-    '服务间通信',
-    'RabbitMQ 消息队列',
-    '事务发件箱 Outbox',
+  advancedTopic('03', 'distributed', '跨服务通知与可靠投递', [
+    '模块边界与服务拆分',
+    'HTTP 服务调用与超时',
+    'RabbitMQ 投递与确认',
+    'Outbox 与事务写入',
     '消息重试与幂等消费',
   ]),
   advancedTopic('04', 'realtime', '实时通信与消息推送', [
-    '轮询、长轮询与实时通信基础',
-    'SSE 服务端事件推送',
-    'WebSocket 双向通信',
-    '连接鉴权、租户隔离与断线重连',
-    'MQTT 发布订阅与设备接入',
-    '不同通信方案的选型',
+    '轮询与长轮询',
+    'SSE 与单向推送',
+    'WebSocket 与双向通信',
+    '连接鉴权、租户隔离与重连',
+    'MQTT 与设备接入',
+    '通信协议选型与断线补偿',
   ]),
   advancedTopic('05', 'files', '文件上传与对象存储', [
-    '文件上传与 Multipart',
-    '对象存储与 S3 基础',
+    'Multipart 与上传限制',
+    'S3 与对象存储',
     '预签名 URL 与客户端直传',
     '附件权限与安全下载',
-    '大文件分片上传与断点续传',
+    '分片上传与断点续传',
   ]),
   advancedTopic('06', 'performance', '性能调优与可观测性', [
-    '性能指标与瓶颈分析',
-    'k6 压力测试',
-    '数据库与连接池调优',
-    'OpenTelemetry 链路追踪',
+    'P95 与延迟分布',
+    'k6 与并发压测',
+    'SQL 查询与连接池调优',
+    'OpenTelemetry 与链路追踪',
     'Prometheus 与 Grafana 监控',
   ]),
 ]
@@ -137,10 +159,10 @@ const sidebar = [
   { text: '环境准备', link: '/guide/' },
   { text: '学习路线', link: '/roadmap/' },
   { text: '01　NestJS 核心上手', collapsed: false, items: nestStage01 },
-  { text: '02　深入 DI、请求管道与测试', collapsed: true, items: nestStage02 },
+  { text: '02　依赖注入、请求处理与测试', collapsed: true, items: nestStage02 },
   { text: '03　数据库与多租户建模', collapsed: true, items: nestStage03 },
   { text: '04　认证、授权与多租户隔离', collapsed: true, items: nestStage04 },
-  { text: '05　工程化与生产能力', collapsed: true, items: nestStage05 },
+  { text: '05　接口契约、可靠性与部署', collapsed: true, items: nestStage05 },
   {
     text: '进阶实战（选修）',
     collapsed: true,
@@ -160,21 +182,25 @@ const sidebar = [
   },
   {
     text: '后端基础与核心原理',
+    link: '/concepts/',
     collapsed: true,
     items: [
-      { text: 'JavaScript 与 TypeScript', link: '/concepts/language' },
-      { text: 'Node.js 与操作系统', link: '/concepts/runtime' },
-      { text: '计算机网络与 HTTP', link: '/concepts/network' },
-      { text: '软件设计与框架原理', link: '/concepts/design' },
-      { text: '数据库与存储原理', link: '/concepts/storage' },
-      { text: 'Web 安全与身份体系', link: '/concepts/security' },
-      { text: '并发与系统可靠性', link: '/concepts/reliability' },
+      { text: '对象引用与 TypeScript 类型收窄', link: '/concepts/language' },
+      { text: 'Node.js 线程与流的背压', link: '/concepts/runtime' },
+      { text: 'HTTP 条件请求与缓存', link: '/concepts/network' },
+      { text: 'HTTP 参数与响应状态码', link: '/concepts/http' },
+      { text: '共享状态与对象生命周期', link: '/concepts/design' },
+      { text: 'Mini IoC 与循环依赖', link: '/concepts/ioc' },
+      { text: 'Reflect 元数据与依赖注入', link: '/concepts/metadata' },
+      { text: '索引、事务快照与 WAL', link: '/concepts/storage' },
+      { text: 'JWT 身份与资源权限', link: '/concepts/security' },
+      { text: '请求重试与幂等键', link: '/concepts/reliability' },
     ],
   },
 ]
 
-// 选修课打开时，先收起主线第一章，给当前专题留出空间。
-const electiveSidebar = sidebar.map((section) =>
+// 离开第一章后，把侧栏的空间留给正在读的章节。
+const readingSidebar = sidebar.map((section) =>
   section.items === nestStage01 ? { ...section, collapsed: true } : section,
 )
 
@@ -206,11 +232,13 @@ export default defineConfig({
       { text: 'GitHub', link: 'https://github.com/Murmureeee/nest-course' },
     ],
     sidebar: {
-      '/extensions/': electiveSidebar,
-      '/roadmap/extensions.md': electiveSidebar,
-      '/nest/06/': electiveSidebar,
-      '/roadmap/06.md': electiveSidebar,
-      '/specs/starter.md': electiveSidebar,
+      '/extensions/': readingSidebar,
+      '/concepts/': readingSidebar,
+      '/roadmap/extensions.md': readingSidebar,
+      '/nest/01/': sidebar,
+      '/nest/': readingSidebar,
+      '/roadmap/06.md': readingSidebar,
+      '/specs/starter.md': readingSidebar,
       '/': sidebar,
     },
     notFound: {

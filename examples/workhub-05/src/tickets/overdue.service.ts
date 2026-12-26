@@ -18,7 +18,11 @@ export class OverdueService {
   @Interval(5000)
   async check() {
     const url = this.config.get('NOTIFY_URL')
-    if (!url || this.running || this.stopped) return
+    if (!url || this.stopped) return
+    if (this.running) {
+      log.info({ event: 'scan.skipped' })
+      return
+    }
     this.running = this.scan(url)
     try {
       await this.running

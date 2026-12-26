@@ -1,0 +1,4 @@
+{
+  "extends": "../tsconfig.practice.json",
+  "include": ["../src/practice/realtime/**/*.ts"]
+}

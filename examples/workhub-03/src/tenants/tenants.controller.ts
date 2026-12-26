@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common'
 
+import { Roles } from '../common/roles.decorator.js'
 import {
   type AddMemberDto,
   AddMemberSchema,
@@ -18,6 +19,7 @@ export class TenantsController {
   }
 
   @Post()
+  @Roles('admin')
   create(@Body({ schema: CreateTenantSchema }) dto: CreateTenantDto) {
     return this.tenantsService.create(dto)
   }
@@ -28,6 +30,7 @@ export class TenantsController {
   }
 
   @Post(':tenantId/members')
+  @Roles('admin')
   addMember(
     @Param('tenantId', ParseUUIDPipe) tenantId: string,
     @Body({ schema: AddMemberSchema }) dto: AddMemberDto,

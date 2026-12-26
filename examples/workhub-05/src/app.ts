@@ -1,7 +1,7 @@
-import 'reflect-metadata'
 import { StandardSchemaValidationPipe } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify'
+import 'reflect-metadata'
 
 import { AppModule, type AppModuleOptions } from './app.module.js'
 import { mountDocs } from './common/claim-api.js'

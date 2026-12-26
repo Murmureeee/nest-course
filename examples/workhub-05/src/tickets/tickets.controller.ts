@@ -15,6 +15,8 @@ import { Roles } from '../auth/auth.decorators.js'
 import {
   type CreateTicketDto,
   CreateTicketSchema,
+  type ListTicketsCursorQuery,
+  ListTicketsCursorQuerySchema,
   type ListTicketsQuery,
   ListTicketsQuerySchema,
   type UpdateTicketDto,
@@ -28,7 +30,17 @@ export class TicketsController {
 
   @Get()
   findAll(@Query({ schema: ListTicketsQuerySchema }) query: ListTicketsQuery) {
-    return this.ticketsService.findAll(query)
+    return this.ticketsService.findAllOffset(query)
+  }
+
+  @Get('stats')
+  stats() {
+    return this.ticketsService.stats()
+  }
+
+  @Get('cursor')
+  findAllCursor(@Query({ schema: ListTicketsCursorQuerySchema }) query: ListTicketsCursorQuery) {
+    return this.ticketsService.findAllCursor(query)
   }
 
   @Get('open-count')

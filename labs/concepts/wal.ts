@@ -15,11 +15,12 @@ try {
     [id],
   )
   const records = update.rows[0]?.['QUERY PLAN'][0]?.Plan['WAL Records']
-  await db.query('ROLLBACK')
+  const commit = process.argv.includes('--commit')
+  await db.query(commit ? 'COMMIT' : 'ROLLBACK')
   const result = await db.query<{ state: string }>('SELECT state FROM notes WHERE id = $1', [id])
-  console.log('更新产生的 WAL 记录', records, '回滚后', result.rows[0]?.state)
+  console.log('更新产生的 WAL 记录', records, commit ? '提交后' : '回滚后', result.rows[0]?.state)
   assert.ok(records && records > 0)
-  assert.equal(result.rows[0]?.state, 'open')
+  assert.equal(result.rows[0]?.state, commit ? 'claimed' : 'open')
   await db.query('DELETE FROM notes WHERE id = $1', [id])
 } finally {
   await db.end()

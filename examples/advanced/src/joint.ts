@@ -5,6 +5,7 @@ import { WebSocket } from 'ws'
 import { z } from 'zod'
 
 import { AttachmentNotices, Attachments } from './files/attachments.js'
+import { Catalog } from './files/catalog.js'
 import { Objects } from './files/objects.js'
 import { exercise } from './files/scenario.js'
 import { openLab } from './lab.js'
@@ -12,7 +13,7 @@ import { Gateway } from './realtime/gateway.js'
 
 const lab = await openLab(
   [Attachments],
-  [Objects, Gateway, { provide: AttachmentNotices, useExisting: Gateway }],
+  [Objects, Catalog, Gateway, { provide: AttachmentNotices, useExisting: Gateway }],
 )
 const clients: WebSocket[] = []
 const endpoint = lab.url.replace('http:', 'ws:') + '/events'

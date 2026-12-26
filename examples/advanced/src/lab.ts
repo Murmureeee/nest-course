@@ -1,7 +1,13 @@
 import 'reflect-metadata'
 import { randomUUID } from 'node:crypto'
 
-import { Module, type Provider, StandardSchemaValidationPipe, type Type } from '@nestjs/common'
+import {
+  Module,
+  type ModuleMetadata,
+  type Provider,
+  StandardSchemaValidationPipe,
+  type Type,
+} from '@nestjs/common'
 import { APP_FILTER, APP_GUARD, NestFactory } from '@nestjs/core'
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify'
 
@@ -9,6 +15,7 @@ import { JwtAuthGuard } from '../../workhub-05/dist/auth/jwt-auth.guard.js'
 import { RolesGuard } from '../../workhub-05/dist/auth/roles.guard.js'
 import { TenantGuard } from '../../workhub-05/dist/auth/tenant.guard.js'
 import { TokenService } from '../../workhub-05/dist/auth/token.service.js'
+import { RequestContextModule } from '../../workhub-05/dist/common/context.module.js'
 import { HttpExceptionFilter } from '../../workhub-05/dist/common/http-exception.filter.js'
 import { requestIdMiddleware } from '../../workhub-05/dist/common/request-id.middleware.js'
 import { tenantContextMiddleware } from '../../workhub-05/dist/common/tenant-context.js'
@@ -20,6 +27,7 @@ import { PrismaService } from '../../workhub-05/dist/prisma/prisma.service.js'
 export const database = 'postgresql://workhub_app:local_lab@127.0.0.1:55407/course'
 
 interface LabOptions {
+  imports?: ModuleMetadata['imports']
   port?: number
   setup?: (app: NestFastifyApplication) => Promise<void>
 }
@@ -31,8 +39,15 @@ export async function openLab(
 ) {
   @Module({
     imports: [
-      AppConfigModule.forRoot({ DATABASE_URL: database, JWT_SECRET: randomUUID() }),
+      AppConfigModule.forRoot({
+        DATABASE_URL: database,
+        JWT_SECRET: randomUUID(),
+        REDIS_PORT: '56307',
+        WORKER_ENABLED: 'false',
+      }),
       PrismaModule,
+      RequestContextModule,
+      ...(options.imports ?? []),
     ],
     controllers,
     providers: [

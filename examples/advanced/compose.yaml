@@ -14,8 +14,21 @@ services:
       - ../workhub-05/prisma/migrations/20260102000000_soft_delete/migration.sql:/docker-entrypoint-initdb.d/20-audit.sql:ro
       - ./fixtures.sql:/docker-entrypoint-initdb.d/30-fixtures.sql:ro
       - ./outbox.sql:/docker-entrypoint-initdb.d/40-outbox.sql:ro
+      - ./attachments.sql:/opt/course/attachments.sql:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U lab_owner -d course']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:8-alpine
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    ports:
+      - '127.0.0.1:56307:6379'
+    volumes:
+      - notices:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 2s
       timeout: 3s
       retries: 30
@@ -109,3 +122,4 @@ volumes:
   data:
   queue:
   objects:
+  notices:

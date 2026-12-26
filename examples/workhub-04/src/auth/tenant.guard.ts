@@ -13,7 +13,7 @@ import { type TenantScope, TenantContextService } from '../common/tenant-context
 import { PrismaService } from '../prisma/prisma.service.js'
 import { IS_PUBLIC_KEY, SKIP_TENANT_KEY } from './auth.decorators.js'
 
-const UuidSchema = z.string().uuid()
+const UuidSchema = z.uuid()
 
 @Injectable()
 export class TenantGuard implements CanActivate {
