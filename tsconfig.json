@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.base.json",
   "exclude": [
+    "examples/advanced",
     "examples/meta",
     "examples/standard",
     "examples/workhub-01",

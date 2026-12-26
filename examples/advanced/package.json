@@ -1,0 +1,39 @@
+{
+  "name": "@course/advanced",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "db:up": "docker compose up -d --wait postgres",
+    "queue:up": "docker compose up -d --wait postgres rabbit",
+    "files:up": "docker compose up -d --wait postgres storage",
+    "down": "docker compose down",
+    "nest": "node dist/nest/run.js",
+    "architecture": "node dist/architecture/run.js",
+    "distributed": "node dist/distributed/run.js",
+    "realtime": "node dist/realtime/run.js",
+    "performance": "node dist/performance/run.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1197.0",
+    "@aws-sdk/s3-request-presigner": "3.1197.0",
+    "@nestjs/common": "12.7.6",
+    "@nestjs/core": "12.7.6",
+    "@nestjs/platform-fastify": "12.7.6",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/sdk-trace": "3.2.0",
+    "amqplib": "2.4.4",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "ws": "8.23.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/k6": "1.3.1",
+    "@types/node": "24.19.3",
+    "@types/pg": "8.23.1",
+    "@types/ws": "8.18.2",
+    "typescript": "6.0.3"
+  }
+}

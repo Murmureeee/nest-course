@@ -5,11 +5,13 @@ next: false
 
 # 进阶实战（Extensions）
 
-::: info 规划中 · 五个独立选修专题
+::: info 五个独立专题已开放
 每个专题都从[阶段 05](./05.md) 完成的 WorkHub 单独出发。按工作需要选一个问题即可，不必按顺序学习，也不需要把上一个专题的代码合进来。完成[毕业 CLI](./06.md) 不依赖这些专题。
 :::
 
 ## NestJS 高级特性 {#nest}
+
+[开始实战 · 给通知加一个新渠道](../extensions/nest.md)
 
 **新增一种通知渠道，每次都要修改通知分发逻辑吗？**
 
@@ -22,6 +24,8 @@ next: false
 
 ## 企业架构与设计模式 {#architecture}
 
+[开始实战 · 这张工单得先批再领](../extensions/architecture.md)
+
 **工单领取要增加审批规则，怎么避免规则散落在控制器、数据库查询和通知代码中？**
 
 回顾[并发领取](../nest/03/10.md)和[资源归属检查](../nest/04/05.md)。主线在服务里完成领取流程，本专题用一次需求变更判断哪些规则值得独立出来。
@@ -32,6 +36,8 @@ next: false
 **验收**　不用连接数据库也能测试审批规则。换回 Prisma 后，再用两个并发请求验证同一工单仍然只能由一人领取。
 
 ## 微服务与分布式系统 {#distributed}
+
+[开始实战 · 工单领到了，消息去哪了？](../extensions/distributed.md)
 
 **工单已提交，通知还没发出去，服务就停了。重启后怎么找回这条消息？**
 
@@ -44,16 +50,20 @@ next: false
 
 ## 实时通信与文件存储 {#realtime}
 
+[开始实战 · 切了公司，怎么还在弹旧工单？](../extensions/realtime.md)
+
 **工单有了附件，在线同事怎么及时得知？切换公司后还能申请下载吗？**
 
 先理解[租户上下文](../nest/04/04.md)与[角色和资源权限](../nest/04/05.md)。主线验证 HTTP 请求的访问范围，本专题把同样的限制延伸到长连接和文件访问。
 
 - 用 WebSocket 网关向有权限的成员推送工单变更，切换租户时更新订阅。
-- 用 S3 或 MinIO 保存附件，在签发限时上传或下载链接前校验工单归属。
+- 用本机的 S3 兼容存储 RustFS 保存附件，在签发限时上传或下载链接前校验工单归属。
 
 **验收**　打开两个公司的会话，上传一份附件。只有获准的会话收到通知，另一家公司即使知道附件编号也无法申请下载链接。过期链接无法再次用于下载。
 
 ## 性能调优与可观测性 {#performance}
+
+[开始实战 · 慢了 190 毫秒，该加索引吗？](../extensions/performance.md)
 
 **列表接口偶尔很慢，时间花在排队、执行 SQL，还是处理响应？**
 
@@ -63,6 +73,29 @@ next: false
 - 用 OpenTelemetry 追踪一次慢请求，对照连接池等待和 SQL 执行耗时，再决定是否调整查询或索引。
 
 **验收**　只改动一个因素，在同样负载下复测。拿出前后两组数据和一条请求轨迹，说明改动是否有效，有没有以更高的错误率换取更快的响应。
+
+## 练习环境怎么选？ {#lab}
+
+[安装好仓库依赖](../guide/index.md)后，每个专题从仓库根目录的新终端开始。`pnpm advanced:build` 先编译阶段 05，接着编译 `examples/advanced`。本专题代码有改动时，在 `examples/advanced` 执行 `pnpm run build` 再重试。
+
+| 想练习 | 在 `examples/advanced` 执行 | 需要准备 |
+| --- | --- | --- |
+| 通知渠道 | `pnpm run nest` | 只用 Node.js |
+| 工单审批 | `pnpm run db:up`，再执行 `pnpm run architecture` | PostgreSQL |
+| 可靠投递 | `pnpm run queue:up`，再执行 `pnpm run distributed` | PostgreSQL 和 RabbitMQ |
+| 附件推送 | `pnpm run files:up`，再执行 `pnpm run realtime` | PostgreSQL 和 RustFS |
+| 列表性能 | `pnpm run db:up`，再执行 `pnpm run performance` | PostgreSQL 和 k6 |
+
+后四项启动 Docker Desktop 即可，脚本会自动创建和关闭临时 HTTP 服务。只用当前选修需要的容器，端口分别为 PostgreSQL `55407`、RabbitMQ `55672`、RustFS `59000`。`pnpm run down` 停止这个选修项目中的服务并保留数据卷。练习配置和账号只供本机使用。
+
+::: details 为什么能跳过前一个专题？它和我的 workhub 有什么关系？
+
+打开 `examples/advanced/compose.yaml`。首次启动专用空库时，PostgreSQL 先执行 05 的两份迁移 SQL，再写入练习数据。`acme` 和 `nova` 用来验证公司隔离，`desk` 用来审批，`bench` 有 5,000 张固定工单。应用用普通角色 `workhub_app` 连接。它不读你自己工程的连接串。
+
+`src/lab.ts` 负责搭好共同的练习环境。每次只挂本专题的路由，直接借用 05 的配置、Prisma、令牌、租户上下文、三个守卫、异常处理和请求编号。脚本为预置账号签发短期测试令牌，略过密码登录。各专题的通知、缓存或附件状态按课内说明单独验证。
+
+<<< @/../examples/advanced/src/lab.ts
+:::
 
 ---
 

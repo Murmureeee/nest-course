@@ -19,7 +19,7 @@
 | [05 工程化与生产能力](docs/roadmap/05.md) | 日志、缓存、队列与部署 | [11 课参考工程](examples/workhub-05/) |
 | [06 毕业项目 · 自建脚手架 CLI](docs/roadmap/06.md) | 生成独立的 Minimal 或 Standard 工程并开发新业务 | [8 课与 CLI](packages/create-nest-kit/) |
 
-- [进阶实战](docs/roadmap/extensions.md)有五个独立专题大纲，按需选择。起点为阶段 05 的完成版。
+- [进阶实战](docs/roadmap/extensions.md)有五个独立专题，按需选择。[选修示例](examples/advanced/)沿用 05 的模块和表结构，练习库和主线分开。
 - [后端基础与核心原理](docs/concepts/index.md)有七个专题方向，附可独立运行的实验，随时查阅。
 
 ## 毕业交付
@@ -42,6 +42,7 @@ pnpm install --frozen-lockfile
 | --- | --- |
 | `pnpm dev` | 启动本地文档站，默认地址为 `http://127.0.0.1:5173` |
 | `pnpm workhub:dev` | 启动阶段 01 参考工程，访问 `http://127.0.0.1:3000/health` |
+| `pnpm advanced:build` | 编译阶段 05 与五个选修示例，外部服务按专题单独启动 |
 | `pnpm test` | 运行 WorkHub、CLI、书签与独立实验的测试 |
 | `pnpm check` | 检查类型、Lint、格式，运行测试并构建文档、检查死链 |
 

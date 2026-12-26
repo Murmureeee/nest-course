@@ -1,0 +1,55 @@
+name: workhub-extensions
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: lab_owner
+      POSTGRES_PASSWORD: local_owner
+      POSTGRES_DB: course
+    ports:
+      - '127.0.0.1:55407:5432'
+    volumes:
+      - data:/var/lib/postgresql
+      - ../workhub-05/prisma/migrations/20260101000000_init_auth_rls/migration.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ../workhub-05/prisma/migrations/20260102000000_soft_delete/migration.sql:/docker-entrypoint-initdb.d/20-audit.sql:ro
+      - ./fixtures.sql:/docker-entrypoint-initdb.d/30-fixtures.sql:ro
+      - ./outbox.sql:/docker-entrypoint-initdb.d/40-outbox.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U lab_owner -d course']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  rabbit:
+    image: rabbitmq:4-alpine
+    hostname: course-rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: course
+      RABBITMQ_DEFAULT_PASS: local_queue
+    ports:
+      - '127.0.0.1:55672:5672'
+    volumes:
+      - queue:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'check_port_connectivity']
+      interval: 4s
+      timeout: 8s
+      retries: 25
+  storage:
+    image: rustfs/rustfs@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+    environment:
+      RUSTFS_ACCESS_KEY: coursefiles
+      RUSTFS_SECRET_KEY: local_course_files
+      RUSTFS_VOLUMES: /data
+    ports:
+      - '127.0.0.1:59000:9000'
+    volumes:
+      - objects:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:9000/health']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  data:
+  queue:
+  objects:

@@ -88,11 +88,11 @@ const sidebar = [
     text: '进阶实战（选修）',
     collapsed: true,
     items: [
-      { text: 'NestJS 高级特性', link: '/roadmap/extensions#nest' },
-      { text: '企业架构与设计模式', link: '/roadmap/extensions#architecture' },
-      { text: '微服务与分布式系统', link: '/roadmap/extensions#distributed' },
-      { text: '实时通信与文件存储', link: '/roadmap/extensions#realtime' },
-      { text: '性能调优与可观测性', link: '/roadmap/extensions#performance' },
+      { text: 'NestJS 高级特性', link: '/extensions/nest' },
+      { text: '企业架构与设计模式', link: '/extensions/architecture' },
+      { text: '微服务与分布式系统', link: '/extensions/distributed' },
+      { text: '实时通信与文件存储', link: '/extensions/realtime' },
+      { text: '性能调优与可观测性', link: '/extensions/performance' },
     ],
   },
   {

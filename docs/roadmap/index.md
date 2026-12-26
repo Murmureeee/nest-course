@@ -23,7 +23,7 @@
 
 ## 进阶实战 · 选修 {#extensions}
 
-[五个专题大纲](./extensions.md)都从阶段 05 的完成版出发，任选其一，不影响毕业。希望扩展框架就看 [NestJS 高级特性](./extensions.md#nest)，业务规则变复杂时看[企业架构与设计模式](./extensions.md#architecture)。也可以单独解决[通知可靠投递](./extensions.md#distributed)、[实时推送与附件管理](./extensions.md#realtime)或[接口变慢](./extensions.md#performance)的问题。
+[五个独立实战](./extensions.md)都从阶段 05 的完成版出发，任选其一，不影响毕业。希望扩展框架就看 [NestJS 高级特性](../extensions/nest.md)，业务规则变复杂时看[企业架构与设计模式](../extensions/architecture.md)。也可以单独解决[通知可靠投递](../extensions/distributed.md)、[实时推送与附件管理](../extensions/realtime.md)或[接口变慢](../extensions/performance.md)的问题。
 
 ## 后端基础与核心原理 · 随时查阅 {#concepts}
 
