@@ -146,7 +146,7 @@ export class TicketsService {
       if (dto.status !== undefined) data.status = dto.status
 
       return tx.ticket.update({
-        where: { id },
+        where: { id, tenantId },
         data,
         select: TICKET_PUBLIC_SELECT,
       })
@@ -181,7 +181,7 @@ export class TicketsService {
       }
 
       return tx.ticket.findUniqueOrThrow({
-        where: { id },
+        where: { id, tenantId },
         select: TICKET_PUBLIC_SELECT,
       })
     })

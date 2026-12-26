@@ -168,13 +168,23 @@ function createFakeAuthPrisma() {
 
   const tables = {
     user: {
-      create: async ({ data }: { data: { name: string; email: string; passwordHash: string } }) => {
+      create: async ({
+        data,
+        select,
+      }: {
+        data: { name: string; email: string; passwordHash: string }
+        select?: Partial<Record<keyof FakeUser, boolean>>
+      }) => {
         if (users.some((u) => u.email === data.email)) {
           throw Object.assign(new Error('Unique email'), { code: 'P2002' })
         }
         const u: FakeUser = { id: randomUUID(), ...data, createdAt: nextTime() }
         users.push(u)
-        return { id: u.id, name: u.name, email: u.email, createdAt: u.createdAt }
+        // 和真实查询一样，没写 select 就返回所有标量字段。由被测服务决定公开哪些字段。
+        if (!select) return u
+        return Object.fromEntries(
+          Object.entries(u).filter(([key]) => select[key as keyof FakeUser]),
+        )
       },
       findUnique: async ({ where }: { where: { email: string } }) =>
         users.find((u) => u.email === where.email) ?? null,
@@ -218,13 +228,20 @@ function createFakeAuthPrisma() {
         where,
         data,
       }: {
-        where: { id?: string; familyId?: string; tokenHash?: string; revokedAt: null }
+        where: {
+          id?: string
+          familyId?: string
+          tokenHash?: string
+          userId?: string
+          revokedAt: null
+        }
         data: { revokedAt: Date }
       }) => {
         const matches = sessions.filter(
           (s) =>
             s.revokedAt === null &&
             (!where.id || s.id === where.id) &&
+            (!where.userId || s.userId === where.userId) &&
             (!where.familyId || s.familyId === where.familyId) &&
             (!where.tokenHash || s.tokenHash === where.tokenHash),
         )
@@ -285,7 +302,7 @@ beforeAll(async () => {
 })
 
 describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
-  it('迁移 SQL 启用并强制执行 PostgreSQL RLS 策略（含标量子查询优化与 WITH CHECK）', () => {
+  it('迁移 SQL 文本包含 RLS 开关、租户策略和写入条件', () => {
     const sql = readFileSync(
       'examples/workhub-04/prisma/migrations/20260101000000_init_auth_rls/migration.sql',
       'utf8',
@@ -305,8 +322,32 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
     expect(await loaded.verifyPassword('WrongPass!', h1)).toBe(false)
   })
 
-  it('端到端安全渗透：注册登录、Refresh 轮换防重放、租户切换、RBAC 与资源归属隔离', async () => {
+  it('会话替身按用户撤销时覆盖该用户的所有设备，保留另一账号的会话', async () => {
+    const { refreshSession } = createFakeAuthPrisma()
+    const openSession = (userId: string) =>
+      refreshSession.create({
+        data: { userId, familyId: randomUUID(), tokenHash: randomUUID(), expiresAt: new Date() },
+      })
+    const first = await openSession('lin')
+    const second = await openSession('lin')
+    const other = await openSession('bo')
+    const now = new Date()
+    const result = await refreshSession.updateMany({
+      where: { userId: 'lin', revokedAt: null },
+      data: { revokedAt: now },
+    })
+    expect(result.count).toBe(2)
+    expect(first.revokedAt).toEqual(now)
+    expect(second.revokedAt).toEqual(now)
+    expect(other.revokedAt).toBeNull()
+  })
+
+  it('用 Prisma 替身验证注册登录、刷新轮换与工单接口的租户和角色边界', async () => {
     const fakePrisma = createFakeAuthPrisma()
+    // 请求串行执行。每次只核对刚才这次请求，守卫拒绝时不应进入工单事务。
+    const expectTenantCalls = (...tenantIds: string[]) => {
+      expect(fakePrisma.rlsLog.splice(0)).toEqual(tenantIds)
+    }
     const acmeId = randomUUID()
     const novaId = randomUUID()
     fakePrisma.tenants.push(
@@ -315,7 +356,11 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
     )
 
     const moduleRef = await Test.createTestingModule({
-      imports: [loaded.AppModule.register({ env: { NODE_ENV: 'test' } }) as never],
+      imports: [
+        loaded.AppModule.register({
+          env: { NODE_ENV: 'test', DATABASE_URL: 'postgresql://localhost/workhub_test' },
+        }) as never,
+      ],
     })
       .overrideProvider(loaded.PrismaService)
       .useValue(fakePrisma)
@@ -334,6 +379,7 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
       // 1. @Public() 健康检查免登录；受保护接口无 Token 必报 401
       expect((await app.inject({ method: 'GET', url: '/health' })).statusCode).toBe(200)
       expect((await app.inject({ method: 'GET', url: '/api/tickets' })).statusCode).toBe(401)
+      expectTenantCalls()
 
       // 2. 注册两位用户（验证响应不含 passwordHash）
       const regLin = await app.inject({
@@ -408,8 +454,9 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
       })
       expect(myTenants.statusCode).toBe(200)
       expect(myTenants.json()).toHaveLength(2)
+      expectTenantCalls()
 
-      // 5. 跨租户渗透 1：Bo 伪造 X-Tenant-Id 为 Acme -> TenantGuard 立刻 403！
+      // 5. Bo 没有 Acme 的成员资格，TenantGuard 拒绝进入。
       const forgedTenant = await app.inject({
         method: 'GET',
         url: '/api/tickets',
@@ -419,6 +466,7 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
         },
       })
       expect(forgedTenant.statusCode).toBe(403)
+      expectTenantCalls()
 
       // 6. Lin 在 Acme 创建工单，Bo 在 Nova 创建工单
       const acmeTicket = (
@@ -433,6 +481,7 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
         })
       ).json<{ id: string; tenantId: string }>()
       expect(acmeTicket.tenantId).toBe(acmeId)
+      expectTenantCalls(acmeId)
 
       const novaTicket = (
         await app.inject({
@@ -446,7 +495,10 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
         })
       ).json<{ id: string; tenantId: string }>()
 
-      // 7. 跨租户渗透 2：Lin 切换到 Nova 后，绝对看不到 Acme 的工单（列表不含，详情返回 404）
+      expect(novaTicket.tenantId).toBe(novaId)
+      expectTenantCalls(novaId)
+
+      // 7. Lin 切换到 Nova 后，Acme 的工单不在列表中，详情返回 404。
       const novaList = (
         await app.inject({
           method: 'GET',
@@ -458,6 +510,7 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
         })
       ).json<{ id: string }[]>()
       expect(novaList.map((t) => t.id)).toEqual([novaTicket.id])
+      expectTenantCalls(novaId)
 
       const crossDetail = await app.inject({
         method: 'GET',
@@ -468,6 +521,7 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
         },
       })
       expect(crossDetail.statusCode).toBe(404)
+      expectTenantCalls(novaId)
 
       // 8. 角色随租户切换 + 资源归属（ABAC）：
       // Lin 在 Nova 是 member：不能修改 Bo 创建的工单(403)，也不能删除工单(403)
@@ -481,6 +535,7 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
         payload: { title: '试图篡改' },
       })
       expect(memberEditOthers.statusCode).toBe(403)
+      expectTenantCalls(novaId)
 
       const memberDelete = await app.inject({
         method: 'DELETE',
@@ -491,6 +546,38 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
         },
       })
       expect(memberDelete.statusCode).toBe(403)
+      expectTenantCalls()
+
+      // 同一位普通成员可以修改自己在 Nova 提交的工单。
+      const linInNova = { authorization: `Bearer ${newTokens.accessToken}`, 'x-tenant-id': novaId }
+      const created = await app.inject({
+        method: 'POST',
+        url: '/api/tickets',
+        headers: linInNova,
+        payload: { title: 'Lin 的投影仪报修单' },
+      })
+      expect(created.statusCode).toBe(201)
+      expect(created.json()).toMatchObject({ createdById: lin.id, tenantId: novaId })
+      expectTenantCalls(novaId)
+      const editOwn = await app.inject({
+        method: 'PATCH',
+        url: `/api/tickets/${created.json<{ id: string }>().id}`,
+        headers: linInNova,
+        payload: { description: '需要转接线' },
+      })
+      expect(editOwn.statusCode).toBe(200)
+      expect(editOwn.json()).toMatchObject({ description: '需要转接线' })
+      expectTenantCalls(novaId)
+
+      // 切回 Acme 后，领取人来自当前登录账号。
+      const claim = await app.inject({
+        method: 'POST',
+        url: `/api/tickets/${acmeTicket.id}/claim`,
+        headers: { authorization: `Bearer ${newTokens.accessToken}`, 'x-tenant-id': acmeId },
+      })
+      expect(claim.statusCode).toBe(200)
+      expect(claim.json()).toMatchObject({ assigneeId: lin.id, status: 'in_progress' })
+      expectTenantCalls(acmeId)
 
       // Lin 切回 Acme（owner 角色）：有权删除 Acme 自己的工单 -> 204！
       const ownerDelete = await app.inject({
@@ -502,10 +589,7 @@ describe('WorkHub 阶段 04 · 认证、授权与多租户隔离', () => {
         },
       })
       expect(ownerDelete.statusCode).toBe(204)
-
-      // 确认所有工单读写均经过 withTenant 设置了租户上下文
-      expect(fakePrisma.rlsLog).toContain(acmeId)
-      expect(fakePrisma.rlsLog).toContain(novaId)
+      expectTenantCalls(acmeId)
     } finally {
       await app.close()
     }

@@ -1,17 +1,16 @@
 import { PrismaPg } from '@prisma/adapter-pg'
 
-import { hashPassword } from '../src/auth/password.util.js'
-import { PrismaClient } from '../src/generated/prisma/client.js'
+import { hashPassword } from '../dist/auth/password.util.js'
+import { PrismaClient } from '../dist/generated/prisma/client.js'
 
-const connectionString =
-  process.env['DATABASE_URL'] ??
-  'postgresql://workhub:workhub_dev_password@127.0.0.1:5432/workhub?schema=public'
+const connectionString = process.env['DATABASE_URL']
+if (!connectionString) throw new Error('请在当前工程的 .env 中配置 DATABASE_URL')
 
 const adapter = new PrismaPg({ connectionString })
 const prisma = new PrismaClient({ adapter })
 
 async function main() {
-  const demoPassword = await hashPassword('Workhub123!')
+  const demoPassword = 'Workhub123!'
 
   const acme = await prisma.tenant.upsert({
     where: { slug: 'acme' },
@@ -27,12 +26,20 @@ async function main() {
   const lin = await prisma.user.upsert({
     where: { email: 'lin@workhub.local' },
     update: {},
-    create: { name: 'Lin', email: 'lin@workhub.local', passwordHash: demoPassword },
+    create: {
+      name: 'Lin',
+      email: 'lin@workhub.local',
+      passwordHash: await hashPassword(demoPassword),
+    },
   })
   const bo = await prisma.user.upsert({
     where: { email: 'bo@workhub.local' },
     update: {},
-    create: { name: 'Bo', email: 'bo@workhub.local', passwordHash: demoPassword },
+    create: {
+      name: 'Bo',
+      email: 'bo@workhub.local',
+      passwordHash: await hashPassword(demoPassword),
+    },
   })
 
   // Lin 在 Acme 是 owner，在 Nova 是普通 member；Bo 只在 Nova 是 owner

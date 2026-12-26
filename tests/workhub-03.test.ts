@@ -258,8 +258,8 @@ function createFakePrisma() {
         const found = tickets.find((t) => t.id === where.id && t.tenantId === where.tenantId)
         return found ? hydrateTicket(found) : null
       },
-      findUniqueOrThrow: async ({ where }: { where: { id: string } }) => {
-        const found = tickets.find((t) => t.id === where.id)
+      findUniqueOrThrow: async ({ where }: { where: { id: string; tenantId: string } }) => {
+        const found = tickets.find((t) => t.id === where.id && t.tenantId === where.tenantId)
         if (!found) throw prismaError('P2025')
         return hydrateTicket(found)
       },
@@ -285,10 +285,10 @@ function createFakePrisma() {
         where,
         data,
       }: {
-        where: { id: string }
+        where: { id: string; tenantId: string }
         data: Partial<Pick<FakeTicket, 'title' | 'description' | 'priority' | 'status'>>
       }) => {
-        const found = tickets.find((t) => t.id === where.id)
+        const found = tickets.find((t) => t.id === where.id && t.tenantId === where.tenantId)
         if (!found) throw prismaError('P2025')
         Object.assign(found, data, { updatedAt: nextTime() })
         return hydrateTicket(found)
@@ -371,7 +371,11 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
   it('覆盖多租户建库、跨租户边界、Offset/游标分页与并发领取防重（409）', async () => {
     const fakePrisma = createFakePrisma()
     const moduleRef = await Test.createTestingModule({
-      imports: [loaded.AppModule.register({ env: { NODE_ENV: 'test' } }) as never],
+      imports: [
+        loaded.AppModule.register({
+          env: { NODE_ENV: 'test', DATABASE_URL: 'postgresql://localhost/workhub_test' },
+        }) as never,
+      ],
     })
       .overrideProvider(loaded.PrismaService)
       .useValue(fakePrisma)
@@ -478,6 +482,13 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
         url: `/api/tenants/${nova.id}/tickets/${createdIds[0]}`,
       })
       expect(crossRead.statusCode).toBe(404)
+      const update = await app.inject({
+        method: 'PATCH',
+        url: `/api/tenants/${acme.id}/tickets/${createdIds[0]}`,
+        payload: { title: '已修改' },
+      })
+      expect(update.statusCode).toBe(200)
+      expect(update.json()).toMatchObject({ tenantId: acme.id, title: '已修改' })
 
       // Offset 分页
       const offsetPage = (
@@ -524,6 +535,18 @@ describe('WorkHub 阶段 03 · PostgreSQL 多租户建模与 Prisma 实战', () 
         }),
       ])
       expect([claimA.statusCode, claimB.statusCode].sort((a, b) => a - b)).toEqual([200, 409])
+      const winnerId = claimA.statusCode === 200 ? lin.id : mei.id
+      const detailUrl = `/api/tenants/${acme.id}/tickets/${createdIds[0]}`
+      for (const assigneeId of [lin.id, mei.id]) {
+        const retry = await app.inject({
+          method: 'POST',
+          url: `${detailUrl}/claim`,
+          payload: { assigneeId },
+        })
+        expect(retry.statusCode).toBe(409)
+      }
+      const detail = await app.inject({ method: 'GET', url: detailUrl })
+      expect(detail.json()).toMatchObject({ status: 'in_progress', assignee: { id: winnerId } })
     } finally {
       await app.close()
     }

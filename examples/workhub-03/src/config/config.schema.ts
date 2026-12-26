@@ -8,8 +8,7 @@ export const AppConfigSchema = z.object({
   DATABASE_URL: z
     .string()
     .trim()
-    .startsWith('postgresql://', 'DATABASE_URL 必须以 postgresql:// 开头')
-    .default('postgresql://workhub:workhub_dev_password@127.0.0.1:5432/workhub?schema=public'),
+    .startsWith('postgresql://', 'DATABASE_URL 必须以 postgresql:// 开头'),
 })
 
 export type AppConfig = z.output<typeof AppConfigSchema>

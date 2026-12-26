@@ -21,7 +21,7 @@ export class TicketsController {
     return this.ticketsService.findAll(query)
   }
 
-  // 静态路由必须写在 :id 动态路由之前，否则 "stats" 会被当成 id
+  // Fastify 优先匹配静态路由。把 stats 写在前面也方便移植到按声明顺序匹配的路由器。
   @Get('stats')
   getStats() {
     return this.ticketsService.getStats()

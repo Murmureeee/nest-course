@@ -46,7 +46,7 @@ const nestStage04 = [
   { text: '04.04 多租户成员校验与 AsyncLocalStorage', link: '/nest/04/04' },
   { text: '04.05 RBAC 角色守卫与资源归属检查', link: '/nest/04/05' },
   { text: '04.06 数据库兜底：PostgreSQL RLS 实战', link: '/nest/04/06' },
-  { text: '04.07 租户切换与跨租户渗透测试', link: '/nest/04/07' },
+  { text: '04.07 租户切换与跨租户访问测试', link: '/nest/04/07' },
 ]
 
 const sidebar = [

@@ -1,14 +1,17 @@
+import { existsSync } from 'node:fs'
+import { loadEnvFile } from 'node:process'
+
 import { defineConfig } from 'prisma/config'
+
+// 生成客户端可以离线进行。迁移必须使用当前工程的显式连接串。
+if (existsSync('.env')) loadEnvFile('.env')
+const url = process.env['DATABASE_URL']
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
-    seed: 'node --env-file=.env prisma/seed.ts',
+    seed: 'pnpm run db:seed',
   },
-  datasource: {
-    url:
-      process.env['DATABASE_URL'] ??
-      'postgresql://workhub:workhub_dev_password@127.0.0.1:5432/workhub?schema=public',
-  },
+  ...(url ? { datasource: { url } } : {}),
 })

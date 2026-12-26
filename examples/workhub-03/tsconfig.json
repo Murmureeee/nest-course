@@ -1,8 +1,7 @@
 {
   "extends": "../tsconfig.emit.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist"
+    "noEmit": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "prisma.config.ts", "prisma/*.ts", "scripts/*.ts"]
 }
