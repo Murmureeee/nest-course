@@ -2,13 +2,13 @@
 
 [在线阅读](https://murmureeee.github.io/nest-course/) · [环境准备](docs/guide/index.md) · [从 01.01 开始](docs/nest/01/01.md) · [学习路线](docs/roadmap/index.md) · [常见问题](docs/guide/handbook.md)
 
-一套给小团队自学的中文实战课。跟着 **WorkHub** 从单团队的工单接口走到多租户系统，最后把通用工程配置和模块提炼成自己的 **NestJS 启动脚手架 CLI**。
+一套给小团队自学的中文实战课。跟着 **WorkHub** 从单团队的工单接口走到多租户系统，最后把服务部署起来，交给同事试用。
 
 主线采用 NestJS 12、Fastify、Zod、Prisma、PostgreSQL 和 Vitest，使用 pnpm、严格 TypeScript、Oxlint 和 Oxfmt。
 
 ## 学习顺序
 
-只学主线即可毕业。01～06 共 53 课已全部开放。
+01～05 共 45 课已全部开放。完成 [05.11 的 WorkHub 交付](https://murmureeee.github.io/nest-course/nest/05/11.html#delivery)即可毕业。
 
 | 主线 | 交付内容 | 进度 |
 | --- | --- | --- |
@@ -17,16 +17,16 @@
 | [03 数据库与多租户建模](docs/roadmap/03.md) | 持久化、分页与并发领取 | [10 课参考工程](examples/workhub-03/) |
 | [04 认证、授权与多租户隔离](docs/roadmap/04.md) | 登录、租户切换、角色与数据隔离 | [7 课参考工程](examples/workhub-04/) |
 | [05 工程化与生产能力](docs/roadmap/05.md) | 日志、缓存、队列与部署 | [11 课参考工程](examples/workhub-05/) |
-| [06 毕业项目 · 自建脚手架 CLI](docs/roadmap/06.md) | 生成独立的 Minimal 或 Standard 工程并开发新业务 | [8 课与 CLI](packages/create-nest-kit/) |
 
 - [进阶实战](docs/roadmap/extensions.md)有五个独立专题，按需选择。[选修示例](examples/advanced/)沿用 05 的模块和表结构，练习库和主线分开。
+- [独立实战项目 · 自建 NestJS 脚手架 CLI](docs/roadmap/06.md)共 8 课，直接从[空目录](https://murmureeee.github.io/nest-course/nest/06/01.html)开始，无需准备 WorkHub。
 - [后端基础与核心原理](docs/concepts/index.md)有七个可独立学习的专题。[新增实验](labs/concepts/)从同一份对象、一次请求讲到事务与重试。
 
-## 毕业交付
+## 独立选修 · 自建脚手架 CLI
 
-[下载本地安装包](https://murmureeee.github.io/nest-course/downloads/create-nest-kit-1.0.0.tgz) · [使用说明](packages/create-nest-kit/README.md) · [书签服务](graduation/bookmarks/)
+[CLI 源码](packages/create-nest-kit/) · [下载本地安装包](https://murmureeee.github.io/nest-course/downloads/create-nest-kit-1.0.0.tgz) · [使用说明](packages/create-nest-kit/README.md) · [书签服务](graduation/bookmarks/)
 
-在课程仓库根目录执行 `pnpm kit:pack` 可以重新打包，生成物位于 `docs/public/downloads`。如需验证两种预设和全选组合，请按 [06.06](docs/nest/06/06.md) 准备本机专用 PostgreSQL 与 Redis。
+在课程仓库根目录执行 `pnpm kit:pack` 可以重新打包，生成物位于 `docs/public/downloads`。如需验证两种预设和全选组合，请按 [CLI 06](docs/nest/06/06.md) 准备本机专用 PostgreSQL 与 Redis。
 
 ## 本地使用
 

@@ -1,6 +1,8 @@
 # 环境准备
 
-先准备 Git、Node.js 和 pnpm，就能完成前两个阶段。到 [03.01](../nest/03/01.md) 再准备 Docker 和 PostgreSQL。
+跟着 WorkHub 学，先准备 Git、Node.js 和 pnpm 就能完成前两个阶段。到 [03.01](../nest/03/01.md) 再准备 Docker 和 PostgreSQL。
+
+只想写脚手架？直接看 [CLI 01 的准备步骤](../nest/06/01.md)，在空目录里开课，可以跳过下面的仓库安装。
 
 ## 1. 确认本机工具
 

@@ -63,15 +63,16 @@ const nestStage05 = [
   { text: '05.11 多阶段构建与 Compose 部署', link: '/nest/05/11' },
 ]
 
-const nestStage06 = [
-  { text: '06.01 命令行入口、参数与退出状态', link: '/nest/06/01' },
-  { text: '06.02 提炼独立的 Minimal 模板', link: '/nest/06/02' },
-  { text: '06.03 问答和参数共用生成计划', link: '/nest/06/03' },
-  { text: '06.04 写入新目录与冲突保护', link: '/nest/06/04' },
-  { text: '06.05 组合 Standard 和可选模块', link: '/nest/06/05' },
-  { text: '06.06 验收生成的独立工程', link: '/nest/06/06' },
-  { text: '06.07 打包和本地安装 CLI', link: '/nest/06/07' },
-  { text: '06.08 毕业实战 · 书签服务', link: '/nest/06/08' },
+// 保留原网址，已有书签仍可直接打开独立课程。
+const cliLessons = [
+  { text: 'CLI 01 命令行入口、参数与退出状态', link: '/nest/06/01' },
+  { text: 'CLI 02 提炼独立的 Minimal 模板', link: '/nest/06/02' },
+  { text: 'CLI 03 问答和参数共用生成计划', link: '/nest/06/03' },
+  { text: 'CLI 04 写入新目录与冲突保护', link: '/nest/06/04' },
+  { text: 'CLI 05 组合 Standard 和可选模块', link: '/nest/06/05' },
+  { text: 'CLI 06 验收生成的独立工程', link: '/nest/06/06' },
+  { text: 'CLI 07 打包和本地安装 CLI', link: '/nest/06/07' },
+  { text: 'CLI 08 用脚手架做书签服务', link: '/nest/06/08' },
 ]
 
 const sidebar = [
@@ -83,7 +84,6 @@ const sidebar = [
   { text: '03　数据库与多租户建模', collapsed: true, items: nestStage03 },
   { text: '04　认证、授权与多租户隔离', collapsed: true, items: nestStage04 },
   { text: '05　工程化与生产能力', collapsed: true, items: nestStage05 },
-  { text: '06　自建脚手架 CLI', collapsed: true, items: nestStage06 },
   {
     text: '进阶实战（选修）',
     collapsed: true,
@@ -93,6 +93,18 @@ const sidebar = [
       { text: '微服务与分布式系统', link: '/extensions/distributed' },
       { text: '实时通信与文件存储', link: '/extensions/realtime' },
       { text: '性能调优与可观测性', link: '/extensions/performance' },
+    ],
+  },
+  {
+    text: '独立实战项目（选修）',
+    collapsed: true,
+    items: [
+      {
+        text: '自建 NestJS 脚手架 CLI',
+        link: '/roadmap/06',
+        collapsed: false,
+        items: cliLessons,
+      },
     ],
   },
   {
@@ -110,11 +122,17 @@ const sidebar = [
   },
 ]
 
+// 从独立项目直接进入时，把屏幕留给当前的八课。
+const cliSidebar = sidebar.map((section) =>
+  section.items === nestStage01 ? { ...section, collapsed: true } : section,
+)
+
 export default defineConfig({
   base,
   lang: 'zh-CN',
   title: 'NestJS 实战课',
-  description: '用 WorkHub 多租户后端系统贯穿学习 NestJS，最终沉淀自己的项目脚手架 CLI',
+  description:
+    '从第一条 HTTP 请求到交付多租户后端 WorkHub。也可以单独学习如何编写 NestJS 脚手架 CLI。',
   head: [['link', { rel: 'icon', href: base + 'nest-lab.svg' }]],
   lastUpdated: false,
   themeConfig: {
@@ -136,7 +154,12 @@ export default defineConfig({
       },
       { text: 'GitHub', link: 'https://github.com/Murmureeee/nest-course' },
     ],
-    sidebar,
+    sidebar: {
+      '/nest/06/': cliSidebar,
+      '/roadmap/06.md': cliSidebar,
+      '/specs/starter.md': cliSidebar,
+      '/': sidebar,
+    },
     notFound: {
       title: '没有找到这一页',
       quote: '如果你打开的是旧版课程书签，可从首页的学习路线或后端基础与核心原理重新进入。',
