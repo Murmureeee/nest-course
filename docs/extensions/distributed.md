@@ -58,6 +58,22 @@ pnpm run distributed --resume
 
 ## 第三步　谁向谁确认？
 
+```mermaid 前半程担心消息没发出去，后半程担心通知还没存好。两次确认各管一段。
+sequenceDiagram
+  participant O as 发件箱
+  participant P as 发布者
+  participant R as RabbitMQ
+  participant C as 消费者
+  P->>O: 读取待发事件
+  P->>R: 投递原事件编号
+  R-->>P: 发布确认
+  P->>O: 写回发送时间
+  C->>R: 取一条消息
+  R-->>C: 交付事件
+  C->>C: 插入通知并提交
+  C->>R: 确认消费
+```
+
 把发送和接收放进两个文件后，有两处地方都提到了「确认」。这两个动作千万别弄反。
 
 | 文件 | 谁在说话 | 说明了什么 |

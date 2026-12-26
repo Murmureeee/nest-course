@@ -20,7 +20,7 @@
 | [06 毕业项目 · 自建脚手架 CLI](docs/roadmap/06.md) | 生成独立的 Minimal 或 Standard 工程并开发新业务 | [8 课与 CLI](packages/create-nest-kit/) |
 
 - [进阶实战](docs/roadmap/extensions.md)有五个独立专题，按需选择。[选修示例](examples/advanced/)沿用 05 的模块和表结构，练习库和主线分开。
-- [后端基础与核心原理](docs/concepts/index.md)有七个专题方向，附可独立运行的实验，随时查阅。
+- [后端基础与核心原理](docs/concepts/index.md)有七个可独立学习的专题。[新增实验](labs/concepts/)从同一份对象、一次请求讲到事务与重试。
 
 ## 毕业交付
 
@@ -51,5 +51,5 @@ pnpm install --frozen-lockfile
 ## 仓库导航
 
 - [主线教材](docs/nest/)与[阶段目录](docs/roadmap/)按学习顺序组织。各阶段的 [WorkHub 参考工程](examples/)供课后核对。
-- [独立实验](labs/)配合 `examples/http`、`examples/node`、`examples/types` 等示例使用。[自动化测试](tests/)覆盖主线和保留的实验。
+- [独立实验](labs/)配合 `examples/http`、`examples/node`、`examples/types` 等示例使用。[自动化测试](tests/)覆盖主线和可离线运行的实验。
 - [WorkHub 蓝图](docs/specs/workhub.md)、[CLI 蓝图](docs/specs/starter.md)、[工程规范](docs/specs/engineering.md)、[接口契约](docs/specs/api.md)和[写课原则](docs/specs/teaching.md)集中放在 `docs/specs/`。

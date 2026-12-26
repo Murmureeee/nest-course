@@ -31,4 +31,4 @@ next: false
 
 ## 想继续深入？
 
-[进阶实战](./roadmap/extensions.md)有五个独立专题。想让工单先审批再领取，可以直接做[服务台审批](./extensions/architecture.md)。想弄清某个现象的原因，可以随时打开[后端基础与核心原理](./concepts/index.md)，例如[类型导入为什么影响依赖注入](./concepts/metadata.md)。遇到报错，先查[排错手册](./guide/handbook.md)。
+[进阶实战](./roadmap/extensions.md)有五个独立专题。想让工单先审批再领取，可以直接做[服务台审批](./extensions/architecture.md)。想弄清某个现象的原因，可以从[七个原理专题](./concepts/index.md)中任选一个，例如[登录了为什么还会被拒绝](./concepts/security.md)。遇到报错，先查[排错手册](./guide/handbook.md)。

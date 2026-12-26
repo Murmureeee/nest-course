@@ -67,6 +67,23 @@ session.ready = true
 3. **回来确认。** WorkHub 用 `HeadObject` 确认对象存在并检查大小。完成后才发 `attachment.added`。
 4. **需要时下载。** 客户端凭附件编号回来申请，WorkHub 再查一次当前公司和工单，才签下载链接。
 
+```mermaid 浏览器先找 WorkHub 申请权限，再把文件直接送到对象存储。其他窗口只收到附件编号。
+sequenceDiagram
+  participant A as 上传者
+  participant W as WorkHub
+  participant S as 对象存储
+  participant B as 订阅者
+  A->>W: 申请上传
+  W-->>A: 返回短期上传链接
+  A->>S: 上传文件
+  A->>W: 请求确认
+  W->>S: 核对文件
+  W-->>B: 通知有新附件
+  B->>W: 申请下载
+  W-->>B: 授权后签发下载链接
+  B->>S: 取回文件
+```
+
 ::: details 沿着 create → confirm → download 对照每次签发前做的检查
 
 <<< @/../examples/advanced/src/realtime/attachments.ts

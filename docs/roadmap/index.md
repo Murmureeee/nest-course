@@ -27,4 +27,4 @@
 
 ## 后端基础与核心原理 · 随时查阅 {#concepts}
 
-[七个概念专题](../concepts/index.md)各自从一个可以验证的问题出发。比如学到 01.04，想知道为什么一行导入就能影响启动，可以单独跑一次 [Reflect 元数据实验](../concepts/metadata.md)，再回到原来的课。
+[七个概念专题](../concepts/index.md)各自从一个可以验证的问题出发。比如学到 01.04，想知道为什么一行导入就能影响启动，可以单独跑一次 [Reflect 元数据实验](../concepts/metadata.md)，再回到原来的课。到了 03.10，可以试试[断线后再点一次领取](../concepts/reliability.md)。
