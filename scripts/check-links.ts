@@ -8,8 +8,10 @@ if (!existsSync(join(root, 'index.html'))) {
   throw new Error('未找到构建产物 docs/.vitepress/dist/index.html，请先运行 pnpm build')
 }
 
+const downloads = new Set<string>()
 const pages = new Map<string, string>()
 for (const file of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+  if (file.endsWith('.tgz')) downloads.add(base + file.split(sep).join('/'))
   if (!file.endsWith('.html')) continue
   const full = join(root, file)
   const routePath = base + relative(root, full).split(sep).join('/')
@@ -32,6 +34,7 @@ for (const [from, html] of pages) {
     if (url.origin !== origin) continue
     const path = decodeURIComponent(url.pathname) + (url.pathname.endsWith('/') ? 'index.html' : '')
     const hash = decodeURIComponent(url.hash.slice(1))
+    if (!hash && downloads.has(path)) continue
     if (!path.startsWith(base) || !pages.has(path) || (hash && !anchors.get(path)?.has(hash))) {
       broken.push(`${from} -> ${href}`)
     }

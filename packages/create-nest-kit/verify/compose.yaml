@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    ports: ['127.0.0.1:55406:5432']
+    environment:
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: local_notes_only
+      POSTGRES_DB: notes
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U notes -d notes']
+      interval: 2s
+      timeout: 3s
+      retries: 25
+
+  redis:
+    image: redis:8-alpine
+    ports: ['127.0.0.1:56306:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 25

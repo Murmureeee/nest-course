@@ -16,3 +16,5 @@ learning/*
 .playwright-cli/
 .vscode/
 .idea/
+docs/public/downloads/create-nest-kit-*.tgz
+packages/create-nest-kit/*.tgz

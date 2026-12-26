@@ -1,0 +1,30 @@
+{
+  "name": "create-nest-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "用 Minimal 和 Standard 起步创建独立的 NestJS 服务",
+  "bin": {
+    "create-nest-kit": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "verify",
+    "README.md"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build",
+    "test": "node --test tests/*.test.ts",
+    "verify": "pnpm run build && node verify/project.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.3",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "packageManager": "pnpm@11.21.0"
+}

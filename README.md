@@ -8,7 +8,7 @@
 
 ## 学习顺序
 
-只学主线即可毕业。已开放 01～05 共 45 课，06 为规划大纲。
+只学主线即可毕业。01～06 共 53 课已全部开放。
 
 | 主线 | 交付内容 | 进度 |
 | --- | --- | --- |
@@ -17,10 +17,16 @@
 | [03 数据库与多租户建模](docs/roadmap/03.md) | 持久化、分页与并发领取 | [10 课参考工程](examples/workhub-03/) |
 | [04 认证、授权与多租户隔离](docs/roadmap/04.md) | 登录、租户切换、角色与数据隔离 | [7 课参考工程](examples/workhub-04/) |
 | [05 工程化与生产能力](docs/roadmap/05.md) | 日志、缓存、队列与部署 | [11 课参考工程](examples/workhub-05/) |
-| [06 毕业项目 · 自建脚手架 CLI](docs/roadmap/06.md) | 生成独立的 Minimal 或 Standard 工程并开发新业务 | 规划 8 课 |
+| [06 毕业项目 · 自建脚手架 CLI](docs/roadmap/06.md) | 生成独立的 Minimal 或 Standard 工程并开发新业务 | [8 课与 CLI](packages/create-nest-kit/) |
 
 - [进阶实战](docs/roadmap/extensions.md)有五个独立专题大纲，按需选择。起点为阶段 05 的完成版。
 - [后端基础与核心原理](docs/concepts/index.md)有七个专题方向，附可独立运行的实验，随时查阅。
+
+## 毕业交付
+
+[下载本地安装包](https://murmureeee.github.io/nest-course/downloads/create-nest-kit-1.0.0.tgz) · [使用说明](packages/create-nest-kit/README.md) · [书签服务](graduation/bookmarks/)
+
+在课程仓库根目录执行 `pnpm kit:pack` 可以重新打包，生成物位于 `docs/public/downloads`。如需验证两种预设和全选组合，请按 [06.06](docs/nest/06/06.md) 准备本机专用 PostgreSQL 与 Redis。
 
 ## 本地使用
 
@@ -36,10 +42,10 @@ pnpm install --frozen-lockfile
 | --- | --- |
 | `pnpm dev` | 启动本地文档站，默认地址为 `http://127.0.0.1:5173` |
 | `pnpm workhub:dev` | 启动阶段 01 参考工程，访问 `http://127.0.0.1:3000/health` |
-| `pnpm test` | 运行 WorkHub 和独立实验的 Vitest 测试 |
+| `pnpm test` | 运行 WorkHub、CLI、书签与独立实验的测试 |
 | `pnpm check` | 检查类型、Lint、格式，运行测试并构建文档、检查死链 |
 
-阶段 02～04 的启动准备见各阶段目录。03 和 04 的数据库配置各自独立，自动化测试使用替身，真实数据库行为需另行验证。
+阶段 02～05 的启动准备见各阶段目录。03、04、05 各用自己的练习库。应用测试中的替身与真实数据库验证分别说明，[05 参考工程](docs/roadmap/05.md#run)也能通过 Docker Compose 独立运行。
 
 ## 仓库导航
 

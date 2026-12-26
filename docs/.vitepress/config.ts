@@ -63,6 +63,17 @@ const nestStage05 = [
   { text: '05.11 多阶段构建与 Compose 部署', link: '/nest/05/11' },
 ]
 
+const nestStage06 = [
+  { text: '06.01 命令行入口、参数与退出状态', link: '/nest/06/01' },
+  { text: '06.02 提炼独立的 Minimal 模板', link: '/nest/06/02' },
+  { text: '06.03 问答和参数共用生成计划', link: '/nest/06/03' },
+  { text: '06.04 写入新目录与冲突保护', link: '/nest/06/04' },
+  { text: '06.05 组合 Standard 和可选模块', link: '/nest/06/05' },
+  { text: '06.06 验收生成的独立工程', link: '/nest/06/06' },
+  { text: '06.07 打包和本地安装 CLI', link: '/nest/06/07' },
+  { text: '06.08 毕业实战 · 书签服务', link: '/nest/06/08' },
+]
+
 const sidebar = [
   { text: '开始学习', link: '/' },
   { text: '环境准备', link: '/guide/' },
@@ -72,7 +83,7 @@ const sidebar = [
   { text: '03　数据库与多租户建模', collapsed: true, items: nestStage03 },
   { text: '04　认证、授权与多租户隔离', collapsed: true, items: nestStage04 },
   { text: '05　工程化与生产能力', collapsed: true, items: nestStage05 },
-  { text: '06　自建脚手架 CLI（大纲）', link: '/roadmap/06' },
+  { text: '06　自建脚手架 CLI', collapsed: true, items: nestStage06 },
   {
     text: '进阶实战（选修）',
     collapsed: true,
