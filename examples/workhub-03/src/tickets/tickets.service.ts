@@ -55,7 +55,7 @@ export class TicketsService {
     }
   }
 
-  // 方式二：游标分页（深翻页恒定 O(1)，不受并发新增行漂移影响）
+  // 方式二：从上一页的末条工单继续读取，避免按页码跳过所有前序记录
   async findAllCursor(tenantId: string, query: ListTicketsCursorQuery) {
     const where = query.status ? { tenantId, status: query.status } : { tenantId }
     const rows = await this.prisma.ticket.findMany({

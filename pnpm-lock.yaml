@@ -127,12 +127,6 @@ importers:
 
   examples/workhub-04: {}
 
-  exercises/phase-01: {}
-
-  exercises/phase-02: {}
-
-  exercises/phase-03: {}
-
 packages:
 
   '@algolia/abtesting@1.34.0':

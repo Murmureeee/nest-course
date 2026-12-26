@@ -1,4 +1,5 @@
 :root {
+  --vp-sidebar-width: 304px;
   --vp-font-family-base: 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
   --vp-font-family-mono: 'Cascadia Code', Consolas, monospace;
   --vp-c-brand-1: #b83b2d;
@@ -24,7 +25,7 @@
   --vp-c-bg-soft: #1b343f;
   --vp-c-bg-elv: #17313a;
 }
-.VPSidebar .group:first-child .level-1 .text {
+.VPSidebar .level-0:not(.collapsible) > .items > .level-1 > .item .text {
   font-weight: 600;
 }
 .course-start .vp-doc h2 {
@@ -85,27 +86,6 @@
 .vp-doc .start-actions p:first-child a:hover {
   background: #912918;
 }
-.read-mark button {
-  background: #b73828;
-  color: white;
-  border-radius: 7px;
-  transition: background 0.18s;
-}
-.read-mark button:hover {
-  background: #912918;
-}
-.with-subtitle .vp-doc h1 + p {
-  margin: 16px 0 22px;
-  border-left: 3px solid var(--vp-c-brand-1);
-  padding-left: 12px;
-  color: var(--vp-c-text-2);
-  font-size: 19px;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-.with-subtitle .vp-doc h1 + p > strong {
-  font-weight: 600;
-}
 .bench {
   background: #102f38;
   border-radius: 16px;
@@ -116,8 +96,7 @@
   min-width: 0;
   box-shadow: 0 9px 0 #17333e12;
 }
-.bench header,
-.read-mark {
+.bench header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -224,20 +203,6 @@
   box-shadow:
     -7px 0 var(--vp-c-brand-soft),
     7px 0 var(--vp-c-brand-soft);
-}
-.read-mark {
-  margin-top: 34px;
-  padding: 22px 0;
-  border-top: 1px solid var(--vp-c-divider);
-  font-size: 14px;
-  flex-wrap: wrap;
-}
-.read-mark p {
-  color: var(--vp-c-text-2);
-  font-size: 13px;
-}
-.read-mark button {
-  padding: 8px 15px;
 }
 @media (max-width: 520px) {
   .vp-doc th,

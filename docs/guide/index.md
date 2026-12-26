@@ -1,17 +1,14 @@
 # 环境准备
 
-只需要 3 分钟准备本机环境，无需注册任何额外服务或账号。
+先准备 Node.js 和 pnpm，就能完成前两个阶段。到 [03.01](../nest/03/01.md) 再准备 Docker 和 PostgreSQL。
 
-## 1. 需要安装的工具
+## 1. 确认本机工具
 
-- **Node.js**：推荐 **24 LTS 或 26+**（运行 `node -v` 确认）
-- **pnpm**：推荐 **11.x**（没有的话执行 `npm install -g pnpm@11.21.0`）
-- **编辑器**：VS Code 或你习惯的 IDE
-- **接口调试工具**：终端自带的 `curl`（Windows 用 `curl.exe`），或者 Bruno / Postman / Insomnia / Apifox 任选一个
+- **Node.js** 推荐 26，与课程 CI 一致。仓库声明的最低版本是 24.12.0。用 `node -v` 查看本机版本。
+- **pnpm** 仓库指定 11.21.0。用 `pnpm -v` 核对版本。
+- **编辑器与请求工具** 使用熟悉的编辑器即可。教材里的 PowerShell 示例用 `curl.exe` 发请求，也可以用你习惯的接口调试工具。
 
-<span id="准备个人练习目录"></span><span id="file"></span>
-
-## 2. 克隆仓库并安装依赖
+## 2. 获取课程仓库
 
 ```powershell
 git clone https://github.com/Murmureeee/nest-course.git
@@ -19,20 +16,24 @@ cd nest-course
 pnpm install --frozen-lockfile
 ```
 
-## 3. 常用命令（记住这 4 条就够了）
+## 3. 选择起点
 
-| 命令 | 作用 |
+**跟着课从零写**　打开 [01.01 创建工程](../nest/01/01.md)，在仓库外的空目录中搭建自己的 WorkHub。也可以使用仓库里的 `apps/workhub`。临时练习可放在已忽略的 `learning/` 目录。
+
+**先看看完成效果**　在课程仓库根目录执行 `pnpm workhub:dev`。看到启动提示后，另开终端执行以下命令。
+
+```powershell
+curl.exe -i http://127.0.0.1:3000/health
+```
+
+收到 `200 OK` 并看到 `"service":"workhub"`，就连到了阶段 01 的参考服务。切回启动窗口按 Ctrl+C 停止，给自己的工程留出端口。连不上时先看[排错手册](./handbook.md#startup)。
+
+## 4. 查阅与自检
+
+| 仓库根目录命令 | 用途 |
 | --- | --- |
-| `pnpm dev` | 本地启动课程文档站（默认 `http://127.0.0.1:5173`） |
-| `pnpm workhub:dev` | 热重载启动阶段 01 的参考版 WorkHub（默认 `http://127.0.0.1:3000`） |
-| `pnpm test` | 运行仓库里的自动化测试（含 WorkHub 阶段 01 的接口测试） |
-| `pnpm check` | 一键执行类型检查、Lint、格式、测试、文档构建与死链检查 |
+| `pnpm dev` | 启动文档站，默认地址为 `http://127.0.0.1:5173` |
+| `pnpm test` | 运行参考工程和实验的自动化测试 |
+| `pnpm check` | 检查整个仓库，包括文档构建与站内链接 |
 
-## 4. 你自己的代码写在哪里？
-
-跟着课程从零搭建你自己的 WorkHub 时，两种方式任选一种：
-
-1. **在仓库外部新建文件夹**（推荐，完全干净独立）：例如在 `D:\projects\my-workhub` 里按 [01.01](../nest/01/01.md) 一步步建起来，想上传就推到你自己的 GitHub 仓库。
-2. **直接放在本仓库的 `apps/workhub`**：复用根目录已经装好的依赖，适合离线快速练习；临时实验脚本可以直接放进 `learning/`（已默认被 `.gitignore` 忽略）。
-
-准备好就可以直接开始：[进入 01.01 认识 NestJS 与创建工程 →](../nest/01/01.md)
+准备好就可以[进入第一课](../nest/01/01.md)。

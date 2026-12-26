@@ -9,9 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 
 import type { Mode, Stats } from '../../examples/node/export.ts'
 
-const phase = process.argv[4]
-if (phase !== undefined && phase !== 'archive') throw new Error('可选第三个参数为 archive')
-const archive = phase === 'archive'
+if (process.argv.length > 4) throw new Error('只接受文件大小和读取速率两个参数')
 const MiB = 1024 * 1024
 const size = Number(process.argv[2] ?? 16)
 const rate = Number(process.argv[3] ?? 8)
@@ -33,7 +31,7 @@ async function consume(port: number, cancel: boolean) {
       {
         host: '127.0.0.1',
         port,
-        path: archive ? '/api/v1/archives/daily' : '/api/v1/users/export',
+        path: '/api/v1/users/export',
         agent: false,
       },
       resolve,
@@ -66,7 +64,7 @@ async function consume(port: number, cancel: boolean) {
   return { bytes, firstMs: first - start, totalMs: performance.now() - start }
 }
 
-async function measure(file: string, mode: Mode | 'archive', cancel = false) {
+async function measure(file: string, mode: Mode, cancel = false) {
   const child = fork(new URL('./server.ts', import.meta.url), [file, mode], {
     timeout: Math.ceil((size / rate + 10) * 1000),
   })
@@ -96,10 +94,8 @@ const dir = await mkdtemp(join(tmpdir(), 'course-export-'))
 try {
   const file = join(dir, 'users.csv')
   for (let i = 0; i < (size * MiB) / block.length; i++) await writeFile(file, block, { flag: 'a' })
-  const runs = archive
-    ? [await measure(file, 'archive')]
-    : [await measure(file, 'readFile'), await measure(file, 'pipeline')]
-  const cancel = await measure(file, archive ? 'archive' : 'pipeline', true)
+  const runs = [await measure(file, 'readFile'), await measure(file, 'pipeline')]
+  const cancel = await measure(file, 'pipeline', true)
   console.log(JSON.stringify({ sizeMiB: size, rateMiBps: rate, runs, cancel }, null, 2))
 } finally {
   await rm(dir, { recursive: true, force: true })

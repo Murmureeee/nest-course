@@ -4,7 +4,6 @@ import { expect, it } from 'vitest'
 
 import { withServer } from '../examples/http/listen.ts'
 import { createExportServer } from '../examples/node/export.ts'
-import { send, checkProblem } from '../exercises/phase-02/tests/http.ts'
 
 it('两种实现向同一限速客户端交付完全相同的用户 CSV，记录独立进程的内存和首块', () => {
   const result = spawnSync(process.execPath, ['labs/node/export.ts', '4', '16'], {
@@ -48,12 +47,27 @@ it('用户导出在打开失败前仍可返回可追踪的错误，不泄露路�
   for (const mode of ['readFile', 'pipeline'] as const) {
     const server = createExportServer('private-sample/missing.csv', mode, () => {})
     await withServer(server, async (base) => {
-      const missing = await checkProblem(await send(base, '/missing'), 404, 'RESOURCE_NOT_FOUND')
-      const post = await send(base, path, 'POST')
-      const method = await checkProblem(post, 405, 'METHOD_NOT_ALLOWED')
-      expect(post.headers.allow).toBe('GET')
-      const failure = await checkProblem(await send(base, path), 500, 'INTERNAL_SERVER_ERROR')
-      expect(new Set([missing, method, failure]).size).toBe(3)
+      const requestIds = new Set<string | null>()
+      for (const [url, method, status, code] of [
+        ['/missing', 'GET', 404, 'RESOURCE_NOT_FOUND'],
+        [path, 'POST', 405, 'METHOD_NOT_ALLOWED'],
+        [path, 'GET', 500, 'INTERNAL_SERVER_ERROR'],
+      ] as const) {
+        const res = await fetch(base + url, { method, signal: AbortSignal.timeout(3000) })
+        expect(res.status).toBe(status)
+        if (status === 405) expect(res.headers.get('allow')).toBe('GET')
+        expect(res.headers.get('content-type')).toContain('application/problem+json')
+        const requestId = res.headers.get('x-request-id')
+        expect(requestId).toBeTruthy()
+        requestIds.add(requestId)
+        const body = await res.text()
+        expect(body).not.toContain('private-sample')
+        const problem: unknown = JSON.parse(body)
+        expect(problem).toMatchObject({ status, code, requestId })
+        expect(problem).toHaveProperty('title', expect.stringMatching(/\S/))
+        expect(problem).toHaveProperty('type', expect.stringMatching(/^[a-z][a-z0-9+.-]*:\S+$/i))
+      }
+      expect(requestIds.size).toBe(3)
     })
   }
 })

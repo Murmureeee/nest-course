@@ -1,7 +1,6 @@
 packages:
   - docs
   - examples/*
-  - exercises/*
   - apps/*
   - packages/*
 allowBuilds:

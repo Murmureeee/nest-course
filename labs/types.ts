@@ -12,6 +12,7 @@ for (const [name, expected] of [
 ] as const) {
   assert.ok(run(['examples/types/' + name + '.ts']).includes(expected))
 }
+run(['examples/types/container.ts'])
 const shared = run(['examples/types/tree.ts'])
 assert.equal(shared.match(/返回 时钟/g)?.length, 2)
 assert.doesNotMatch(shared, /等待中的节点/)
