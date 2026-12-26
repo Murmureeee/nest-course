@@ -49,6 +49,20 @@ const nestStage04 = [
   { text: '04.07 租户切换与跨租户访问测试', link: '/nest/04/07' },
 ]
 
+const nestStage05 = [
+  { text: '05.01 Problem Details 与请求编号', link: '/nest/05/01' },
+  { text: '05.02 OpenAPI、Swagger 与契约测试', link: '/nest/05/02' },
+  { text: '05.03 Pino 请求日志与脱敏', link: '/nest/05/03' },
+  { text: '05.04 软删除与审计事务', link: '/nest/05/04' },
+  { text: '05.05 Redis 键与过期时间', link: '/nest/05/05' },
+  { text: '05.06 按租户缓存待领取数量', link: '/nest/05/06' },
+  { text: '05.07 BullMQ 异步通知', link: '/nest/05/07' },
+  { text: '05.08 定时巡查与 HTTP 超时', link: '/nest/05/08' },
+  { text: '05.09 登录限流与 CORS', link: '/nest/05/09' },
+  { text: '05.10 就绪检查与优雅停机', link: '/nest/05/10' },
+  { text: '05.11 多阶段构建与 Compose 部署', link: '/nest/05/11' },
+]
+
 const sidebar = [
   { text: '开始学习', link: '/' },
   { text: '环境准备', link: '/guide/' },
@@ -57,7 +71,7 @@ const sidebar = [
   { text: '02　深入 DI、请求管道与测试', collapsed: true, items: nestStage02 },
   { text: '03　数据库与多租户建模', collapsed: true, items: nestStage03 },
   { text: '04　认证、授权与多租户隔离', collapsed: true, items: nestStage04 },
-  { text: '05　工程化与生产能力（大纲）', link: '/roadmap/05' },
+  { text: '05　工程化与生产能力', collapsed: true, items: nestStage05 },
   { text: '06　自建脚手架 CLI（大纲）', link: '/roadmap/06' },
   {
     text: '进阶实战（选修）',
@@ -145,6 +159,7 @@ export default defineConfig({
       const fallback = md.renderer.rules.fence
       md.renderer.rules.fence = (tokens, index, options, env, self) => {
         const token = tokens[index]
+        if (token) token.info = token.info.replace(/^mjs\b/, 'js')
         if (token && /^mermaid(?:\s|$)/.test(token.info.trim())) {
           const caption = token.info.trim().slice('mermaid'.length).trim()
           const svg = renderMermaidSVG(token.content, {

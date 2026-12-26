@@ -63,6 +63,14 @@ next: false
 
 [阶段 01](../nest/01/07.md)使用 Nest 内置异常。从[阶段 02](../nest/02/08.md)起，统一异常过滤器在错误响应中提供 `requestId`，可与响应头 `X-Request-Id` 对照。排错时保留请求 ID、方法、路径和状态码，不分享密码、令牌或原始表单。
 
-### 阶段 05 规划
+### 阶段 05 的接口变化
 
-[工程化阶段](../roadmap/05.md)计划采用 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html#section-3) 的问题详情格式，为客户端提供稳定的业务错误码，并用 OpenAPI 描述公开字段和错误响应。阶段 01～04 的客户端无需提前依赖这些新字段。
+沿用阶段 04 的用户、租户头和角色。错误变为 [Problem Details](../nest/05/01.md)，用 `type` 识别领取冲突，用 `detail` 展示提示，`requestId` 与响应头对应。`/docs` 和 `/openapi.json` 只展示[领取的 200 和 409](../nest/05/02.md)。
+
+| 方法与地址 | 验证点 |
+| --- | --- |
+| `DELETE /api/tickets/:id` | 授权角色软删除后返回 204，后续领取返回 404 |
+| `GET /api/tickets/:id/audit` | 当前公司的 owner 或 admin 查询删除者和时间 |
+| `GET /api/tickets/open-count` | 当前公司的待领取数量，附带 `postgres` 或 `redis` 来源 |
+| `POST /api/auth/login` | 同一来源 IP 一分钟内超过五次返回 429 |
+| `GET /health`、`GET /ready` | 分别观察存活和就绪，停止接单时就绪返回 503 |

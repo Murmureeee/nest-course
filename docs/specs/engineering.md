@@ -15,6 +15,7 @@ next: false
 | [02](../roadmap/02.md) | `examples/workhub-02` | 加入配置校验、请求 ID 和模拟角色。这里的身份头仅用于练习守卫 |
 | [03](../roadmap/03.md) | `examples/workhub-03` | 需要 PostgreSQL。使用本阶段的迁移和种子数据，按租户路径访问工单 |
 | [04](../roadmap/04.md) | `examples/workhub-04` | 使用本阶段的数据库和登录配置，凭访问令牌和租户 ID 访问工单 |
+| [05](../roadmap/05.md#run) | `examples/workhub-05` | Redis 与 PostgreSQL，应用和迁移分角色，可在容器内独立构建 |
 
 参考工程分别展示每个阶段的完成状态。切换阶段后，请以对应目录的配置和[接口契约](./api.md)为准。默认 HTTP 端口都是 `3000`，切换前先停止上一个服务，或为新服务指定其他端口。
 
@@ -36,7 +37,7 @@ next: false
 
 ## 用什么证据判断改动有效？
 
-仓库的完整检查覆盖 TypeScript 类型检查、Oxlint、Oxfmt、Vitest、VitePress 构建与站内死链。各阶段的测试在 `tests/workhub-01.test.ts` 至 `tests/workhub-04.test.ts` 中。不同问题需要看不同的结果。
+仓库的完整检查覆盖 TypeScript 类型检查、Oxlint、Oxfmt、Vitest、VitePress 构建与站内死链。各阶段的测试在 `tests/workhub-01.test.ts` 至 `tests/workhub-05.test.ts` 中。不同问题需要看不同的结果。
 
 | 想确认的问题 | 对应验证 |
 | --- | --- |
@@ -51,6 +52,6 @@ next: false
 
 ## 后续会加入什么？
 
-[阶段 05](../roadmap/05.md)计划把错误契约、日志、缓存、队列和部署接入 WorkHub。日志只记录定位问题所需的信息，避免写入密码、令牌和连接串。演示数据与示例密钥只用于本地练习。
+[阶段 05](../roadmap/05.md)把错误契约、日志、缓存、队列和部署接入 WorkHub。日志只记录定位问题所需的信息，避免写入密码、令牌和连接串。演示数据与示例密钥只用于本地练习。
 
 [阶段 06](./starter.md)计划把可复用部分做成独立的 NestJS 启动模板。其他技术选型可以在完成主线后自行尝试，毕业项目沿用课程中的默认组合。

@@ -8,6 +8,8 @@ allowBuilds:
   esbuild: true
   prisma: true
   simple-git-hooks: false
+  '@scarf/scarf': false
+  msgpackr-extract: false
 # 与 CLI 12.1.0 共享 Angular DevKit 22.2.7 和 chokidar 5。
 overrides:
   '@nestjs/cli@12.1.0>@nestjs/schematics': 12.0.17

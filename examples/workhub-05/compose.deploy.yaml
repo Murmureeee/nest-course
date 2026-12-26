@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: workhub
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?请配置 DB_PASSWORD}
+      POSTGRES_DB: workhub
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U workhub -d workhub']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - jobs:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  prepare:
+    build:
+      context: .
+      target: prepare
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://workhub:${DB_PASSWORD}@postgres:5432/workhub
+      APP_PASSWORD: ${APP_PASSWORD:?请配置 APP_PASSWORD}
+
+  api:
+    build:
+      context: .
+      target: runtime
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: postgresql://workhub_app:${APP_PASSWORD}@postgres:5432/workhub
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:?请配置 JWT_SECRET}
+      BROWSER_ORIGIN: ${BROWSER_ORIGIN:-http://127.0.0.1:15173}
+    ports:
+      - '127.0.0.1:${API_PORT:-3005}:3000'
+    stop_grace_period: 20s
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db:
+  jobs:
