@@ -31,7 +31,6 @@ next: false
 ## 按兴趣选学
 
 - **[进阶实战](./roadmap/extensions.md)**　用 6 个专题、28 课继续改进 WorkHub。想让同事看到工单变化就选[实时推送](./extensions/realtime.md)，想给工单加截图就选[文件上传](./extensions/files.md)。
-- **[独立实战项目 · 自建 NestJS 脚手架 CLI](./roadmap/06.md)**　从空目录写一条命令，用它创建书签服务。共 8 课，可以直接[从 CLI 01 开始](./nest/06/01.md)。
 - **[后端基础与核心原理](./concepts/index.md)**　用七个专题和三个配套实验追问原因，例如[登录了为什么还会被拒绝](./concepts/security.md)。
 
 遇到报错，先查[排错手册](./guide/handbook.md)。

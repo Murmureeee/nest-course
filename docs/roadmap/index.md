@@ -32,10 +32,6 @@
 
 想扩展框架，可以学 [NestJS 插件与自动发现](../extensions/nest.md)。要给领取加审批，可以看[业务规则与依赖反转](../extensions/architecture.md)。遇到消息丢失、列表不更新、工单要加截图或接口变慢，也可以直接选[可靠投递](../extensions/distributed.md)、[实时通信](../extensions/realtime.md)、[文件上传](../extensions/files.md)或[性能调优](../extensions/performance.md)。
 
-## 独立实战项目 · 选修 {#projects}
-
-**[自建 NestJS 脚手架 CLI](./06.md) · 8 课。** 从一个空目录写出 `create-nest-kit`，再用它创建书签服务。这里有单独的起点和验收，没做过 WorkHub 也能[直接开课](../nest/06/01.md)。
-
 ## 后端基础与核心原理 · 随时查阅 {#concepts}
 
 [七个概念专题](../concepts/index.md)各自从一个可以验证的问题出发。比如学到 01.04，想知道为什么一行导入就能影响启动，可以单独跑一次 [Reflect 元数据实验](../concepts/metadata.md)，再回到原来的课。到了 03.13，可以试试[断线后再点一次领取](../concepts/reliability.md)。

@@ -86,7 +86,7 @@ const nestStage05 = [
   { text: '05.13 Docker 镜像与部署验收', link: '/nest/05/13' },
 ]
 
-// 保留原网址，已有书签仍可直接打开独立课程。
+// CLI 暂不列入课程目录，保留课次顺序供旧链接进入后翻页。
 const cliLessons = [
   { text: 'CLI 01 命令行参数与退出码', link: '/nest/06/01' },
   { text: 'CLI 02 NestJS 最小模板与输入校验', link: '/nest/06/02' },
@@ -170,18 +170,6 @@ const sidebar = [
     items: advancedTopics,
   },
   {
-    text: '独立实战项目（选修）',
-    collapsed: true,
-    items: [
-      {
-        text: '自建 NestJS 脚手架 CLI',
-        link: '/roadmap/06',
-        collapsed: false,
-        items: cliLessons,
-      },
-    ],
-  },
-  {
     text: '后端基础与核心原理',
     link: '/concepts/',
     collapsed: true,
@@ -209,8 +197,13 @@ export default defineConfig({
   base,
   lang: 'zh-CN',
   title: 'NestJS 实战课',
-  description:
-    '从第一条 HTTP 请求到交付多租户后端 WorkHub。也可以单独学习如何编写 NestJS 脚手架 CLI。',
+  description: '从第一条 HTTP 请求到交付多租户后端 WorkHub。',
+  transformPageData({ relativePath, frontmatter }) {
+    const index = cliLessons.findIndex(({ link }) => link + '.md' === '/' + relativePath)
+    if (index < 0) return
+    frontmatter['prev'] ??= cliLessons[index - 1] ?? false
+    frontmatter['next'] ??= cliLessons[index + 1] ?? false
+  },
   head: [
     ['link', { rel: 'icon', href: base + 'nest-lab.svg' }],
     // 首次排版前恢复目录宽度，确保长课的书签按正确的段落高度定位。
@@ -234,7 +227,6 @@ export default defineConfig({
         text: '项目资料',
         items: [
           { text: 'WorkHub 项目蓝图', link: '/specs/workhub' },
-          { text: '脚手架 CLI 蓝图', link: '/specs/starter' },
           { text: '工程技术栈规范', link: '/specs/engineering' },
           { text: 'HTTP 接口契约', link: '/specs/api' },
           { text: '写课与内容原则', link: '/specs/teaching' },
