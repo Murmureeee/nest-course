@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { getScrollOffset, useData } from 'vitepress'
 import DefaultTheme, { useSidebar } from 'vitepress/theme'
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 const { page } = useData()
 const { isSidebarEnabled } = useSidebar()
 const collapsed = ref(false)
+const toggleLabel = computed(() => (collapsed.value ? '展开目录' : '收起目录'))
 
 function toggleSidebar() {
   // 变宽后上方段落会重新换行，保持正在读的内容在原处。
@@ -60,14 +61,16 @@ onMounted(() => {
       <button
         type="button"
         class="sidebar-toggle"
+        :title="toggleLabel"
+        :aria-label="toggleLabel"
         aria-controls="VPSidebarNav"
         :aria-expanded="!collapsed"
         @click="toggleSidebar"
       >
         <svg
           aria-hidden="true"
-          width="18"
-          height="18"
+          width="21"
+          height="21"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -79,7 +82,6 @@ onMounted(() => {
           <path d="M9 4v16" />
           <path :d="collapsed ? 'm14 9 3 3-3 3' : 'm16 9-3 3 3 3'" />
         </svg>
-        {{ collapsed ? '展开目录' : '收起目录' }}
       </button>
     </template>
   </DefaultTheme.Layout>

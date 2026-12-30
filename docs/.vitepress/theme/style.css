@@ -46,22 +46,27 @@
   .VPNavBar.has-sidebar .container > .title {
     z-index: auto;
   }
+  /* 首页链接只覆盖 Logo 和课程名，避免在目录按钮旁误触。 */
+  .VPNavBar.has-sidebar .VPNavBarTitle .title {
+    width: fit-content;
+    border-bottom-color: transparent;
+  }
+  html:not(.sidebar-collapsed) .VPNavBarTitle.has-sidebar {
+    box-shadow: inset 0 -1px var(--vp-c-divider);
+  }
   .VPNavBar.has-sidebar .sidebar-toggle {
     position: absolute;
-    right: calc(100% + 24px);
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    right: calc(100% + 23px);
+    display: grid;
+    place-items: center;
+    width: 36px;
     height: 36px;
-    padding: 0 8px;
-    border: 1px solid var(--vp-c-divider);
-    border-radius: 7px;
-    font-size: 13px;
+    border-radius: 6px;
     color: var(--vp-c-text-2);
   }
   .VPNavBar .sidebar-toggle:is(:hover, :focus-visible) {
-    color: var(--vp-c-brand-1);
-    background: var(--vp-c-brand-soft);
+    color: var(--vp-c-text-1);
+    background: var(--vp-c-default-soft);
   }
   .sidebar-collapsed .VPSidebar {
     display: none;
@@ -78,9 +83,6 @@
   }
   .sidebar-collapsed .VPNavBar.has-sidebar .divider {
     padding-left: 0;
-  }
-  .sidebar-collapsed .VPNavBarTitle.has-sidebar .title {
-    border-bottom-color: transparent;
   }
 }
 .course-start .vp-doc h2 {
