@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
+import { ConfigService } from '@nestjs/config'
 import amqp, { type ConfirmChannel } from 'amqplib'
 import { z } from 'zod'
 
@@ -22,9 +23,8 @@ export async function withQueue(
   const connection = await amqp.connect('amqp://course:local_queue@127.0.0.1:55672', {
     timeout: 5000,
   })
-  const config = new AppConfigService(
-    parseAppConfig({ DATABASE_URL: database, JWT_SECRET: randomUUID() }),
-  )
+  const values = parseAppConfig({ DATABASE_URL: database, JWT_SECRET: randomUUID() })
+  const config = new AppConfigService(new ConfigService(values))
   const db = new PrismaService(config)
   try {
     const { id } = await db.tenant.findUniqueOrThrow({ where: { slug: 'acme' } })

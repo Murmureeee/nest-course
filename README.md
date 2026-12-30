@@ -8,12 +8,12 @@
 
 ## 学习顺序
 
-01～05 共 67 课，其中 05.08 定时任务可跳过。完成 [05.13 的 WorkHub 交付](docs/nest/05/13.md#delivery)即可毕业。学过旧版的同学可以[按已有功能接着学](docs/roadmap/index.md#resume)。
+01～05 共 68 课，其中 05.08 定时任务可跳过。完成 [05.13 的 WorkHub 交付](docs/nest/05/13.md#delivery)即可毕业。学过旧版的同学可以[按已有功能接着学](docs/roadmap/index.md#resume)。
 
 | 主线 | 交付内容 | 进度 |
 | --- | --- | --- |
 | [01 NestJS 核心上手](docs/roadmap/01.md) | 单团队工单与成员接口 | [8 课参考工程](examples/workhub-01/) |
-| [02 依赖注入、请求处理与测试](docs/roadmap/02.md) | 可替换的服务、访问检查、日志与测试 | [17 课参考工程](examples/workhub-02/) |
+| [02 依赖注入、请求处理与测试](docs/roadmap/02.md) | 可替换的服务、[配置模块](docs/nest/02/05-config.md)、访问检查、日志与测试 | [18 课参考工程](examples/workhub-02/) |
 | [03 数据库与多租户建模](docs/roadmap/03.md) | 持久化、分页与并发领取 | [16 课参考工程](examples/workhub-03/) |
 | [04 认证、授权与多租户隔离](docs/roadmap/04.md) | 登录、租户切换、角色与数据隔离 | [13 课参考工程](examples/workhub-04/) |
 | [05 接口契约、可靠性与部署](docs/roadmap/05.md) | 日志、缓存、队列与部署 | [13 课参考工程](examples/workhub-05/) |

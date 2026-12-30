@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { BadRequestException, ConflictException } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { Test } from '@nestjs/testing'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -135,6 +136,34 @@ describe('WorkHub 阶段 02 · 单元测试（@nestjs/testing + Mock）', () => 
 })
 
 describe('WorkHub 阶段 02 · 请求生命周期与 e2e 测试', () => {
+  it('同一进程里的两个应用各读各的配置，测试缺省项由 Zod 补齐', async ({ onTestFinished }) => {
+    vi.stubEnv('APP_NAME', 'demo')
+    vi.stubEnv('PORT', '3301')
+    vi.stubEnv('NODE_ENV', 'development')
+    vi.stubEnv('HOST', '127.0.0.1')
+    vi.stubEnv('REQUEST_TIMEOUT_MS', '5000')
+    vi.stubEnv('EXTRA', 'outside')
+    onTestFinished(() => {
+      vi.unstubAllEnvs()
+    })
+
+    const dev = await loaded.createApp()
+    onTestFinished(() => dev.close())
+    const test = await loaded.createApp({ env: { NODE_ENV: 'test' } })
+    onTestFinished(() => test.close())
+
+    const devConfig = dev.get(ConfigService)
+    const testConfig = test.get(ConfigService)
+    expect(devConfig.get('APP_NAME')).toBe('demo')
+    expect(devConfig.get('PORT')).toBe(3301)
+    expect(testConfig.get('APP_NAME')).toBe('workhub')
+    expect(testConfig.get('PORT')).toBe(3000)
+    expect(testConfig.get('EXTRA')).toBeUndefined()
+    expect(test.get(loaded.TICKET_NOTIFIER)).toBeInstanceOf(loaded.InMemoryTicketNotifier)
+    expect(dev.get(loaded.TICKET_NOTIFIER)).not.toBeInstanceOf(loaded.InMemoryTicketNotifier)
+    expect(process.env['NODE_ENV']).toBe('development')
+  })
+
   async function withApp(run: (app: NestFastifyApplication, logs: RequestLog[]) => Promise<void>) {
     const logs: RequestLog[] = []
     const app = await loaded.createApp({

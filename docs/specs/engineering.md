@@ -31,6 +31,7 @@ next: false
 
 - **启动与构建**。仓库要求 Node.js 24.12.0 或更高版本，包管理器由根目录 `package.json` 指定为 pnpm 11.21.0。使用 TypeScript 严格模式、ESM 和 NodeNext，Nest 工程编译时开启装饰器与元数据。被用作注入令牌的类要保留运行时导入，见[依赖注入](../nest/01/04.md)。
 - **请求入口**。NestJS 12 使用 Fastify 适配器。Controller 负责路由、参数与响应，Zod 描述输入，`StandardSchemaValidationPipe` 执行运行时校验。只返回接口需要的字段。
+- **应用配置**。从 [02.05（续）](../nest/02/05-config.md) 开始，`@nestjs/config` 加载 Zod 校验后的配置。启动命令指定要读的环境文件，测试可以给 `createApp` 传入独立的 `env`。
 - **业务协作**。Service 决定操作能否执行，Module 通过导出和导入共享服务。跨模块调用先看[工单与成员](../nest/01/05.md)的例子，需要替换实现时再用[自定义 Provider](../nest/02/02.md)。
 - **数据访问**。阶段 03 引入 Prisma 7 与 PostgreSQL。模块复用 `PrismaService`，通过迁移记录表结构变更。服务层按租户限定工单范围，领取时把状态检查放进数据库更新条件。
 - **身份与隔离**。阶段 04 使用 `jose` 处理 JWT。各个 Guard 依次检查登录身份、租户成员关系和角色，`AsyncLocalStorage` 保存当前请求的上下文。工单读写通过 `withTenant` 在事务内设置租户变量，供数据库行级安全策略使用。

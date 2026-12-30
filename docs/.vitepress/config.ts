@@ -20,6 +20,7 @@ const nestStage02 = [
   { text: '02.03 Provider 作用域与实例共享', link: '/nest/02/03' },
   { text: '02.04 环境变量与 Zod 配置校验', link: '/nest/02/04' },
   { text: '02.05 动态模块与 useFactory', link: '/nest/02/05' },
+  { text: '02.05（续）@nestjs/config 与 .env', link: '/nest/02/05-config' },
   { text: '02.06 请求生命周期与参数校验', link: '/nest/02/06' },
   { text: '02.07 Middleware 与请求编号', link: '/nest/02/07' },
   { text: '02.08 Guard 与角色权限', link: '/nest/02/08' },

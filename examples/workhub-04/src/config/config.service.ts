@@ -1,14 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 
 import type { AppConfig } from './config.schema.js'
 
-export const APP_CONFIG = Symbol('APP_CONFIG')
-
 @Injectable()
 export class AppConfigService {
-  constructor(@Inject(APP_CONFIG) private readonly config: AppConfig) {}
+  constructor(private readonly config: ConfigService<AppConfig, true>) {}
 
   get<K extends keyof AppConfig>(key: K): AppConfig[K] {
-    return this.config[key]
+    return this.config.get(key, { infer: true })
   }
 }
