@@ -28,6 +28,61 @@
 .VPSidebar .level-0:not(.collapsible) > .items > .level-1 > .item .text {
   font-weight: 600;
 }
+.sidebar-toggle {
+  display: none;
+}
+/* 放大到平板宽度时，给顶部导航留出空间。 */
+@media (max-width: 840px) {
+  .VPNavBar .DocSearch-Button-Keys {
+    display: none;
+  }
+  .VPNavBar .DocSearch-Button-Placeholder {
+    padding-right: 0;
+  }
+}
+/* 与 VitePress 常驻侧栏的断点一致，窄屏继续用原生抽屉。 */
+@media (min-width: 960px) {
+  /* 标题插槽在首页链接里，按钮从搜索栏前方定位到标题右侧。 */
+  .VPNavBar.has-sidebar .container > .title {
+    z-index: auto;
+  }
+  .VPNavBar.has-sidebar .sidebar-toggle {
+    position: absolute;
+    right: calc(100% + 24px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--vp-c-text-2);
+  }
+  .VPNavBar .sidebar-toggle:is(:hover, :focus-visible) {
+    color: var(--vp-c-brand-1);
+    background: var(--vp-c-brand-soft);
+  }
+  .sidebar-collapsed .VPSidebar {
+    display: none;
+  }
+  .sidebar-collapsed .VPContent,
+  .sidebar-collapsed .VPLocalNav {
+    --vp-sidebar-width: 0px;
+  }
+  .sidebar-collapsed .VPDoc.has-aside .content-container {
+    max-width: 896px;
+  }
+  .sidebar-collapsed .VPNavBar.has-sidebar {
+    background: var(--vp-nav-bg-color);
+  }
+  .sidebar-collapsed .VPNavBar.has-sidebar .divider {
+    padding-left: 0;
+  }
+  .sidebar-collapsed .VPNavBarTitle.has-sidebar .title {
+    border-bottom-color: transparent;
+  }
+}
 .course-start .vp-doc h2 {
   margin-top: 26px;
   padding-top: 18px;

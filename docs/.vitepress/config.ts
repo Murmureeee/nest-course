@@ -210,7 +210,18 @@ export default defineConfig({
   title: 'NestJS 实战课',
   description:
     '从第一条 HTTP 请求到交付多租户后端 WorkHub。也可以单独学习如何编写 NestJS 脚手架 CLI。',
-  head: [['link', { rel: 'icon', href: base + 'nest-lab.svg' }]],
+  head: [
+    ['link', { rel: 'icon', href: base + 'nest-lab.svg' }],
+    // 首次排版前恢复目录宽度，确保长课的书签按正确的段落高度定位。
+    [
+      'script',
+      {},
+      `try {
+        if (localStorage.getItem('workhub:sidebar-collapsed') === 'true')
+          document.documentElement.classList.add('sidebar-collapsed')
+      } catch {}`,
+    ],
+  ],
   lastUpdated: false,
   themeConfig: {
     logo: '/nest-lab.svg',
